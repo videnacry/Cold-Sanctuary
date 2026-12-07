@@ -80,6 +80,8 @@ public class InsectForm : MonoBehaviour
 
     public void Restore()
     {
+        // Antes que el «Insecto»: el insecto-humano erguido (lote M8) y su figura, que cuelga del ser y no del «Insecto».
+        if (TryGetComponent(out InsectHumanForm ihf)) ihf.Remove();
         Transform ins = transform.Find("Insecto");
         if (ins != null) { if (Application.isPlaying) Destroy(ins.gameObject); else DestroyImmediate(ins.gameObject); }
         CubeInsect ci = GetComponent<CubeInsect>();

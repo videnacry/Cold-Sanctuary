@@ -85,6 +85,15 @@ public class InsectHumanForm : MonoBehaviour
         foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) f._bodyRenderers.Add(r);
     }
 
+    /// <summary>(2026-12-07, re-test del duelo) QUITA el insecto-humano del ser: la figura y este componente. Lo llama
+    /// <see cref="InsectForm.Restore"/> al salir del microcosmos: la figura «Insecto_humano» cuelga del ser (no del «Insecto»), así que
+    /// sin esto se quedaba, pequeña y vestida como él, dentro del cuerpo humano de Kushal en el santuario.</summary>
+    public void Remove()
+    {
+        Detach();
+        if (Application.isPlaying) Destroy(this); else DestroyImmediate(this);
+    }
+
     /// <summary>Vuelve al animal y quita la figura (al redibujar: metamorfosis, cambio de sexo).</summary>
     void Detach()
     {

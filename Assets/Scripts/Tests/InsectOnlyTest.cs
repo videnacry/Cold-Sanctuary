@@ -83,6 +83,7 @@ public class InsectOnlyTest : MonoBehaviour, ITestUnit
         InsectOnly.Release(g);
         yield return null;
         TestProbe.Check("al salir recupera su cuerpo humano", HumanVisible(g) && g.transform.Find("Insecto") == null);
+        TestProbe.Check("… y no le queda el insecto-humano erguido (ni su figura ni el componente)", g.GetComponent<InsectHumanForm>() == null && g.transform.Find("Insecto_humano") == null);
         TestProbe.Check("… y su cápsula de persona", Mathf.Abs(cap.height - 1.75f) < 0.01f && Mathf.Abs(cap.center.y - 0.875f) < 0.01f, $"{cap.height:0.00} m");
         Destroy(g);
     }
