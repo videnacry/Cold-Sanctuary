@@ -17,6 +17,9 @@ using UnityEngine;
 ///  · CON UN MODAL ABIERTO (<see cref="CsUi.ModalOpen"/>: el Grimorio, Misiones, Tareas, Áreas, la pausa, un reto, un diálogo…) EL MANDO SE
 ///    OCULTA y suelta lo que tuviera pulsado; vuelve al cerrarlo. El toque que pulsó un botón del mando no llega como clic a la ventana que
 ///    abre (en CodeShip, swallowGhostClick).
+///  · (2026-12-07, PB-171 M6) EL GRIMORIO: un botón de 44 px abajo en el centro, entre los joysticks (CodeShip T23), pone el mando en
+///    modo hechizos (<see cref="Grimorio.PadMode"/>): X, A, B, Y, R y ZR pasan a ser los hechizos que conoce (violeta, 1–6 y su nombre);
+///    ◄ ► pasan la página e inicio es «Todos». Las marchas en L/R y su número sobre el joystick de andar («x3», <see cref="Gears"/>).
 /// Solo se crea en la web ligera con pantalla táctil (<see cref="WebLigera"/>). Diseño y lista de cambios: docs/sistemas/mandos-tactiles.md §6.
 /// </summary>
 [DefaultExecutionOrder(-1000)]   // antes que el jugador y las misiones: lo que pulsa este fotograma lo leen este mismo fotograma
@@ -68,6 +71,8 @@ public class TouchControls : MonoBehaviour
         public Vector2 moveCenter, lookCenter;
         /// <summary>El sitio de cada botón (cuadrado para los redondos y la cruceta; 64×44 los gatillos).</summary>
         public Dictionary<JoyConMap.Pad, Rect> rects;
+        /// <summary>(PB-171 M6) El botón del Grimorio: 44 px CSS, centrado entre los joysticks, a la altura de su borde de abajo.</summary>
+        public Rect grimorio;
     }
 
     public static Layout Compute(float w, float h)
@@ -115,6 +120,9 @@ public class TouchControls : MonoBehaviour
             L.rects[JoyConMap.Pad.Plus] = C(rx - 50f, boxY - 4f, Small, Small);
             L.rects[JoyConMap.Pad.Home] = C(rx - 50f, boxY + Side + 4f - Small, Small, Small);
         }
+        // El Grimorio (CodeShip .ap-toggle, «abajo en el centro, entre los dos joysticks»): a 750 px CSS de ancho cabe justo entre captura
+        // e inicio (1 px de hueco a cada lado); en vertical, entre los dos joysticks.
+        L.grimorio = C(W * 0.5f - Small * 0.5f, H - StickBottom - Small, Small, Small);
         return L;
     }
 
@@ -144,6 +152,7 @@ public class TouchControls : MonoBehaviour
             if (ended && _padFingers.Remove(t.fingerId)) _endedOnPadFrame = Time.frameCount;   // su MouseUp llega este fotograma
             if (t.phase == TouchPhase.Began && !hide)
             {
+                if (_lay.grimorio.Contains(g)) { PressGrimorio(); _padFingers.Add(t.fingerId); continue; }
                 if (HitButton(g, out JoyConMap.Pad p)) { Press(p, true); _fingerOnButton[t.fingerId] = p; _padFingers.Add(t.fingerId); continue; }
                 if (_lookFinger < 0 && (g - _lay.lookCenter).magnitude <= R) { _lookFinger = t.fingerId; _lookNow = g; _padFingers.Add(t.fingerId); continue; }
                 if (_moveFinger < 0 && (g - _lay.moveCenter).magnitude <= R) { _moveFinger = t.fingerId; _moveNow = g; _padFingers.Add(t.fingerId); continue; }
@@ -191,7 +200,17 @@ public class TouchControls : MonoBehaviour
     {
         JoyConMap.Button b = JoyConMap.Get(p);
         if (down) _flash[p] = Time.unscaledTime;
-        switch (b.mode)
+        // Lo mantenido se suelta con la tecla que pulsó, aunque el contexto haya cambiado (X: «Bajar» nadando, «Usar» fuera).
+        if (!down && _heldKey.TryGetValue(p, out KeyCode held)) { GameKeys.SetVirtual(held, false); _heldKey.Remove(p); return; }
+        // EN MODO HECHIZOS (Grimorio.PadMode): los seis de la derecha lanzan, ◄ ► pasan la página, inicio abre «Todos».
+        if (Grimorio.PadMode)
+        {
+            int slot = Grimorio.SlotOf(p);
+            if (slot >= 0) { if (down) Grimorio.ChooseSlot(slot); return; }
+            if (p == JoyConMap.Pad.Left || p == JoyConMap.Pad.Right) { if (down) Grimorio.PageShift(p == JoyConMap.Pad.Right ? 1 : -1); return; }
+            if (p == JoyConMap.Pad.Home) { if (down) Grimorio.Open(); return; }
+        }
+        switch (b.CurrentMode)
         {
             case JoyConMap.Mode.Toggle:
                 if (!down) return;
@@ -201,12 +220,21 @@ public class TouchControls : MonoBehaviour
                 break;
             case JoyConMap.Mode.Hold:
                 if (down) { KeyCode press = b.Key; _heldKey[p] = press; GameKeys.SetVirtual(press, true); }
-                else if (_heldKey.TryGetValue(p, out KeyCode release)) { GameKeys.SetVirtual(release, false); _heldKey.Remove(p); }
                 break;
             default:
                 if (down) GameKeys.TapVirtual(b.Key);
                 break;
         }
+    }
+
+    float _grimorioFlash = -1f;
+    /// <summary>El botón del Grimorio: el mando en modo hechizos y vuelta (pulsa F8, la misma tecla que el teclado). Público para las pruebas.</summary>
+    public void PressGrimorio()
+    {
+        _grimorioFlash = Time.unscaledTime;
+        foreach (KeyValuePair<JoyConMap.Pad, KeyCode> kv in _heldKey) GameKeys.SetVirtual(kv.Value, false);   // nada se queda mantenido al cambiar
+        _heldKey.Clear(); _fingerOnButton.Clear();
+        GameKeys.TapVirtual(JoyConMap.GrimorioToggle.Key);
     }
 
     public bool IsOn(JoyConMap.Pad p) => _toggled.Contains(p) || _heldKey.ContainsKey(p);
@@ -304,28 +332,49 @@ public class TouchControls : MonoBehaviour
         // Los joysticks (.vstick 0,72; tocado 0,95), su nombre debajo, y el pomo donde está el dedo.
         DrawStick(_lay.moveCenter, MoveStick, _moveFinger >= 0, "MOVERSE", dp);
         DrawStick(_lay.lookCenter, LookStick, _lookFinger >= 0, "MIRAR", dp);
+        // La marcha sobre el joystick de andar (CodeShip gear-pad: «x3»), corriendo o nadando.
+        int gear = PlayerController.Active != null ? PlayerController.Active.ShownGear : 0;
+        if (gear > 0) { float r0 = _lay.stickRadius; GUI.color = Color.white; GUI.Label(new Rect(_lay.moveCenter.x - r0, _lay.moveCenter.y - r0 - 18f * dp, 2f * r0, 16f * dp), "x" + gear, _stickLabel); }
+
+        bool spells = Grimorio.PadMode;
+        List<string> known = spells ? Grimorio.Known() : null;
 
         foreach (KeyValuePair<JoyConMap.Pad, Rect> kv in _lay.rects)
         {
             JoyConMap.Pad p = kv.Key;
             JoyConMap.Button b = JoyConMap.Get(p);
             bool hit = _flash.TryGetValue(p, out float at) && Time.unscaledTime - at < 0.16f;
-            bool on = _toggled.Contains(p);   // naranja: lo que se queda puesto (Correr); pulsar o mantener solo lo hunde
+            int slot = spells ? Grimorio.SlotOf(p) : -1;
+            string spell = slot >= 0 ? Grimorio.SlotSpell(known, Grimorio.Page, slot) : null;
+            bool on = slot < 0 && _toggled.Contains(p);   // naranja: lo que se queda puesto (Correr); pulsar o mantener solo lo hunde
             Rect r = kv.Value;
             if (hit || _heldKey.ContainsKey(p)) { float k = r.width * 0.04f; r = new Rect(r.x + k, r.y + r.height * 0.04f, r.width - 2f * k, r.height * 0.92f); }   // se hunde (scale 0.92)
             bool pill = p == JoyConMap.Pad.L || p == JoyConMap.Pad.ZL || p == JoyConMap.Pad.R || p == JoyConMap.Pad.ZR;
             bool dpad = p == JoyConMap.Pad.Up || p == JoyConMap.Pad.Down || p == JoyConMap.Pad.Left || p == JoyConMap.Pad.Right;
             bool small = p == JoyConMap.Pad.Plus || p == JoyConMap.Pad.Minus || p == JoyConMap.Pad.Home || p == JoyConMap.Pad.Capture;
             Texture2D tex = pill ? (on ? _pillOn : _pill) : dpad ? (on ? _squareOn : _square) : p == JoyConMap.Pad.Capture ? (on ? _captureOn : _capture) : small ? (on ? _smallOn : _small) : (on ? _discOn : _disc);
-            GUI.color = new Color(1f, 1f, 1f, on || hit ? 0.95f : IdleAlpha);
+            GUI.color = slot >= 0 ? (spell != null ? new Color(0.78f, 0.62f, 1f, hit ? 0.95f : 0.85f) : new Color(0.6f, 0.55f, 0.7f, 0.35f))   // hechizo: violeta; hueco vacío, apagado
+                : new Color(1f, 1f, 1f, on || hit ? 0.95f : IdleAlpha);
             GUI.DrawTexture(r, tex, ScaleMode.StretchToFill);
             // La marca (17 px; la cruceta 14, los gatillos 13, los pequeños 15) y debajo lo que hace (9 px), centradas en la columna.
             float faceCss = dpad ? 14f : pill ? 13f : small ? 15f : 17f;
             _face.fontSize = _faceOn.fontSize = Mathf.RoundToInt(faceCss * dp);
-            string label = b.label ?? "";
+            string label = slot >= 0 ? (spell ?? "—") : spells && (p == JoyConMap.Pad.Left || p == JoyConMap.Pad.Right) ? "Página" : spells && p == JoyConMap.Pad.Home ? "Todos" : b.Label ?? "";
             float faceH = faceCss * dp, labelH = string.IsNullOrEmpty(label) ? 0f : 11f * dp, top = r.y + (r.height - faceH - labelH) * 0.5f;
-            GUI.Label(new Rect(r.x, top, r.width, faceH), JoyConMap.Face(p), on ? _faceOn : _face);
+            GUI.Label(new Rect(r.x, top, r.width, faceH), slot >= 0 ? (slot + 1).ToString() : JoyConMap.Face(p), on ? _faceOn : _face);
             if (labelH > 0f) GUI.Label(new Rect(r.x - r.width, top + faceH, r.width * 3f, labelH), label, on ? _labelOn : _label);
+        }
+        // El botón del Grimorio (≡, un libro de canto): violeta y «Mando» mientras está en modo hechizos.
+        {
+            Rect r = _lay.grimorio;
+            bool hit = Time.unscaledTime - _grimorioFlash < 0.16f;
+            if (hit) { float k = r.width * 0.04f; r = new Rect(r.x + k, r.y + r.height * 0.04f, r.width - 2f * k, r.height * 0.92f); }
+            GUI.color = spells ? new Color(0.78f, 0.62f, 1f, 0.95f) : new Color(1f, 1f, 1f, hit ? 0.95f : IdleAlpha);
+            GUI.DrawTexture(r, _small, ScaleMode.StretchToFill);
+            _face.fontSize = Mathf.RoundToInt(15f * dp);
+            float faceH = 15f * dp, labelH = 11f * dp, top = r.y + (r.height - faceH - labelH) * 0.5f;
+            GUI.Label(new Rect(r.x, top, r.width, faceH), "≡", _face);
+            GUI.Label(new Rect(r.x - r.width, top + faceH, r.width * 3f, labelH), spells ? (known.Count == 0 ? "Vacío" : "Mando") : JoyConMap.GrimorioToggle.label, _label);
         }
         GUI.color = was;
     }

@@ -112,10 +112,14 @@ public class SurfaceWalker : MonoBehaviour
 
     // ── Flight (mosco) ──────────────────────────────────────────────────────────
 
+    /// <summary>(PB-171 M6) El último fotograma en que alguien voló con control (el mando nombra «Acelerar» y pone «Bajar» en X).</summary>
+    public static int FlyingFrame = -10;
+
     void FlightMove()
     {
         _up = Vector3.up;
         if (!controlEnabled) return;
+        FlyingFrame = Time.frameCount;
 
         float turn = GameKeys.GetAxisRaw("Horizontal");
         float fwd  = GameKeys.GetAxisRaw("Vertical");

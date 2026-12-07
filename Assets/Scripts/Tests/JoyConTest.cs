@@ -33,6 +33,7 @@ public class JoyConTest : MonoBehaviour, ITestUnit
         yield return Keys();
         yield return HideWithModals();
         yield return GrimorioChecks();
+        GearsAndTalla();
         TestProbe.End();
     }
 
@@ -78,6 +79,10 @@ public class JoyConTest : MonoBehaviour, ITestUnit
                 for (int j = i + 1; j < all.Count; j++) if (Shrunk(a).Overlaps(Shrunk(all[j].Value))) bad += $"{s.x}×{s.y}: {all[i].Key} pisa {all[j].Key}; ";
             }
             if (L.rects.Count != 16) bad += $"{s.x}×{s.y}: {L.rects.Count} botones; ";
+            // (PB-171 M6) El botón del Grimorio, entre los joysticks: dentro, sin pisar joysticks ni botones.
+            Rect gr = L.grimorio;
+            if (gr.xMin < 0f || gr.yMin < 0f || gr.xMax > s.x || gr.yMax > s.y || gr.Overlaps(move) || gr.Overlaps(look)) bad += $"{s.x}×{s.y}: Grimorio fuera o pisando un joystick; ";
+            foreach (var kv in all) if (Shrunk(gr).Overlaps(Shrunk(kv.Value))) bad += $"{s.x}×{s.y}: Grimorio pisa {kv.Key}; ";
             if (L.rects[JoyConMap.Pad.Plus].height < 44f * L.dp - 0.01f) bad += $"{s.x}×{s.y}: «+» de menos de 44 px CSS; ";
         }
         TestProbe.Check("[UI-04] el mando cabe y nada se pisa (móvil horizontal y vertical, tableta 4:3, monitor, móvil pequeño)", bad.Length == 0, bad);
@@ -213,6 +218,31 @@ public class JoyConTest : MonoBehaviour, ITestUnit
             $"antes {shownFirst} · no se ocultó con: {missed} · después {back} · abiertos: {string.Join(", ", CsUi.OpenModals)}");
     }
 
+    // ── (PB-171 M6) LAS MARCHAS, «ACELERAR», LA TALLA Y LAS PÁGINAS DEL MODO HECHIZOS: lógica pura ──
+    static void GearsAndTalla()
+    {
+        bool gears = Gears.Shift(1, 1) == 3 && Gears.Shift(3, 1) == 6 && Gears.Shift(9, 1) == 9 && Gears.Shift(1, -1) == 1 && Gears.Shift(6, -1) == 3 && Gears.Shift(5, 1) == 1;
+        TestProbe.Check("[UI-16] las marchas x1, x3, x6, x9 suben y bajan parando en los extremos", gears);
+        bool words = Gears.RunWord(Gears.Medium.Ground) == "Correr" && Gears.RunWord(Gears.Medium.Water) == "Acelerar" && Gears.RunWord(Gears.Medium.Air) == "Acelerar"
+            && Mathf.Abs(Gears.AccelerateX - 2.0f / 0.9f) < 1e-4f && JoyConMap.Get(JoyConMap.Pad.B).Label == "Correr";
+        TestProbe.Check("[UI-17] B se llama «Correr» a pie y «Acelerar» nadando y volando; acelerar es el crol rápido (2,0 / 0,9 m/s, real)", words, $"×{Gears.AccelerateX:0.00}");
+
+        // La talla: a la humana cuando cabe; el escarabajo enterrador (0,99 m de ancho por metro de alto) por una puerta de 0,9 m, a la que cabe.
+        float human = Talla.ParaEntrar(0.4f, 1.2f, Talla.PuertaAlto, 3f);
+        float beetle = Talla.ParaEntrar(0.99f, 0.9f, Talla.PuertaAlto, 3f);
+        float lowRoom = Talla.QueCabe(0.4f, 1.2f, Talla.PuertaAlto, 1.5f);
+        bool talla = Mathf.Abs(human - Talla.TallaHumana) < 1e-4f && Mathf.Abs(beetle - 0.6f / 0.99f) < 1e-3f && Talla.Cabe(beetle, 0.99f, 0.9f, Talla.PuertaAlto, 3f)
+            && !Talla.Cabe(Talla.TallaHumana, 0.99f, 0.9f, Talla.PuertaAlto, 3f) && Mathf.Abs(lowRoom - 1.3f) < 1e-4f && Talla.QueCabe(0f, 0.5f, 2.1f, 3f) > 1.8f;
+        TestProbe.Check("[UI-18] la talla: encoge a la humana (1,85 m) si cabe, y si no a la que cabe por la puerta y bajo el techo, con holgura", talla,
+            $"humana {human:0.00} · escarabajo {beetle:0.00} · sala baja {lowRoom:0.00}");
+
+        // Las páginas del modo hechizos: seis por página, el hueco vacío es null.
+        var known = new List<string> { "a", "b", "c", "d", "e", "f", "g" };
+        bool pages = Grimorio.Pages(7) == 2 && Grimorio.Pages(0) == 1 && Grimorio.SlotSpell(known, 0, 5) == "f" && Grimorio.SlotSpell(known, 1, 0) == "g"
+            && Grimorio.SlotSpell(known, 1, 1) == null && Grimorio.SlotOf(JoyConMap.Pad.X) == 0 && Grimorio.SlotOf(JoyConMap.Pad.ZR) == 5 && Grimorio.SlotOf(JoyConMap.Pad.L) == -1;
+        TestProbe.Check("[UI-19] el modo hechizos del mando: X, A, B, Y, R y ZR son los hechizos 1–6, por páginas de seis", pages);
+    }
+
     // ── EL GRIMORIO (2026-11-20): todos los hechizos, cada uno con su reto, y acertarlo lo lanza ──
     static IEnumerator GrimorioChecks()
     {
@@ -227,7 +257,10 @@ public class JoyConTest : MonoBehaviour, ITestUnit
             else if (!ex.IsCorrect(SpellChallenge.Answer(ex))) bad += $"{e.name}: la respuesta buena no acierta; ";
         }
         TestProbe.Check("[UI-10] cada hechizo del lanzador tiene su reto de código bien formado (ordenar si tiene parámetros, elegir si no)", bad.Length == 0 && n >= 20, bad.Length > 0 ? bad : $"{n} hechizos");
-        TestProbe.Check("[UI-11] el botón R del mando abre el Grimorio (F8)", JoyConMap.Get(JoyConMap.Pad.R).key == Grimorio.ToggleKey && JoyConMap.Get(JoyConMap.Pad.R).label == "Grimorio");
+        // (PB-171 M6) El Grimorio pasó al botón del centro (F8) y R/L son las marchas.
+        TestProbe.Check("[UI-11] el botón del centro pulsa el Grimorio (F8); R y L son Marcha + y Marcha − ([ ])",
+            JoyConMap.GrimorioToggle.Key == Grimorio.ToggleKey && JoyConMap.Get(JoyConMap.Pad.R).key == Gears.UpKey && JoyConMap.Get(JoyConMap.Pad.R).label == "Marcha +"
+            && JoyConMap.Get(JoyConMap.Pad.L).key == Gears.DownKey && JoyConMap.Get(JoyConMap.Pad.L).label == "Marcha −");
 
         // Lanzar desde el Grimorio: fallar el reto no lanza nada; acertarlo lanza la línea (con un lanzador de prueba: nada se mueve).
         var cast = new List<string>();

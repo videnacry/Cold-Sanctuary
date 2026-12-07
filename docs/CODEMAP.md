@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1043 tipos._
+_Total: 1046 tipos._
 
 
 ## Animals
@@ -515,6 +515,7 @@ _Total: 1043 tipos._
 - **GardenVisitorTest** (class) — `Assets/Scripts/Tests/GardenVisitorTest.cs` — VISITANTES DEL HUERTO = ANIMAS REALES:
 - **GardenWeed** (class) — `Assets/Scripts/Farming/GardenWeed.cs` — Una mala hierba de un bancal:
 - **Gastronomy** (class) — `Assets/Scripts/Kitchen/Gastronomy.cs` — RECETARIO DEL RESTAURANTE (docs/areas/cocina-profesional.md):
+- **Gears** (class) — `Assets/Scripts/Control/Gears.cs` — LAS MARCHAS Y «ACELERAR» (PB-171 lote M6, portado de CodeShip aerial-sanctuary/domain/gears.ts, ui/gear-pad.ts y sanctuary-one/domain/effort.ts, commit 85f426f).
 - **Generator** (class) — `Assets/Scripts/Generator.cs`
 - **GlassWall** (class) — `Assets/Scripts/World/GlassWall.cs` — PARED DE CRISTAL (Berón 2026-11-03:
 - **GlassWallTest** (class) — `Assets/Scripts/Tests/GlassWallTest.cs` — PRUEBA DE LAS PAREDES DE CRISTAL (Berón 2026-11-03; docs/areas/hospital.md §Paredes de cristal):
@@ -961,6 +962,8 @@ _Total: 1043 tipos._
 - **SwarmModels** (class) — `Assets/Scripts/World/SwarmModels.cs` — LOS INDIVIDUOS DE LOS GRUPOS (Berón 2026-11-03:
 - **SwimStyle** (enum) — `Assets/Scripts/Player/SwimBody.cs` — Cómo nada el cuerpo ahora mismo.
 - **SwimTest** (class) — `Assets/Scripts/Tests/SwimTest.cs` — TEST DEL NADO (, Berón 2026-10-29:
+- **Talla** (class) — `Assets/Scripts/Transformation/Talla.cs` — EL HECHIZO DE TALLA, LA REGLA (PB-171 lote M6, portado de CodeShip magia/domain/talla.ts, commit 85f426f; Berón 2026-12-07 17:53:
+- **TallaBody** (class) — `Assets/Scripts/Transformation/TallaBody.cs` — EL CUERPO QUE CAMBIA DE TALLA (PB-171 lote M6; la regla en ).
 - **TaskEntry** (class) — `Assets/Scripts/CodeShip/TaskBoard.cs` — UNA TAREA DE LA LISTA «TAREAS» (portado de CodeShip, src/modules/tasks/application/task-list.ts; docs/microcosmos/plan-microcosmos-realismo.md §4.1):
 - **TeacherNPC** (class) — `Assets/Scripts/Companion/TeacherNPC.cs` — Base for any NPC that can evaluate the player's asana attempts and give feedback.
 - **TeachingSession** (class) — `Assets/Scripts/Companion/TeachingSession.cs` — ENSEÑANZA INTERACTIVA (call-and-response).
