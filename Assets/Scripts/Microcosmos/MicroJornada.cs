@@ -103,7 +103,7 @@ public class MicroJornada : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetClaims()
     {
-        _claims.Clear(); _ring.Clear();
+        _claims.Clear(); _ring.Clear(); _mesh = null;
         UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= Prune; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += Prune;
     }
 
@@ -114,10 +114,12 @@ public class MicroJornada : MonoBehaviour
         foreach (var g in gone) _claims.Remove(g);
         gone.Clear(); foreach (var kv in _ring) if (kv.Key == null) gone.Add(kv.Key);
         foreach (var g in gone) _ring.Remove(g);
+        _mesh = null;
     }
 
     /// <summary>Para el constructor: vuelve a calcular las rejillas (los muebles se han movido).</summary>
-    public static void ForgetRings() => _ring.Clear();
+    public static void ForgetRings() { _ring.Clear(); _mesh = null; }
+    static bool? _mesh;
 
     static bool Holds(Object occ, GameObject who) => occ == null || occ == who || (occ is Component c && c != null && c.gameObject == who);
 
@@ -219,7 +221,8 @@ public class MicroJornada : MonoBehaviour
     public static bool OnMesh(Vector3 p)
     {
         if (UnityEngine.AI.NavMesh.SamplePosition(p, out _, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) return true;
-        return !UnityEngine.AI.NavMesh.SamplePosition(p, out _, 200f, UnityEngine.AI.NavMesh.AllAreas);
+        if (_mesh == null) _mesh = UnityEngine.AI.NavMesh.CalculateTriangulation().indices.Length > 0;   // (una vez por escena: ¿hay malla?)
+        return !_mesh.Value;
     }
 
     /// <summary>Sin pared entre <paramref name="a"/> y <paramref name="b"/> (a 1,2 m: por encima de los muebles a la medida del insecto-humano).</summary>

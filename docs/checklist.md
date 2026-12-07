@@ -17,6 +17,7 @@ Contexto de fondo: [`AUDIT-2026-07-09.md`](historial/AUDIT-2026-07-09.md), [`gap
 > la nave en un punto, las parejas de vecinos una encima de otra). Cada uno a su puesto (el de su oficio) y a ≥ 2 m; los que comparten
 > mueble se reparten alrededor (`MicroJornada.SpotOf`, `CivicBuilder.SpreadFolk`).
 > - [ ] Reconstruir Hawthorne y pasar MuskPilotTest (MIC-100) y MuskNeedsTest en vivo.
+> - [ ] Reconstruir los demás microcosmos (los montados antes del cambio tienen la gente apilada; `MicroBuildRules.Validate` lo avisa al construir).
 
 > **REGLA (2026-11-10): toda petición de Berón se anota aquí el mismo día**, con su fecha y el doc o la regla a la que apunta. **Un
 > punto solo cuenta como hecho cuando se ha verificado en vivo**: programado y compilado es «sin verificar», no «hecho».

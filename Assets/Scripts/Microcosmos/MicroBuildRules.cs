@@ -233,9 +233,10 @@ public static class MicroBuildRules
         if (needs) foreach (string n in Needs) if (!have.Contains(n)) bad.Add($"falta la necesidad básica «{n}»");
 
         // 5 · (2026-12-07; Hawthorne en vivo: 89 parejas a < 0,35 m) NADIE ENCIMA DE NADIE: dos personajes con jornada a menos de TooClose
-        //     en planta (y en la misma planta) se están atravesando. CivicBuilder.SpreadFolk los pone a ≥ PersonSpacing.
+        //     en planta (y en la misma planta) se están atravesando. CivicBuilder.SpreadFolk los pone a ≥ PersonSpacing. Solo al CONSTRUIR
+        //     (fuera de Play): en juego la gente se cruza andando y las pruebas en vivo llaman a Validate (MIC-100 lo mira al cargar).
         var folk = new List<MicroJornada>();
-        foreach (MicroJornada j in scope.GetComponentsInChildren<MicroJornada>(true)) if (j.follow == null) folk.Add(j);
+        if (!Application.isPlaying) foreach (MicroJornada j in scope.GetComponentsInChildren<MicroJornada>(true)) if (j.follow == null) folk.Add(j);
         int stacked = 0;
         for (int i = 0; i < folk.Count; i++)
             for (int k = i + 1; k < folk.Count; k++)
