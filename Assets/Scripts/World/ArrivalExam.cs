@@ -171,13 +171,17 @@ public static class ArrivalExam
         return best;
     }
 
-    /// <summary>El centro de verdad de un mueble a la altura de su pivote: el asiento si lo tiene (silla) o el centro de sus
-    /// piezas. El pivote de algunos muebles no está en el mueble (la silla de exámenes lo tiene a varios metros de su
+    /// <summary>El centro de verdad de un mueble a la altura de su pivote: el asiento si lo tiene (silla), el acolchado (camilla)
+    /// o el centro de sus piezas. El pivote de algunos muebles no está en el mueble (la silla de exámenes lo tiene a varios metros de su
     /// asiento): andar «delante del pivote» dejaba al recién llegado lejos y luego saltaba al sentarse.</summary>
     public static Vector3 Center(Transform place)
     {
         Transform seat = FindPart(place, "Asiento");
         if (seat != null) return new Vector3(seat.position.x, place.position.y, seat.position.z);
+        // La camilla: el centro de su ACOLCHADO, no el de todo el mueble (el taburete, a x +0,7, y el rótulo lo desplazaban
+        // 0,225 m a un costado: sentado, la cadera en el mismo borde; tumbado, 0,2 m fuera; re-test de H17, 2026-12-07).
+        Transform pad = FindPart(place, "Acolchado");
+        if (pad != null && pad.TryGetComponent(out Renderer pr) && pr.enabled) return new Vector3(pr.bounds.center.x, place.position.y, pr.bounds.center.z);
         bool any = false; Bounds b = default;
         foreach (Renderer r in place.GetComponentsInChildren<Renderer>())
         {
