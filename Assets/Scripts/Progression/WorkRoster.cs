@@ -183,6 +183,7 @@ public class WorkRoster
     /// null = <see cref="AnimalMemberStore.All"/>, la única lista guardada; las pruebas pueden darle otra. No ocupan horas de las personas:
     /// cada día el plan lleva su día (<see cref="DayPlan.animals"/>).</summary>
     public IEnumerable<AnimalMember> animalSource;
+    /// <summary>El día de cada animal miembro vivo al empezar el día <paramref name="day"/>: su jornada si sabe todas sus lecciones, su día de cría si no. Sin especie registrada, no sale.</summary>
     public List<(AnimalMember member, AnimalMember.Segment[] day)> AnimalDay(int day)
     {
         var l = new List<(AnimalMember, AnimalMember.Segment[])>();

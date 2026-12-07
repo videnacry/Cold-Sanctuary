@@ -21,7 +21,7 @@ public static class AnimalMemberStore
     /// <summary>Registra una especie. Sus ids no pueden llevar «|», «,» ni saltos de línea (romperían el guardado) y necesita etapas, días y vida.</summary>
     public static bool Register(AnimalMember.Species s)
     {
-        bool ok = s != null && Safe(s.id) && (s.lessons ?? new string[0]).All(Safe) && s.stages != null && s.stages.Length > 0
+        bool ok = s != null && Safe(s.id) && s.lessons != null && s.lessons.All(Safe) && s.stages != null && s.stages.Length > 0
             && s.babyDay != null && s.babyDay.Length > 0 && s.workday != null && s.workday.Length > 0 && s.lifeDays > 0f;
         if (ok) _species[s.id] = s; else Debug.LogWarning($"[Miembro] Especie no válida: {s?.id}");
         return ok;

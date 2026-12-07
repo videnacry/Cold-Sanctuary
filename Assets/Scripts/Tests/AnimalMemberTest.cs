@@ -12,7 +12,7 @@ using UnityEngine;
 public class AnimalMemberTest : MonoBehaviour, ITestUnit
 {
     public int Group => 151;
-    public bool ParallelSafe => true;
+    public bool ParallelSafe => false;   // nace un animal en el almacén: otro reparto en paralelo lo vería
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Register()
