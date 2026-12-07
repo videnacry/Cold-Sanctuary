@@ -20,7 +20,7 @@ Portado aquí en el lote M11 de [portar-codeship-2026-12.md](portar-codeship-202
   sentido, la línea punteada que se llena) y el rastro del dedo con la **paleta y las partículas del compuesto** (gotas que caen,
   burbujas que suben, llamas, humo, chispas, cristales, fibras, polvo). Todo dibujado en cubitos (estilo del juego).
 - Al terminar la fórmula aparece su **molécula 2D** (átomos uno a uno en colores CPK, luego enlaces; las grandes sin H; las sales y
-  minerales, un trozo de red) con su aspecto real y el porqué del reto; «Hecho ✓» (o Intro) cierra con éxito; «×» (o Esc), sin éxito.
+  minerales, un trozo de red) con su aspecto real y el porqué del reto; «Hecho ✓», Intro, «×» o Esc cierran con éxito, y si no se cierra sola a los 2,6 s; a medias, «×» o Esc salen sin éxito.
 - **Sin vidas**: un trazo mal hecho se repite y dice por qué (al revés, empieza en el punto, te faltó parte, te saliste); tras 2
   fallos la guía se ensancha ×1,4 y tras 4 ×1,8 con un 75 % de cobertura.
 - **Comprobación**: tolerancia = 12 % del alto del glifo en pantalla (≥ 18 px CSS); el dedo debe cubrir en orden ≥ 85 % de las

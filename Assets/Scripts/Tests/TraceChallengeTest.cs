@@ -171,7 +171,7 @@ public class TraceChallengeTest : MonoBehaviour, ITestUnit
         int guard = 0;
         while (TraceChallengeSheet.IsOpen && !TraceChallengeSheet.Run.Done && guard++ < 40) TraceChallengeSheet.Feed(TraceChallengeSheet.Ideal());
         bool done = TraceChallengeSheet.IsOpen && TraceChallengeSheet.Run.Done;
-        TraceChallengeSheet.Close();   // (cerrar sin pulsar «Hecho» cuenta como salir)
-        Ok("[TR-27] la hoja: recorrer los trazos ideales del agua la termina y suenan los 2 pasos", done && beats.Count == 2 && result == false && !TraceChallengeSheet.IsOpen, $"hecho {done}, pasos {beats.Count}, {guard} trazos");
+        TraceChallengeSheet.Close();   // (cerrar con la fórmula ya terminada es éxito, como en CodeShip)
+        Ok("[TR-27] la hoja: recorrer los trazos ideales del agua la termina, suenan los 2 pasos y cerrar entonces es éxito", done && beats.Count == 2 && result == true && !TraceChallengeSheet.IsOpen, $"hecho {done}, pasos {beats.Count}, {guard} trazos");
     }
 }

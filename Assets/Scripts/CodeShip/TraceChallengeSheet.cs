@@ -29,6 +29,7 @@ public class TraceChallengeSheet : MonoBehaviour
     int _stepsDone;
     Action<int, int> _beat;
     Action<bool> _done;
+    int _openedFrame;
     float _closedAt = -1f;      // cuándo se terminó la fórmula (para la animación de la molécula)
     bool _laid, _dragging;
     float _em = 1f;             // píxeles por em del glifo grande
@@ -54,7 +55,7 @@ public class TraceChallengeSheet : MonoBehaviour
         if (s._c != null) s.Finish(false);
         s._c = c; s._run = new TraceRun(c.formula); s._tracker = null;
         s._title = title ?? c.name; s._why = why ?? ""; s._hint = "Sigue la figura con el dedo desde el punto 1";
-        s._parts = parts ?? new int[0]; s._stepsDone = 0; s._beat = beat; s._done = done; s._closedAt = -1f; s._dragging = false;
+        s._parts = parts ?? new int[0]; s._stepsDone = 0; s._beat = beat; s._done = done; s._closedAt = -1f; s._dragging = false; s._openedFrame = Time.frameCount;
         s._ps.Clear(); s._em = 300f; s._origin = Vector2.zero;   // (antes del primer dibujo: una escala realista para Feed)
         Debug.Log($"[Trazos] Abierto «{s._title}»: {c.Text} ({s._run.glyphs.Count} glifos, {s._parts.Length} pasos).");
     }
@@ -70,7 +71,8 @@ public class TraceChallengeSheet : MonoBehaviour
     }
 
     /// <summary>Sale sin terminar (como «×»).</summary>
-    public static void Close() { if (IsOpen) _i.Finish(false); }
+    /// <summary>Sale: sin éxito si la fórmula está a medias; con éxito si ya se terminó (como CodeShip, que cierra solo al acabar).</summary>
+    public static void Close() { if (IsOpen) _i.Finish(_i._run.Done); }
 
     void Finish(bool ok)
     {
@@ -131,8 +133,9 @@ public class TraceChallengeSheet : MonoBehaviour
         else _hint = e == TraceEvent.Trazo ? "✓ Ahora el trazo siguiente" : e == TraceEvent.Glifo ? "✓ ¡Bien! El glifo siguiente" : "✓ ¡Compuesto terminado!";
         if (e == TraceEvent.Glifo || e == TraceEvent.Compuesto)
         {
-            foreach (var (step, part) in TraceSteps.GlyphBeats(_parts, g, _run.glyphs.Count)) { _stepsDone = step + 1; _beat?.Invoke(step, part); }
-            if (e == TraceEvent.Compuesto) { _closedAt = Time.unscaledTime; Debug.Log($"[Trazos] {_c.Text} terminado ({_run.Misses} trazos repetidos)."); }
+            TraceRun run = _run; TraceCompound c = _c; Action<int, int> beat = _beat;   // (un beat puede cerrar la hoja)
+            if (e == TraceEvent.Compuesto) { _closedAt = Time.unscaledTime; Debug.Log($"[Trazos] {c.Text} terminado ({run.Misses} trazos repetidos)."); }
+            foreach (var (step, part) in TraceSteps.GlyphBeats(_parts, g, run.glyphs.Count)) { _stepsDone = step + 1; beat?.Invoke(step, part); }
         }
         return e;
     }
@@ -180,7 +183,7 @@ public class TraceChallengeSheet : MonoBehaviour
         Rect inner = CsUi.SheetFrame(true);
         float y = inner.y;
         string where = $"Dibuja {_c.name}: {_c.Text}";
-        if (CsUi.SheetHead(inner, ref y, _title, where) == 0) { Finish(false); return; }
+        if (CsUi.SheetHead(inner, ref y, _title, where) == 0) { Finish(_run.Done); return; }
 
         // La fórmula, con el glifo que toca resaltado y los hechos en el color del rastro.
         var sb = new System.Text.StringBuilder();
@@ -286,7 +289,7 @@ public class TraceChallengeSheet : MonoBehaviour
             Vector2 at = p.p + p.v * age;
             float size = _c.particle == TraceParticle.Humo ? p.size * (1f + age * 2f) : p.size;
             Color c = _c.particle == TraceParticle.Humo ? new Color(_c.trail.r, _c.trail.g, _c.trail.b, 0.35f * f) : new Color(_c.glow.r, _c.glow.g, _c.glow.b, f);
-            if (_c.particle == TraceParticle.Fibras) Line(at, at + new Vector2(p.size * 2f, p.size), 2f, c, 2f);
+            if (_c.particle == TraceParticle.Fibras) Line(at, at + new Vector2(p.size * 2f, p.size), 2f * CsUi.Px(1f), c, 2f * CsUi.Px(1f));
             else Dot(at, size, c);
         }
     }
@@ -331,8 +334,14 @@ public class TraceChallengeSheet : MonoBehaviour
 
     void Update()
     {
-        if (!IsOpen) return;
-        if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Close();
-        else if (_run.Done && Time.unscaledTime - _closedAt > 0.6f && (UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter))) Finish(true);
+        if (!IsOpen || Time.frameCount == _openedFrame) return;
+        if (GameKeys.UiKeyDown(KeyCode.Escape)) { Close(); return; }
+        if (!_run.Done) return;
+        float since = Time.unscaledTime - _closedAt;
+        // Terminada: Intro o «Hecho ✓» cierran ya; si no, se cierra sola con éxito a los 2,6 s (CodeShip trace-view).
+        if ((since > 0.6f && (GameKeys.UiKeyDown(KeyCode.Return) || GameKeys.UiKeyDown(KeyCode.KeypadEnter))) || since > AutoClose) Finish(true);
     }
+
+    /// <summary>Segundos que se ve la molécula antes de cerrarse sola con éxito.</summary>
+    public const float AutoClose = 2.6f;
 }
