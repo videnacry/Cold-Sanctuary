@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1085 tipos._
+_Total: 1088 tipos._
 
 
 ## Animals
@@ -155,6 +155,7 @@ _Total: 1085 tipos._
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Energy.cs` — EL PARQUE ENERGÉTICO (Berón 2026-11-05; docs/areas/energia.md):
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.FloorForms.cs` — LAS DOS FORMAS DE CADA PISO (docs/areas/construcciones-elevadas.md §Formas del piso; Berón 2026-11-03):
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Fotobio.cs` — LA FACHADA DE FOTOBIORREACTORES DEL ÁRBOL DE LOS CAMPOS (Berón 2026-10-31; docs/areas/fotobiorreactores.md, medidas en ):
+- **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Globo.cs` — EL GLOBO DE AGUA DEL SANTUARIO 1 (PB-170 fase F5 · PB-171 lote M12; docs/areas/rediseno-pisos-arboles.md §6 F5, docs/fauna/pulpo-gigante.md; CodeShip sanctuary-one/data/globo.ts y layout.ts aquarium()
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.GuardRoom.cs` — LA SALA DE GUARDIA (docs/areas/sala-de-guardia.md):
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Helix.cs` — EL MODELO DEL ÁRBOL PARA TODOS LOS EDIFICIOS (Berón 2026-10-30/31; docs/areas/edificio-arbol.md §Migración):
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Hospital.cs` — EL HOSPITAL (antes Enfermería; docs/areas/hospital.md).
@@ -532,6 +533,7 @@ _Total: 1085 tipos._
 - **GiantOctopusTest** (class) — `Assets/Scripts/Tests/GiantOctopusTest.cs` — PRUEBA DEL PULPO GIGANTE (grupo 152; PB-171 lote M2, docs/fauna/pulpo-gigante.md).
 - **GlassWall** (class) — `Assets/Scripts/World/GlassWall.cs` — PARED DE CRISTAL (Berón 2026-11-03:
 - **GlassWallTest** (class) — `Assets/Scripts/Tests/GlassWallTest.cs` — PRUEBA DE LAS PAREDES DE CRISTAL (Berón 2026-11-03; docs/areas/hospital.md §Paredes de cristal):
+- **GloboAguaTest** (class) — `Assets/Scripts/Tests/GloboAguaTest.cs` — PRUEBA DEL GLOBO DE AGUA DEL SANTUARIO 1 (PB-170 F5 · PB-171 lote M12; docs/areas/rediseno-pisos-arboles.md, docs/fauna/pulpo-gigante.md).
 - **Gohageneis** (class) — `Assets/Scripts/Companion/Companions/Gohageneis.cs` — El Papi Gohageneis — celebración, arte de vivir, restauración emocional.
 - **Goluis** (class) — `Assets/Scripts/Companion/Companions/Goluis.cs` — El Maestro Goluis — cocina, doble turno, presión y resistencia.
 - **GrassPatch** (class) — `Assets/Scripts/World/GrassPatch.cs` — Marks a flat grazing area.
@@ -1072,6 +1074,7 @@ _Total: 1085 tipos._
 - **WalkSpell** (class) — `Assets/Scripts/Microcosmos/WalkSpell.cs` — Hechizo CAMINAR — la **contraparte de Jalar aplicada a UNO MISMO** (docs/sistemas/stats-as-truth.md §hechizos), sobre el sistema unificado de `powerBonus` de `SpellBase`.
 - **WalkWatch** (class) — `Assets/Scripts/Microcosmos/WalkWatch.cs` — (2026-11-18, piloto4:
 - **WardAttackerMob** (class) — `Assets/Scripts/Meditation/WardAttackerMob.cs` — Attacker of the "a proteger" archetype (docs §8):
+- **WaterGlobe** (class) — `Assets/Scripts/World/WaterGlobe.cs` — EL GLOBO DE AGUA DEL SANTUARIO 1 (PB-170 fase F5 · PB-171 lote M12; docs/areas/rediseno-pisos-arboles.md; portado de CodeShip sanctuary-one/data/globo.ts, 85f426f).
 - **WeaknessEffect** (class) — `Assets/Scripts/Transformation/WeaknessEffect.cs` — Efecto de DEBILITAMIENTO progresivo — drena la energía del ser a ritmo fijo hasta dejarla en 0, momento en que se detiene (el NavMeshAgent se deshabilita).
 - **WeakOne** (class) — `Assets/Scripts/Prologue/WeakOne.cs` — Un ser DÉBIL al que hay que dar soporte y llevar a un refugio (docs/areas/area-progression.md "Apertura"):
 - **WebLigera** (class) — `Assets/Scripts/Web/WebLigera.cs` — LA WEB LIGERA (2026-11-13; Berón:

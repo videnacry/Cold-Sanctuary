@@ -38,7 +38,28 @@ public class WaterZone : MonoBehaviour
     /// <summary>Altura de la superficie del agua (lo más alto del volumen).</summary>
     public float Surface => Volume.bounds.max.y;
 
-    void OnEnable() { if (!_all.Contains(this)) _all.Add(this); }
+    /// <summary>El volumen que sigue justo encima (las capas del globo de agua, <see cref="WaterGlobe"/>): si el punto queda bajo él, la superficie
+    /// es la de la columna entera y no la de esta capa (CodeShip #107: «cada capa frenaba en su superficie»). Null: un volumen suelto.</summary>
+    public WaterZone above;
+
+    /// <summary>La superficie del agua sobre <paramref name="p"/>: la de este volumen o, si hay capas encima que cubren esa vertical, la de la más alta.</summary>
+    public float ColumnSurface(Vector3 p)
+    {
+        WaterZone z = this;
+        for (int n = 0; n < 128 && z.above != null; n++)
+        {
+            WaterZone a = z.above;
+            if (!a.isActiveAndEnabled || !a.Contains(new Vector3(p.x, a.Volume.bounds.min.y + 0.05f, p.z))) break;
+            z = a;
+        }
+        return z.Surface;
+    }
+
+    /// <summary>El globo al que pertenece esta capa (null: un volumen suelto). Su trigger es un prisma algo más ancho que la piel pixelada:
+    /// dentro de él, solo es agua lo que la piel dibuja (<see cref="WaterGlobe.Contains"/>, por celdas; revisión del PR #353).</summary>
+    WaterGlobe _globe;
+
+    void OnEnable() { if (!_all.Contains(this)) _all.Add(this); _globe = GetComponentInParent<WaterGlobe>(); }
     void OnDisable() => _all.Remove(this);
 
     /// <summary>¿El punto está dentro del volumen? (sirve para cajas giradas y columnas; ClosestPoint da el propio punto si está dentro)</summary>
@@ -46,6 +67,7 @@ public class WaterZone : MonoBehaviour
     {
         Collider c = Volume;
         if (c == null || !c.enabled || !c.bounds.Contains(p)) return false;
+        if (_globe != null) return _globe.Contains(p);   // capa del globo: las celdas de su piel, no el prisma
         if (c is BoxCollider || c is SphereCollider || c is CapsuleCollider || (c is MeshCollider mc && mc.convex))
             return (c.ClosestPoint(p) - p).sqrMagnitude < 1e-6f;
         return true;   // malla cóncava: basta la caja que la envuelve
@@ -73,7 +95,7 @@ public class WaterZone : MonoBehaviour
     public static bool SurfaceAt(Vector3 p, out float surface)
     {
         WaterZone z = At(p);
-        surface = z != null ? z.Surface : float.NegativeInfinity;
+        surface = z != null ? z.ColumnSurface(p) : float.NegativeInfinity;
         return z != null;
     }
 

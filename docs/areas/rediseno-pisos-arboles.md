@@ -1,5 +1,5 @@
 ---
-resumen: "PB-170, plan W2 (2026-11-25): portar de CodeShip el rediseño de pisos y edificios-árbol (pisos de 40 × 40 m, un piso por actividad y por afinidad, pisos solo del tronco con tornapuntas y rejilla de madera, árboles en un anillo exterior sobre bases negras con un mar central, globo de agua con el pulpo, cima con castillos y toboganes, reorganización por cálculo), con su reajuste de jornada, reparto y horario libre (W9). D1 decidido por Berón (2026-11-25): uno por actividad, por plazas; D2–D6 según la recomendación («Sigue», 2026-11-25). F0 hecha (reglas, marcas, reparto por plazas; sin Unity). F1a hecha (losas de 40 m, avisos de pisos a medias, un piso por centro y ocio por plazas; sin Unity); F1b (las fusiones de pisos) pide el Blockout."
+resumen: "PB-170, plan W2 (2026-11-25): portar de CodeShip el rediseño de pisos y edificios-árbol (pisos de 40 × 40 m, un piso por actividad y por afinidad, pisos solo del tronco con tornapuntas y rejilla de madera, árboles en un anillo exterior sobre bases negras con un mar central, globo de agua con el pulpo, cima con castillos y toboganes, reorganización por cálculo), con su reajuste de jornada, reparto y horario libre (W9). D1 decidido por Berón (2026-11-25): uno por actividad, por plazas; D2–D6 según la recomendación («Sigue», 2026-11-25). F0 hecha (reglas, marcas, reparto por plazas; sin Unity). F1a hecha (losas de 40 m, avisos de pisos a medias, un piso por centro y ocio por plazas; sin Unity); F1b (las fusiones de pisos) pide el Blockout. F5 (globo y pulpo, lote M12) en código: falta el Editor."
 temas: [construccion, jornada, codeship, agua, reglas]
 estado: vigente
 codigo: [FloorOrganization, FurnitureSpacing, LeisureDirector, HelixTower, SampleSceneBuilder, TrainingCentres, AreaCapacity, WorkRoster, LeisureDirector, LeisureRoster, SanctuaryArea, StructuralLimits, CarpetPad, PolarLandscapeBuilder, Bedroom, PlatformSlots, AreaMicrocosmos, VirtualizationTank]
@@ -194,6 +194,30 @@ sitio» falló sin detalle (ahora lo da, para la próxima pasada).
 
 Cada fusión es un piso menos: se hacen de una en una en el Blockout del santuario (pide permiso a Berón: él juega en ese Editor),
 mirando sus avisos `[Pisos]` y `[Espacio]`, y su prueba (grupos 53, 57, 75, 113, 143).
+
+## 6 quater. F5 en código (2026-12-07, PB-171 lote M12); falta el Editor
+
+Se adelanta a F3 (el pulpo de M2 necesitaba su globo). Sin el mar central de F3, **el sitio se busca solo**: el punto de mar
+abierto más cercano al centro de los edificios-árbol donde la boquilla sale del agua (sin hielo ni nada en 30 m), la barriga deja
+16 m a lo que alcanza cada árbol y a todo lo alto, no corta la línea entre dos árboles (por ahí vuelan las alfombras) y queda fuera
+de la lanzadera, el parque energético y la exclusión nuclear; si no cabe con 140 m de radio, prueba 120, 100 y 80 (F5). El aviso
+`[Globo]` dice dónde quedó, su radio, su cima, sus capas y sus piezas. Cuando se haga F3, el globo pasa al mar central.
+
+| Qué | Dónde |
+|---|---|
+| Forma de CodeShip (`globo.ts`): esfera de 140 m de radio con el vientre a 185 m (más si un árbol es más alto: la cima queda por encima), sobre una boquilla de 24 m de radio a ras del mar que se estrecha a 10 m a 40 m de alto; pixelada en capas de 8 m de celdas de 8 m (~41 capas) | `WaterGlobe.RadiusAt`, `LayerCountFor`, `CellIn` |
+| Cada capa, **un `WaterZone`** con un trigger convexo (prisma de 24 lados), `MediumZone` de agua, **sin sólidos**; enlazadas de abajo arriba (`WaterZone.above`): la superficie es la de la columna (`ColumnSurface`), así se nada de la boquilla a la cima (CodeShip #107). La primera capa baja 4 m bajo el mar: el agua del globo y la del mar se tocan | `SampleSceneBuilder.BuildWaterGlobe`, `WaterZone`, `SwimBody` |
+| La piel, **una sola malla** (caras entre agua y aire, el pie abierto), agua oscura translúcida con el color en los vértices (techos más claros, bajos más oscuros), de dos caras y **sin niebla** (`Sprites/Default`): con el agua de URP la niebla de la escena la volvía una mancha blanca opaca a 200–400 m (prueba en vivo de M12) | `GlobeSkin`, `GlobeWaterMaterial` |
+| **Luz por profundidad**: con la cámara dentro, la niebla se oscurece con la distancia a la piel más cercana (`globeDepth`) | `WaterGlobe.DepthLight` |
+| **Fauna somera del s1** (C5; sin delfines): 2 ballenas sobre el huevo, 3 focas bajo él, 1 foca y 2 morsas en la boquilla, krill y peces; la correa de `WaterGlobe` los devuelve dentro si salen. Son 9 animales **más** que el reparto K × personas (decisión pendiente: ¿salen del cupo de la laguna?) | `WaterGlobe.residents` |
+| **El pulpo** (`GiantOctopusDirector`): huevo en el vientre, boquilla, guarida de roca en el fondo bajo el globo, mar = la laguna (radio ×3), comedero = las orcas, los troncos de todos los edificios-árbol, nivel del mar | `BuildWaterGlobe` |
+| Menú propio, sin rehacer el Blockout (W5): «Tools/Cold Sanctuary/Build globo de agua del s1 (F5, sin rehacer el Blockout)», idempotente, cuelga del Blockout si existe; en el Blockout completo solo con `GlobeInBlockout = true` (apagado hasta medir) | `SampleSceneBuilder.Globo.cs` |
+| Prueba en Play | `GloboAguaTest` (grupo 166) |
+
+**W9:** el globo no es un piso ni un área de personas: no cambia jornadas, reparto ni horario libre; la jornada del pulpo la lleva
+`WorkRoster.AnimalDay` (M1/M2). **Para el probador:** construir con el menú en la SampleScene abierta, guardar, correr el grupo 166,
+medir objetos y fps (F5, W5/W13: el aviso `[Globo]` cuenta ~55 piezas propias más los cuerpos de 9 animales y una piel de miles de caras),
+nadar de la boquilla a la cima, ver la luz bajar, y el huevo nacer y salir por la boquilla (ajuste `eggMinutes`).
 
 ## 7. Decisiones para Berón
 

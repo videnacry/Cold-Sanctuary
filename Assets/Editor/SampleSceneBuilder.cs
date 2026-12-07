@@ -160,6 +160,7 @@ public static partial class SampleSceneBuilder
         BuildIcebergs(root.transform);   // dos icebergs, lejos de todo (docs/areas/sitio-nuclear.md §14)
         BuildPolarIce(root.transform);   // banquisa: casquetes de hielo con canales y puentes + sotobosque polar
         PlaceGroundCarpetAreas();        // al pie de cada edificio, en el hielo (ya hecho), sus alfombras para subir
+        if (GlobeInBlockout) BuildWaterGlobe(root.transform);   // (F5/M12) el globo de agua con el pulpo: apagado hasta medir el rendimiento; se prueba con su menú (SampleSceneBuilder.Globo.cs)
         FurnitureSpacing.Report();       // muebles sin su pasillo mínimo (máquinas, mesas, camas…): aviso por consola
         ReportFloorFill();               // (F1, PB-170) pisos de 40 × 40 m a medias o con huecos de más de 6 m: aviso por consola
         EnsureFloorForms();              // cada piso con su forma finalizada y su forma en construcción (FloorForms; los microcosmos, sobre la finalizada)
