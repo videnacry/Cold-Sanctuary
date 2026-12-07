@@ -62,10 +62,20 @@ public class GiantOctopusDirector : MonoBehaviour
         float dt = Time.deltaTime;
         float before = _k;
         _k = GiantOctopus.Advance(_k, dt, Mathf.Max(0.1f, eggMinutes));
-        if (before < GiantOctopus.Gone && _k >= GiantOctopus.Gone) Hatched();
+        if (before < GiantOctopus.Gone && _k >= GiantOctopus.Gone) { Hatched(); SaveEgg(); }
         DrawEgg();
-        if (!ColdSanctuary.TestRunner.Running && Time.unscaledTime > _saveAt) { _saveAt = Time.unscaledTime + 5f; PlayerPrefs.SetFloat(EggKey, _k); }
+        if (Time.unscaledTime > _saveAt) SaveEgg();
         Members(dt);
+    }
+
+    /// <summary>Guarda el reloj del huevo (cada 5 s y al nacer: <see cref="AnimalMemberStore.Born"/> ya guardó al miembro, y si el juego se cerrara antes,
+    /// el mismo huevo volvería a nacer y saldría un pulpo repetido).</summary>
+    void SaveEgg()
+    {
+        _saveAt = Time.unscaledTime + 5f;
+        if (ColdSanctuary.TestRunner.Running) return;
+        PlayerPrefs.SetFloat(EggKey, _k);
+        PlayerPrefs.Save();
     }
 
     /// <summary>Ha salido por la boquilla: ya es un miembro del santuario.</summary>

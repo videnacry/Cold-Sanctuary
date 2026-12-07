@@ -56,4 +56,5 @@ y `[Miembro]`. Prueba sin escena: `GiantOctopusTest` (grupo 152).
 ## Pendiente
 
 - Colocarlo en el Blockout con el globo (M12) y probarlo en vivo; compilar en el PC de Berón (`tools/verify-compile.sh`).
+- De CodeShip sin portar aún: la animación de Doménica en cada paso de la lección (`PASOS_LECCIONES`: pedir, respirar, dar la mano) y la recompensa «compañía» de cada lección; una tecla de `GameKeys` para «Enseñar».
 - Fase 2 de CodeShip: domesticar a los demás animales marinos, su criadero marino, desviar el iceberg, ayudar en la obra.
