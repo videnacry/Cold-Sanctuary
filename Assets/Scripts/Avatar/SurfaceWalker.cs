@@ -112,10 +112,18 @@ public class SurfaceWalker : MonoBehaviour
 
     // ── Flight (mosco) ──────────────────────────────────────────────────────────
 
+    /// <summary>(PB-171 M6) El último fotograma en que alguien voló con control (el mando nombra «Acelerar» y pone «Bajar» en X).</summary>
+    public static int FlyingFrame = -10;
+    /// <summary>(PB-171 M6) La marcha de vuelo (Gears: x1–x9, L/R o [ ]) y «Acelerar» (B, Mayús: × Gears.AccelerateX), como en CodeShip:
+    /// «volando, la marcha × el mismo factor».</summary>
+    public int flyGear = 1;
+    public KeyCode accelerateKey = KeyCode.LeftShift;
+
     void FlightMove()
     {
         _up = Vector3.up;
         if (!controlEnabled) return;
+        FlyingFrame = Time.frameCount;
 
         float turn = GameKeys.GetAxisRaw("Horizontal");
         float fwd  = GameKeys.GetAxisRaw("Vertical");
@@ -126,7 +134,10 @@ public class SurfaceWalker : MonoBehaviour
 
         Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         Vector3 move = flatForward * fwd + Vector3.up * vert;
-        transform.position += move * (moveSpeed * Time.deltaTime);
+        if (GameKeys.GetKeyDown(Gears.DownKey)) flyGear = Gears.Shift(flyGear, -1);
+        if (GameKeys.GetKeyDown(Gears.UpKey)) flyGear = Gears.Shift(flyGear, 1);
+        float speed = moveSpeed * flyGear * (GameKeys.GetKey(accelerateKey) ? Gears.AccelerateX : 1f);
+        transform.position += move * (speed * Time.deltaTime);
 
         // Keep level in the air.
         Quaternion level = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);

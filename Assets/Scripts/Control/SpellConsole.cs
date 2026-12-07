@@ -297,6 +297,7 @@ public class SpellConsole : MonoBehaviour
         ("close",     "close({destiny:\"\"})"),
         ("virtualize", "virtualize({destiny:\"Huerto\"})"),
         ("lookAt",    "lookAt({destiny:\"Magnate\"})"),
+        ("talla",     "talla"),   // (PB-171 M6) el hechizo de talla: crecer ×2,5 donde cabe y volver (TallaBody; se aprende)
         ("cancel",    "cancel({all:false})"),
         ("exit",      "exit"),
         ("look",      "look({yaw:90, pitch:0})"),
@@ -320,6 +321,7 @@ public class SpellConsole : MonoBehaviour
     {
         { "yoga", "yoga" }, { "teach", "teach" }, { "analysis", "clinico" }, { "vaccinate", "clinico" },
         { "miembro", "admin" },   // solo con el lanzador admin (nadie aprende «admin»)
+        { Talla.Id, Talla.Id },   // (PB-171 M6) la talla se aprende (en CodeShip, de la recepción del santuario 3)
     };
 
     /// <summary>LANZADOR ADMIN (hechizo <c>admin</c>): se conocen TODOS los hechizos del juego, sin aprenderlos.</summary>
@@ -502,6 +504,9 @@ public class SpellConsole : MonoBehaviour
             case "teach": case "ensenar": CastOn<TeachSpell>(self, args); break;
             case "analysis": case "analisis": CastOn<ClinicalAnalysisSpell>(self, args); break;
             case "vaccinate": case "vacunar": CastOn<VaccinateSpell>(self, args); break;
+            case "talla": case "size":   // (PB-171 M6) HECHIZO DE TALLA: crece ×2,5 donde cabe; otra vez, vuelve (docs/sistemas/grimorio-y-marchas.md)
+                if (!KnowsSpell(self, Talla.Id)) { Log($"«{self.name}» aún no conoce la talla."); break; }
+                Log(TallaBody.Of(self.gameObject).Cast()); break;
             case "status": case "estado": Status(self, args); break;
             case "open": case "abrir": AreaCmd(self, args, false); break;
             case "close": case "cerrar": AreaCmd(self, args, true); break;

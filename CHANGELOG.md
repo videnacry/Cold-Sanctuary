@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M6: Grimorio como botón central que pone el mando en modo hechizos, hechizo de talla (`talla()`, `TallaBody`), marchas x1–x9 en L/R y B «Acelerar» nadando (×2,2, real).
 - PB-171 M4: duelo amistoso (de CodeShip): jugar con ballena, orca, morsa y oso polar hasta vincularlas; superarlas abre al jugador el santuario siguiente (prueba 156).
 - PB-171 M1: base común de los animales miembros del santuario (`AnimalMember`, guardado, su día en el reparto), portada de CodeShip.
 - PB-171: plan para migrar la ola de diciembre de CodeShip (pulpo, santuario 3, iniciación por pasos…) en 12 lotes paralelos.
