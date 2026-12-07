@@ -946,6 +946,7 @@ Código y compilación hechos; falta la prueba en vivo.
   - [x] M11 retos de trazos: módulo, 21 compuestos, hoja y pruebas TR-01…27 ([retos-trazos.md](sistemas/retos-trazos.md)); falta que M9/M10 lo abran en sus tareas del s3 y probarlo en vivo.
   - [ ] M12 globo (F5) · M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
   - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
+    - [x] Re-test 2026-12-07: el jugador se alejaba solo durante el duelo (lo llevaba la misión/jornada) y no se veían golpes → sujetos en su ancla y coreografía de embestida, esquiva y retroceso.
     - [ ] Probador: animaciones del duelo y probar «T» junto a una orca o un oso en SampleScene (ballena y orca: ¿desde el borde del hielo o nadando?).
 - [ ] **Alma compartida (resto)**: `HelpRequest` ya hace "ir juntos" (MVP); falta **compartir pensamientos**
       (misma frase → instancia de mente/madre compartida) y que el sí/no lea bond/humores/inclinaciones.
