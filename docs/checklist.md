@@ -944,7 +944,10 @@ Código y compilación hechos; falta la prueba en vivo.
   - [x] M3 iniciación por pasos, código: 15 pasos, 8 retos de examen con una animación por paso ([iniciacion-por-pasos.md](sistemas/iniciacion-por-pasos.md)). Falta prueba en vivo (probador).
     - [ ] Al fusionarse M5 (#343): enganchar la República y el Liceo (`GreekMicrocosmos.Republica`/`Liceo`) en `InitiationSteps` (y la Academia como primera virtualización).
   - [x] M11 retos de trazos: módulo, 21 compuestos, hoja y pruebas TR-01…27 ([retos-trazos.md](sistemas/retos-trazos.md)); falta que M9/M10 lo abran en sus tareas del s3 y probarlo en vivo.
-  - [~] M12 globo (F5) (2026-12-07): código hecho en `claude/m12-globo` (`WaterGlobe`, `SampleSceneBuilder.Globo.cs`, prueba g166); falta el probador: construir con su menú, grupo 166, rendimiento.
+  - [x] M12 globo (F5) (2026-12-07): construido en SampleScene en (-312, 80), radio 140 m, vientre 185, cima 324; 41 capas, piel de 5913 caras, 10 habitantes; g166 28/0; piel `Sprites/Default` (azul translúcida). Apagado en el Blockout (`GlobeInBlockout`).
+    - [ ] M12 a mano: nadar de la boquilla a la cima, ver nacer el huevo, medir fps/memoria; luego decidir `GlobeInBlockout`.
+    - [ ] M12 Berón decide: los 9 animales del globo (2 ballenas, 4 focas, 2 morsas + bancos) van por encima del reparto K×personas: ¿descontarlos de la laguna?
+    - [ ] M12: mover el globo al mar central cuando exista F3.
   - [ ] M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
   - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
     - [x] Re-test 2026-12-07: el jugador se alejaba solo durante el duelo (lo llevaba la misión/jornada) y no se veían golpes → sujetos en su ancla y coreografía de embestida, esquiva y retroceso.
