@@ -58,7 +58,7 @@ poses, más la velocidad y el asiento, con una diferencia máxima de 0,00003 rad
   engancha al adulto y apunta qué es cuerpo; cuando la mente manda (`Lucidity`, o el vecino de era, siempre erguido) se ve la
   figura erguida a la estatura del centauro erguido (la que fija `FitHeight`), andando al moverse y en Tadasana parado (o la
   tarea de `task`); cuando el cuerpo manda, el animal a seis patas. La ropa, la cara humana y el pelo pasan al pecho y a la
-  cabeza de la figura (de caja a caja) y vuelven al bajar. `InsectHumanForm.UprightHumanoids = false` devuelve los centauros.
+  cabeza de la figura (de caja a caja) y vuelven al bajar. `InsectHumanForm.UprightHumanoids = false` devuelve los centauros. Al salir del microcosmos, `InsectForm.Restore` quita la figura y el componente (`InsectHumanForm.Remove`): la figura cuelga del ser, no del «Insecto» (re-test 2026-12-07: se quedaba dentro de Kushal).
   La ropa puesta estando erguido (uniforme de jornada, sombrero, `Humanize`) también: `CubeInsect.Anchors` devuelve antes la
   ropa al centauro (así `Humanize` quita la cara vieja) y la figura la recoge en su Update. Mientras se ve la figura, el cuerpo
   de cubos no se anima (W5). `CubeInsect.Footprint` mide la figura (de pie y barriendo una zancada). Las formas marciales de la

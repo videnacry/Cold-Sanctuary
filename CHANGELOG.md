@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- Re-test del duelo: al salir del microcosmos, Kushal ya no se queda con su insecto-humano erguido (pequeño y vestido como él) dentro del cuerpo.
 - Hawthorne (re-test 12-07): cada personaje en su sitio: los 12 oficios de la nave en su puesto y los vecinos en su casa, a ≥ 2 m (los que comparten mueble se reparten alrededor, `MicroJornada.SpotOf`; `CivicBuilder.SpreadFolk` en todos los pueblos); prueba MIC-100.
 - M4 re-test: en el duelo amistoso el jugador y la criatura quedan sujetos (nada los mueve) y se ven la embestida, la esquiva y el retroceso.
 - H17, re-test: en la camilla, el sitio sale del centro del acolchado (el taburete lo desplazaba); fuera `KeepSeated`.

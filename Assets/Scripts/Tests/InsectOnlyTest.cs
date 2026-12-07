@@ -29,6 +29,7 @@ public class InsectOnlyTest : MonoBehaviour, ITestUnit
     {
         TestProbe.Begin("Bloqueo de humanos en el microcosmos: conversión, escena, insecto de cada uno y genealogía");
         yield return Convert();
+        yield return UprightRelease();
         yield return SceneGuard();
         Cast();
         Genealogy();
@@ -84,6 +85,24 @@ public class InsectOnlyTest : MonoBehaviour, ITestUnit
         yield return null;
         TestProbe.Check("al salir recupera su cuerpo humano", HumanVisible(g) && g.transform.Find("Insecto") == null);
         TestProbe.Check("… y su cápsula de persona", Mathf.Abs(cap.height - 1.75f) < 0.01f && Mathf.Abs(cap.center.y - 0.875f) < 0.01f, $"{cap.height:0.00} m");
+        Destroy(g);
+    }
+
+    /// <summary>(Re-test del duelo, 2026-12-07) Una hormiga (insecto-humano en la librería) se yergue con su figura «Insecto_humano», que cuelga del
+    /// ser; al salir no debe quedarle nada (se quedaba dentro de Kushal en el santuario).</summary>
+    IEnumerator UprightRelease()
+    {
+        GameObject g = Human("Dorothy Vaughan (prueba)", new Vector3(9420f, 500f, 9400f));
+        yield return null;
+        InsectOnly.Result r = InsectOnly.Admit(g);
+        InsectHumanForm form = g.GetComponent<InsectHumanForm>();
+        TestProbe.Check("Dorothy Vaughan entra como hormiga con insecto-humano", r == InsectOnly.Result.Converted && form != null, $"{r}, {g.GetComponent<CubeInsect>()?.species}");
+        float until = Time.time + 8f;
+        while (form != null && !form.Shown && Time.time < until) yield return null;
+        TestProbe.Check("se yergue con su figura (Insecto_humano)", form != null && form.Shown && g.transform.Find("Insecto_humano") != null);
+        InsectOnly.Release(g);
+        yield return null;
+        TestProbe.Check("al salir no le queda el insecto-humano (ni su figura ni el componente)", g.GetComponent<InsectHumanForm>() == null && g.transform.Find("Insecto_humano") == null && HumanVisible(g));
         Destroy(g);
     }
 
