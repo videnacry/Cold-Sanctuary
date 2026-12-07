@@ -929,10 +929,13 @@ Código y compilación hechos; falta la prueba en vivo.
   - [ ] **F1b** resto de fusiones de pisos (hospital: a la espera de Berón) en el Blockout, de una en una, con sus avisos `[Pisos]` (pide permiso para Unity); W9 de las salas nuevas (§5).
   - [ ] F2 estructura · F4 cima · F3 mapa en anillos · F5 globo y pulpo · F6 prueba en vivo (orden D6).
 - [ ] **PB-171 Migrar la ola de diciembre de CodeShip** (Berón 2026-12-07, 63a5b86..85f426f): plan y lotes en [`portar-codeship-2026-12.md`](sistemas/portar-codeship-2026-12.md).
+  - [x] M1 miembro-animal (2026-12-07): `AnimalMember`, `AnimalMemberStore`, `WorkRoster.AnimalDay`, prueba g151 ([miembro-animal.md](fauna/miembro-animal.md)). Falta compilar en el PC de Berón.
   - [ ] M1 miembro-animal · M3 iniciación por pasos · M4 duelo amistoso · M5 microcosmos griegos · M6 grimorio y talla · M7 morfología · M11 retos de trazos (ola 1, en paralelo).
   - [x] M11 retos de trazos: módulo, 21 compuestos, hoja y pruebas TR-01…27 ([retos-trazos.md](sistemas/retos-trazos.md)); falta que M9/M10 lo abran en sus tareas del s3 y probarlo en vivo.
   - [ ] M2 pulpo gigante (tras M1) · M8 insecto-humanos erguidos (tras M7) (ola 2).
   - [ ] M12 globo (F5) · M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
+  - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
+    - [ ] Probador: animaciones del duelo y probar «T» junto a una orca o un oso en SampleScene (ballena y orca: ¿desde el borde del hielo o nadando?).
 - [ ] **Alma compartida (resto)**: `HelpRequest` ya hace "ir juntos" (MVP); falta **compartir pensamientos**
       (misma frase → instancia de mente/madre compartida) y que el sí/no lea bond/humores/inclinaciones.
 - [ ] **Re-autorar vivencias** de Ötzi/Sembradora/Guardián con el canon de `founding-trio-stories.md`

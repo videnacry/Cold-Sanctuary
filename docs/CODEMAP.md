@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1048 tipos._
+_Total: 1055 tipos._
 
 
 ## Animals
@@ -251,6 +251,9 @@ _Total: 1048 tipos._
 - **AmbrosioStory** (class) — `Assets/Scripts/Microcosmos/AmbrosioStory.cs` — LA HISTORIA DE AMBROSIO (primer microcosmos del recién llegado; Berón 2026-10-26).
 - **Anima** (class) — `Assets/Scripts/Anima.cs`
 - **AnimaController** (class) — `Assets/Scripts/Control/AnimaController.cs` — Capa de CONTROL intercambiable de un `Anima` (docs/sistemas/anima-architecture.md §11.5):
+- **AnimalMember** (class) — `Assets/Scripts/LifeCycle/AnimalMember.cs` — UN ANIMAL GIGANTE COMO MIEMBRO DEL SANTUARIO (PB-171 lote M1, docs/fauna/miembro-animal.md; portado de CodeShip fauna/domain/miembro-animal.ts, commit 85f426f).
+- **AnimalMemberStore** (class) — `Assets/Scripts/LifeCycle/AnimalMemberStore.cs` — LOS ANIMALES MIEMBROS DEL SANTUARIO Y SU GUARDADO (PB-171 lote M1, docs/fauna/miembro-animal.md).
+- **AnimalMemberTest** (class) — `Assets/Scripts/Tests/AnimalMemberTest.cs` — PRUEBA DEL ANIMAL MIEMBRO DEL SANTUARIO (grupo 151; PB-171 lote M1, docs/fauna/miembro-animal.md).
 - **AnimalRadar** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/AnimalRadar.cs`
 - **AnimalVitals** (class) — `Assets/Scripts/World/AnimalVitals.cs` — REGISTRO VITAL de un animal para el CENSO (`censo` en el lanzador, y `[ECO]` en el log):
 - **AnimaNameplate** (class) — `Assets/Scripts/UI/AnimaNameplate.cs` — ETIQUETAS DE NOMBRE sobre las animas (docs/sistemas/typed-spells-and-queues.md):
@@ -495,6 +498,10 @@ _Total: 1048 tipos._
 - **FormicAcidSpray** (class) — `Assets/Scripts/Transformation/FormicAcidSpray.cs` — Hechizo de ÁCIDO FÓRMICO — defensa AoE de Kushal hormiga (Nivel 1, Microcosmos).
 - **FotobioFacadeTest** (class) — `Assets/Scripts/Tests/FotobioFacadeTest.cs` — PRUEBA DE LAS FACHADAS DE FOTOBIORREACTORES (Berón 2026-10-31 y 2026-11-08; docs/areas/fotobiorreactores.md):
 - **FotobioSpec** (class) — `Assets/Scripts/World/FotobioFacade.cs` — MEDIDAS Y NÚMEROS DE LA FACHADA DE FOTOBIORREACTORES del Árbol de los Campos (Berón 2026-10-31; docs/areas/fotobiorreactores.md).
+- **FriendlyDuel** (class) — `Assets/Scripts/Combat/FriendlyDuel.cs` — EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07 16:30; portado de CodeShip src/modules/duelo-amistoso/domain/duelo.ts, 85f426f).
+- **FriendlyDuelCreatures** (class) — `Assets/Scripts/Combat/FriendlyDuelCreatures.cs` — LAS CRIATURAS PODEROSAS DE CADA SANTUARIO PARA EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; CodeShip T22).
+- **FriendlyDuelSession** (class) — `Assets/Scripts/Combat/FriendlyDuelSession.cs` — EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07).
+- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
 - **FruitCare** (class) — `Assets/Scripts/Farming/FruitCare.cs` — FICHAS DE CUIDADO DE LOS FRUTALES (docs/areas/jardines-frutales.md, Berón 2026-10-30):
 - **FruitCareStation** (class) — `Assets/Scripts/Farming/FruitCareStation.cs` — Punto de cuidados de un techo de frutales:
 - **FruitGardener** (class) — `Assets/Scripts/Farming/FruitGardener.cs` — EL JARDINERO DE LOS FRUTALES (Berón 2026-10-30, docs/areas/jardines-frutales.md):
