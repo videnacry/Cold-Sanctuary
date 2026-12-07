@@ -501,7 +501,7 @@ _Total: 1050 tipos._
 - **FriendlyDuel** (class) — `Assets/Scripts/Combat/FriendlyDuel.cs` — EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07 16:30; portado de CodeShip src/modules/duelo-amistoso/domain/duelo.ts, 85f426f).
 - **FriendlyDuelCreatures** (class) — `Assets/Scripts/Combat/FriendlyDuelCreatures.cs` — LAS CRIATURAS PODEROSAS DE CADA SANTUARIO PARA EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; CodeShip T22).
 - **FriendlyDuelSession** (class) — `Assets/Scripts/Combat/FriendlyDuelSession.cs` — EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07).
-- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 151; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
+- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
 - **FruitCare** (class) — `Assets/Scripts/Farming/FruitCare.cs` — FICHAS DE CUIDADO DE LOS FRUTALES (docs/areas/jardines-frutales.md, Berón 2026-10-30):
 - **FruitCareStation** (class) — `Assets/Scripts/Farming/FruitCareStation.cs` — Punto de cuidados de un techo de frutales:
 - **FruitGardener** (class) — `Assets/Scripts/Farming/FruitGardener.cs` — EL JARDINERO DE LOS FRUTALES (Berón 2026-10-30, docs/areas/jardines-frutales.md):

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// PRUEBA DEL DUELO AMISTOSO (grupo 151; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts). Lógica pura, sin escena:
+/// PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts). Lógica pura, sin escena:
 ///  1. Avisa su ataque y, sin respuesta, golpea sin control; bloquear y esquivar al otro lado lo paran; un hechizo no se bloquea.
 ///  2. Si nunca atina se frustra; recibir a propósito se lo baja. Cariño entre ataques; premios contados; repetir aburre; la excitación pega más.
 ///  3. Se gana vinculada; agotada, frustrada y cansada; determinista.
@@ -12,7 +12,7 @@ using UnityEngine;
 /// </summary>
 public class FriendlyDuelTest : MonoBehaviour, ITestUnit
 {
-    public int Group => 151;
+    public int Group => 156;
     public bool ParallelSafe => true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

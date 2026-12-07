@@ -53,7 +53,7 @@ aviso del ataque (gesto, lado, qué vale, tiempo). Vinculada, se guarda con `Pro
 poder al jefe, venció en duelo a **todas** las poderosas de ese santuario (`FriendlyDuelCreatures.Cleared`). Los demás humanos
 siguen subiendo solo por poder (sus duelos no se simulan). Un santuario sin poderosas definidas no cierra el paso.
 
-Prueba: grupo 151 `FriendlyDuelTest` (lógica pura, sin escena; la de CodeShip más las 4 del s1 y la llave).
+Prueba: grupo 156 `FriendlyDuelTest` (lógica pura, sin escena; la de CodeShip más las 4 del s1 y la llave).
 
 ## Pendiente
 
