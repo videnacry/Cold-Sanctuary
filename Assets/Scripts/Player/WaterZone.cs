@@ -38,6 +38,23 @@ public class WaterZone : MonoBehaviour
     /// <summary>Altura de la superficie del agua (lo más alto del volumen).</summary>
     public float Surface => Volume.bounds.max.y;
 
+    /// <summary>El volumen que sigue justo encima (las capas del globo de agua, <see cref="WaterGlobe"/>): si el punto queda bajo él, la superficie
+    /// es la de la columna entera y no la de esta capa (CodeShip #107: «cada capa frenaba en su superficie»). Null: un volumen suelto.</summary>
+    public WaterZone above;
+
+    /// <summary>La superficie del agua sobre <paramref name="p"/>: la de este volumen o, si hay capas encima que cubren esa vertical, la de la más alta.</summary>
+    public float ColumnSurface(Vector3 p)
+    {
+        WaterZone z = this;
+        for (int n = 0; n < 128 && z.above != null; n++)
+        {
+            WaterZone a = z.above;
+            if (!a.isActiveAndEnabled || !a.Contains(new Vector3(p.x, a.Volume.bounds.min.y + 0.05f, p.z))) break;
+            z = a;
+        }
+        return z.Surface;
+    }
+
     void OnEnable() { if (!_all.Contains(this)) _all.Add(this); }
     void OnDisable() => _all.Remove(this);
 
@@ -73,7 +90,7 @@ public class WaterZone : MonoBehaviour
     public static bool SurfaceAt(Vector3 p, out float surface)
     {
         WaterZone z = At(p);
-        surface = z != null ? z.Surface : float.NegativeInfinity;
+        surface = z != null ? z.ColumnSurface(p) : float.NegativeInfinity;
         return z != null;
     }
 

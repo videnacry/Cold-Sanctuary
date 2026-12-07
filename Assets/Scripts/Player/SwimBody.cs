@@ -81,7 +81,7 @@ public class SwimBody : MonoBehaviour
         float feet = pivot.y - pivotToFeet;
         WaterZone z = WaterZone.At(new Vector3(pivot.x, feet + 0.05f, pivot.z));
         if (z == null) return w;
-        w.surface = z.Surface;
+        w.surface = z.ColumnSurface(new Vector3(pivot.x, feet + 0.05f, pivot.z));   // la columna entera (capas del globo, WaterGlobe)
         w.feetDepth = w.surface - feet;
         w.inWater = w.feetDepth > 0.02f;
         w.chest = bodyHeight * 0.72f;
@@ -181,7 +181,7 @@ public class SwimBody : MonoBehaviour
         Begin();
         RefreshSurface();
         WaterZone z = WaterZone.At(target);
-        if (z != null) target.y = Mathf.Min(target.y, FloatPivotYFor(z.Surface));
+        if (z != null) target.y = Mathf.Min(target.y, FloatPivotYFor(z.ColumnSurface(target)));
         Vector3 d = target - transform.position;
         float dist = d.magnitude;
         if (dist < 1e-3f) return 0f;
@@ -253,7 +253,7 @@ public class SwimBody : MonoBehaviour
     {
         Cache();
         WaterZone z = WaterZone.At(new Vector3(transform.position.x, transform.position.y - PivotToFeet + 0.05f, transform.position.z));
-        if (z != null) Surface = z.Surface;
+        if (z != null) Surface = z.ColumnSurface(transform.position);
     }
 
     void Move(Vector3 delta)
@@ -444,7 +444,7 @@ public class SwimBody : MonoBehaviour
     {
         Camera cam = Camera.main;
         WaterZone z = cam != null ? WaterZone.At(cam.transform.position) : null;
-        bool under = z != null && cam.transform.position.y < z.Surface;
+        bool under = z != null && cam.transform.position.y < z.ColumnSurface(cam.transform.position);
         if (under == _tinted) return;
         if (under)
         {
