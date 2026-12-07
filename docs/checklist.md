@@ -929,6 +929,7 @@ Código y compilación hechos; falta la prueba en vivo.
   - [ ] **F1b** resto de fusiones de pisos (hospital: a la espera de Berón) en el Blockout, de una en una, con sus avisos `[Pisos]` (pide permiso para Unity); W9 de las salas nuevas (§5).
   - [ ] F2 estructura · F4 cima · F3 mapa en anillos · F5 globo y pulpo · F6 prueba en vivo (orden D6).
 - [ ] **PB-171 Migrar la ola de diciembre de CodeShip** (Berón 2026-12-07, 63a5b86..85f426f): plan y lotes en [`portar-codeship-2026-12.md`](sistemas/portar-codeship-2026-12.md).
+  - [x] M1 miembro-animal (2026-12-07): `AnimalMember`, `AnimalMemberStore`, `WorkRoster.AnimalDay`, prueba g151 ([miembro-animal.md](fauna/miembro-animal.md)). Falta compilar en el PC de Berón.
   - [ ] M1 miembro-animal · M3 iniciación por pasos · M4 duelo amistoso · M5 microcosmos griegos · M6 grimorio y talla · M7 morfología · M11 retos de trazos (ola 1, en paralelo).
   - [x] M3 iniciación por pasos, código: 15 pasos, 8 retos de examen con una animación por paso ([iniciacion-por-pasos.md](sistemas/iniciacion-por-pasos.md)). Falta prueba en vivo (probador).
   - [ ] M2 pulpo gigante (tras M1) · M8 insecto-humanos erguidos (tras M7) (ola 2).
