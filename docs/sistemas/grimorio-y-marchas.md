@@ -28,20 +28,26 @@ Grimorio de la ventana ([mandos-tactiles.md](mandos-tactiles.md) §5) gana el mo
   orden del lanzador (sin los de prueba): su número 1–6 y su nombre; el hueco vacío, apagado. **◄ ►** pasan la página;
   **inicio** es «Todos» (la ventana del Grimorio, también con los no aprendidos). Los joysticks y la izquierda siguen igual.
 - Tocar un hechizo abre **su reto de código** y al acertarlo se lanza (la regla de Berón del 2026-11-20 sigue).
-- Teclado: F8 pone el modo; **1–6** lanzan, **0** «Todos», **RePág/AvPág** la página. Sin mando táctil se ve una barra abajo.
+- Teclado: F8 pone el modo; **teclado numérico 1–6** lanzan, **0** «Todos», **RePág/AvPág** la página (los números de arriba
+  ya son de `CombatAbilityBar` y `GuardBoard`). Sin mando táctil se ve una barra abajo.
+- Al entrar en el modo, **Correr se apaga** (B pasa a ser un hechizo y no habría cómo quitarlo).
 - Se cierra solo al cambiar de escena. La lista de conocidos se recalcula cada 0,5 s como mucho (regla 10).
-- En CodeShip son 8 hechizos (el anillo de fuera tiene ahí ZL y L); aquí L/ZL están a la izquierda, así que 6.
+- **Diferencias con CodeShip (adaptación al mando de aquí):** allí son 8 huecos (1–8; su anillo de fuera tiene ZL y L a la
+  derecha), con el enfriamiento dibujado en cada botón, botón de 48 px y tecla H. Aquí son 6 huecos (L/ZL están a la izquierda),
+  44 px (a 750 px CSS no cabe más entre captura e inicio), F8 (H es del upa-yoga) y sin enfriamiento común: cada hechizo lleva el suyo.
 
 ## 2. Las marchas y «Acelerar» (`Gears`, `PlayerController`, `JoyConMap`)
 
 - Escalera **x1, x3, x6, x9** (CodeShip: x1 el paso real; x3–x9 ficción). Carrera y nado tienen cada uno la suya
   (`runGear`, `swimGear`). Se cambian **solo corriendo o nadando**, con **L «Marcha −»** y **R «Marcha +»** (teclas `[` `]`):
   el pulgar derecho cambia mientras el izquierdo mueve. La marcha se ve sobre el joystick de andar («x3»).
-- **B** se llama «Correr» a pie y **«Acelerar»** nadando o volando (el avatar volador del microcosmos, `SurfaceWalker`).
-- Acelerar nadando = el crol rápido: **×2,2** el tranquilo (`Gears.AccelerateX` = 2,0 / 0,9 m/s, **real**: un adulto medio
-  nada ~0,9 m/s; 100 m libres en récord 1,93–2,16 m/s). Antes era ×1,5 sin fuente.
-- **X** es «Usar» y, nadando o volando, **«Bajar»** mantenido (bucear; antes en L, que pasó a las marchas). Igual que
-  CodeShip, que al volar pasó bajar a X.
+- **B** se llama «Correr» a pie y **«Acelerar»** nadando o volando. Volando (el avatar volador del microcosmos, `SurfaceWalker`)
+  también hay marcha (`flyGear`, L/R) y Acelerar (Mayús): «volando, la marcha × el mismo factor», como en CodeShip.
+- Acelerar nadando: **×2,2**, la **razón real** del crol rápido al tranquilo (`Gears.AccelerateX` = 2,0 / 0,9 m/s: un adulto medio
+  nada ~0,9 m/s; 100 m libres en récord 1,93–2,16 m/s). Antes era ×1,5 sin fuente. El paso de nado del juego (`swimSpeed`, 3 m/s)
+  es licencia de juego (más que el récord, como los 2,2 m/s del s1 de CodeShip): real es la razón, no la velocidad.
+- **X** es «Usar» y, nadando o volando, **«Bajar»** mantenido (bucear; antes en L, que pasó a las marchas). **Cambio respecto a
+  CodeShip**, donde X es «Trepar» y solo volando pasa a «Bajar»: aquí nadando también, porque L ya no baja; nadando se pierde «Usar».
 - El R ya no abre el Grimorio: lo abre el botón del centro.
 
 ## 3. El hechizo de talla (`Talla`, `TallaBody`, hechizo `talla`)
@@ -52,20 +58,25 @@ UNE 56803) y el techo de la sala (`QueCabe`, `Cabe`); si a la talla humana no ca
 Ej.: el escarabajo enterrador (0,99 m de ancho por metro) por una puerta de 0,9 m → 0,61 m.
 
 **El cuerpo** (`TallaBody`): escala el ser entero (cubos, cápsula/CharacterController y anclajes de la cámara) con los pies
-donde estaban, en la animación del hechizo (1,5 s); enfriamiento 8 s.
+donde estaban, en la animación del hechizo (1,5 s); enfriamiento 8 s; cuesta **un cuarto de la energía** (`CharacterLevel`,
+como CodeShip 0,25). La base se toma de la escala de ahora, así que un cambio de etapa (`LifeStage`) o de grosor (`StatPhysique`)
+mientras está crecida no se pierde al volver. A diferencia de CodeShip, **cambia también los choques**: por eso antes de crecer
+comprueba que la cápsula nueva no toca paredes ni muebles.
 - **La jugadora** (`talla()` en el lanzador o el Grimorio; hay que **aprenderlo**, `Grimoire` «talla»): crece **×2,5** (la
   talla de la hormiga y la abeja del s3) si no está en el agua, en el aire ni bajo un techo más bajo que su nueva altura;
   otra vez, vuelve. Crecida, si entra bajo un techo bajo o en el agua, **el hechizo la devuelve sola** («para entrar en el
   área humana»).
-- **Los insectos gigantes** (santuario 3, lote M10): `TallaBody.ShrinkToFit(insecto, anchoPorMetro, puerta, sala)` al entrar
-  en su puesto y `Restore()` al salir.
+- **Con el cuerpo de insecto del microcosmos** (`InsectForm.Shrink`, que ya encoge por componentes y velocidades) no se lanza.
+- **Los insectos gigantes** (santuario 3, lote M10): usarán la regla `Talla.ParaEntrar` con **uno** de los dos cuerpos
+  (`TallaBody` o `InsectForm`), sin crear un tercero; M10 elige cuál.
 
 ## Pendiente (de otros lotes)
 
 - Quién enseña la talla: en CodeShip, la recepción del santuario 3 (M9/M10). Hoy: el lanzador admin o `teach({skill:"talla"})`
   de quien la sepa (la Magnate lo sabe todo).
-- Los 17 hechizos de los insectos encargados del s3 y el vuelo con control gravitatorio (y «pasar de nadar a volar»): M10/M9.
-  `Gears.Medium.Air` ya está para cuando haya vuelo de la jugadora.
+- Los 17 hechizos de los insectos encargados del s3 y el vuelo de la jugadora con control gravitatorio (y **«pasar de nadar a
+  volar»**, de la fila M6): M9/M10. `Gears.Medium.Air` ya está.
+- Lo de `hud.md` de CodeShip (marchas en ◀ ▶ del HUD) no aplica: aquí las marchas están en L/R.
 - La energía y el enfriamiento comunes a todos los hechizos: aquí los da `MagicReserves` (metabolismo), no la reserva 0–1 de CodeShip.
 
 ## Pruebas (`JoyConTest`, en escena)

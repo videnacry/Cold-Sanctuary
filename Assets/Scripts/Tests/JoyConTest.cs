@@ -225,7 +225,7 @@ public class JoyConTest : MonoBehaviour, ITestUnit
         TestProbe.Check("[UI-16] las marchas x1, x3, x6, x9 suben y bajan parando en los extremos", gears);
         bool words = Gears.RunWord(Gears.Medium.Ground) == "Correr" && Gears.RunWord(Gears.Medium.Water) == "Acelerar" && Gears.RunWord(Gears.Medium.Air) == "Acelerar"
             && Mathf.Abs(Gears.AccelerateX - 2.0f / 0.9f) < 1e-4f && JoyConMap.Get(JoyConMap.Pad.B).Label == "Correr";
-        TestProbe.Check("[UI-17] B se llama «Correr» a pie y «Acelerar» nadando y volando; acelerar es el crol rápido (2,0 / 0,9 m/s, real)", words, $"×{Gears.AccelerateX:0.00}");
+        TestProbe.Check("[UI-17] B se llama «Correr» a pie y «Acelerar» nadando y volando; acelerar multiplica por la razón real del crol rápido al tranquilo (2,0 / 0,9)", words, $"×{Gears.AccelerateX:0.00}");
 
         // La talla: a la humana cuando cabe; el escarabajo enterrador (0,99 m de ancho por metro de alto) por una puerta de 0,9 m, a la que cabe.
         float human = Talla.ParaEntrar(0.4f, 1.2f, Talla.PuertaAlto, 3f);

@@ -15,7 +15,7 @@ using UnityEngine;
 /// (2026-12-07, PB-171 lote M6, portado de CodeShip T23, docs/design/grimorio.md) EL CONMUTADOR: Berón, «lo que imagino es que podemos tener
 /// un toggle que podría ser un botón al tope bajo de la pantalla y en medio de los pads, y reemplaza los controles actuales por los botones
 /// de hechizos». El botón del centro abajo, entre los joysticks (o F8), pone el MANDO EN MODO HECHIZOS (<see cref="PadMode"/>): los seis
-/// botones de la derecha (X, A, B, Y, R, ZR) pasan a ser los hechizos que conoce, en el orden del lanzador (teclas 1–6); ◄ ► de la cruceta
+/// botones de la derecha (X, A, B, Y, R, ZR) pasan a ser los hechizos que conoce, en el orden del lanzador (teclado numérico 1–6); ◄ ► de la cruceta
 /// (o RePág/AvPág) pasan la página; inicio («Todos») abre la ventana con todos, también los no aprendidos. Los joysticks y lo demás siguen
 /// igual. Tocar un hechizo abre su reto, como antes. Otro toque (o F8) devuelve el mando. Se cierra solo al cambiar de escena.
 /// docs/sistemas/grimorio-y-marchas.md.
@@ -45,7 +45,7 @@ public class Grimorio : MonoBehaviour
             foreach (var e in SpellConsole.Catalog) if (!SpellConsole.AdminSpells.Contains(e.name) && SpellConsole.PlayerKnows(e.name)) l.Add(e.name);
         return _known = l;
     }
-    /// <summary>(pruebas, y al aprender) Que la próxima lectura de <see cref="Known"/> la recalcule.</summary>
+    /// <summary>Que la próxima lectura de <see cref="Known"/> la recalcule (al abrir el modo; si no, cada 0,5 s).</summary>
     public static void Refresh() => _knownAt = -10f;
     /// <summary>Cuántas páginas hay (al menos una).</summary>
     public static int Pages(int count) => Mathf.Max(1, (count + Slots - 1) / Slots);
@@ -130,8 +130,9 @@ public class Grimorio : MonoBehaviour
         // F8 (o el botón del centro del mando, que pulsa F8): el mando en modo hechizos y vuelta.
         if (GameKeys.GetKeyDown(ToggleKey)) { TogglePad(); return; }
         if (!PadMode) return;
-        for (int k = 0; k < Slots; k++) if (GameKeys.GetKeyDown(KeyCode.Alpha1 + k)) { ChooseSlot(k); return; }
-        if (GameKeys.GetKeyDown(KeyCode.Alpha0)) { Open(); return; }   // «Todos»: la ventana con todos
+        // El teclado numérico (los números de arriba son de CombatAbilityBar y GuardBoard: pulsar 1 lanzaría las dos cosas).
+        for (int k = 0; k < Slots; k++) if (GameKeys.GetKeyDown(KeyCode.Keypad1 + k)) { ChooseSlot(k); return; }
+        if (GameKeys.GetKeyDown(KeyCode.Keypad0)) { Open(); return; }   // «Todos»: la ventana con todos
         if (GameKeys.GetKeyDown(KeyCode.PageUp)) PageShift(-1);
         if (GameKeys.GetKeyDown(KeyCode.PageDown)) PageShift(1);
     }
@@ -165,9 +166,9 @@ public class Grimorio : MonoBehaviour
         if (_bar == null) { _bar = new GUIStyle(GUI.skin.box) { richText = true, fontSize = 13, alignment = TextAnchor.MiddleCenter, wordWrap = true }; _bar.normal.textColor = Color.white; }
         List<string> known = Known();
         var parts = new List<string>();
-        for (int k = 0; k < Slots; k++) { string sp = SlotSpell(known, Page, k); if (sp != null) parts.Add($"<b>{k + 1}</b> {sp}"); }
+        for (int k = 0; k < Slots; k++) { string sp = SlotSpell(known, Page, k); if (sp != null) parts.Add($"<b>Num{k + 1}</b> {sp}"); }
         string text = known.Count == 0 ? "Grimorio vacío: aún no conoces hechizos" : string.Join("  ·  ", parts);
-        text += $"   <color=#c9a7ff>pág. {Page + 1}/{Pages(known.Count)} (RePág/AvPág) · 0 Todos · F8 Mando</color>";
+        text += $"   <color=#c9a7ff>pág. {Page + 1}/{Pages(known.Count)} (RePág/AvPág) · Num0 Todos · F8 Mando</color>";
         float w = Mathf.Min(Screen.width - 24f, 760f);
         GUI.Box(new Rect((Screen.width - w) * 0.5f, Screen.height - 64f, w, 46f), text, _bar);
     }

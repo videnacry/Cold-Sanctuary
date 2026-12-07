@@ -7,8 +7,12 @@ using UnityEngine;
 ///  · LA JUGADORA (hechizo <c>talla()</c>, <see cref="Cast"/>): crece ×<see cref="Talla.CrecerX"/> donde cabe y vuelve a su talla al
 ///    lanzarlo otra vez. No crece en el agua, en el aire ni bajo un techo más bajo que su nueva altura (un área humana); si crecida entra en
 ///    un sitio así, SU HECHIZO LA DEVUELVE SOLA a su tamaño («para entrar en el área humana»), como a los insectos.
-///  · LOS INSECTOS GIGANTES (santuario 3, lote M10): <see cref="ShrinkToFit"/> los encoge a la talla que cabe por la puerta y bajo el techo
-///    de su puesto; <see cref="Restore"/> los devuelve a la suya al salir.
+///  · Cuesta un cuarto de la energía (CodeShip: 0,25 de la reserva; aquí de <see cref="CharacterLevel"/>, como <c>SpellBase.PayEnergy</c>).
+///  · Con el cuerpo de insecto del microcosmos (<see cref="InsectForm"/>, que ya encoge por componentes) no se lanza: un solo cambio de
+///    talla a la vez. Los insectos gigantes del santuario 3 (lote M10) usarán la regla <see cref="Talla.ParaEntrar"/> con UNO de los dos
+///    (este o <see cref="InsectForm"/>), no un tercero.
+/// Cambia los CHOQUES con la talla (CodeShip no: allí «su paso y sus choques siguen siendo los suyos»), así que antes de crecer comprueba
+/// que la cápsula nueva cabe sin tocar nada (<see cref="Physics.CheckCapsule(Vector3, Vector3, float, int, QueryTriggerInteraction)"/>).
 /// Hay que aprenderlo (<see cref="Grimoire"/> «talla»): en CodeShip lo enseña la recepción del santuario 3.
 /// </summary>
 [DisallowMultipleComponent]
@@ -20,13 +24,13 @@ public class TallaBody : MonoBehaviour
 
     /// <summary>El factor de talla ahora (1 = la suya).</summary>
     public float Factor { get; private set; } = 1f;
-    /// <summary>El factor al que va (o en el que está).</summary>
-    public float Target => _to;
     public bool Grown => _to > 1.01f;
     /// <summary>Su alto a su talla (m), medido de su cuerpo la primera vez.</summary>
     public float BaseHeight { get { if (_baseHeight < 0f) Measure(); return _baseHeight; } }
 
     public static TallaBody Of(GameObject go) => go.TryGetComponent(out TallaBody t) ? t : go.AddComponent<TallaBody>();
+    /// <summary>Lo que cuesta de la energía (fracción de la máxima; CodeShip TALLA.coste).</summary>
+    public const float CosteEnergia = 0.25f;
 
     void Awake() { _baseScale = transform.localScale; }
 
@@ -46,27 +50,15 @@ public class TallaBody : MonoBehaviour
     /// <summary>Va a la talla <paramref name="factor"/> (veces la suya) con la animación del hechizo.</summary>
     public void SetFactor(float factor)
     {
+        // La base se toma de la escala de AHORA (LifeStage y StatPhysique también escriben localScale): si creció de etapa o de grosor
+        // mientras estaba crecida, volver la deja en la suya de ahora, no en la de antes.
+        if (_t0 < 0f) _baseScale = transform.localScale / Mathf.Max(0.01f, Factor);
         if (_baseHeight < 0f) Measure();
         _from = Factor; _to = Mathf.Max(0.05f, factor); _t0 = Time.time;
     }
 
-    /// <summary>Va a medir <paramref name="height"/> metros de alto.</summary>
-    public void SetHeight(float height) => SetFactor(height / Mathf.Max(0.01f, BaseHeight));
-
     /// <summary>Vuelve a su talla.</summary>
     public void Restore() { _auto = false; SetFactor(1f); }
-
-    /// <summary>
-    /// Un insecto gigante encoge para entrar en un área humana: la talla humana si cabe; si no, la que cabe por la puerta y bajo el techo
-    /// (<see cref="Talla.ParaEntrar"/>). <paramref name="anchoPorMetro"/>: su ancho por metro de alto, erguido y sin antenas. Devuelve la
-    /// talla (m).
-    /// </summary>
-    public static float ShrinkToFit(GameObject who, float anchoPorMetro, float puertaAncho, float puertaAlto, float salaAlto)
-    {
-        float h = Talla.ParaEntrar(anchoPorMetro, puertaAncho, puertaAlto, salaAlto);
-        Of(who).SetHeight(h);
-        return h;
-    }
 
     /// <summary>
     /// LA JUGADORA LANZA LA TALLA: crece ×<see cref="Talla.CrecerX"/> donde cabe, o vuelve a la suya si ya estaba crecida. Devuelve lo que
@@ -76,8 +68,10 @@ public class TallaBody : MonoBehaviour
     {
         if (Time.time < _readyAt) return $"La talla aún se está enfriando ({_readyAt - Time.time:0} s).";
         if (Grown) { Restore(); _readyAt = Time.time + Talla.EnfriamientoS; return $"«{name}» vuelve a su talla."; }
-        string why = WhyNotGrow(BaseHeight * Talla.CrecerX);
+        if (TryGetComponent(out InsectForm _)) return $"«{name}» ya tiene el cuerpo de insecto encogido: la talla no se lanza con él.";
+        string why = WhyNotGrow(BaseHeight * Talla.CrecerX) ?? WhyNotWide(Talla.CrecerX);
         if (why != null) return $"«{name}» no puede crecer: {why}.";
+        if (TryGetComponent(out CharacterLevel cl) && !cl.SpendEnergy(cl.MaxEnergy * CosteEnergia)) return $"«{name}» no tiene energía para la talla.";
         _auto = true; SetFactor(Talla.CrecerX); _readyAt = Time.time + Talla.EnfriamientoS;
         return $"«{name}» crece a la talla de los insectos medianos (×{Talla.CrecerX:0.#}, {BaseHeight * Talla.CrecerX:0.0} m).";
     }
@@ -88,6 +82,19 @@ public class TallaBody : MonoBehaviour
         if (TryGetComponent(out PlayerController pc) && pc.IsSwimming) return "en el agua no";
         if (TryGetComponent(out CharacterController cc) && cc.enabled && !cc.isGrounded) return "en el aire no";
         if (Headroom(height) < height) return "hay un techo más bajo (un área humana)";
+        return null;
+    }
+
+    /// <summary>¿Cabe a lo ancho? La cápsula a la talla <paramref name="factor"/> (de pie donde está) no puede tocar paredes ni muebles.</summary>
+    string WhyNotWide(float factor)
+    {
+        if (!TryGetComponent(out CharacterController cc)) return null;
+        float k = factor / Mathf.Max(0.01f, Factor), s = transform.lossyScale.y;
+        float r = cc.radius * s * k, h = Mathf.Max(cc.height * s * k, 2f * r);
+        Vector3 feet = transform.TransformPoint(cc.center) - Vector3.up * cc.height * 0.5f * s + Vector3.up * 0.05f;
+        Vector3 a = feet + Vector3.up * r, b = feet + Vector3.up * (h - r);
+        foreach (Collider c in Physics.OverlapCapsule(a, b, r, ~0, QueryTriggerInteraction.Ignore))
+            if (!c.transform.IsChildOf(transform) && c.transform != transform) return "no cabe a lo ancho (una pared o un mueble al lado)";
         return null;
     }
 

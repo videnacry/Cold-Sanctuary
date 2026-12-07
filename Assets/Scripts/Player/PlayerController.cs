@@ -472,7 +472,7 @@ public class PlayerController : MonoBehaviour
         float look = Mathf.Abs(_currentPitch) > 20f ? (_currentPitch - Mathf.Sign(_currentPitch) * 20f) * Mathf.Deg2Rad : 0f;
         Vector3 fwd = transform.forward * Mathf.Cos(look) + Vector3.down * Mathf.Sin(look);
         Vector3 move = Vector3.ClampMagnitude(transform.right * h + fwd * v, 1f);
-        // «Acelerar» (B nadando): el crol rápido, ×2,2 el tranquilo (Gears.AccelerateX, real); y la marcha de nado.
+        // «Acelerar» (B nadando): ×2,2, la razón real del crol rápido al tranquilo (Gears.AccelerateX; swimSpeed es licencia de juego); y la marcha de nado.
         float speed = swimSpeed * (!scriptedInput.HasValue && GameKeys.GetKey(sprintKey) ? Gears.AccelerateX : 1f) * swimGear;
         Vector3 velocity = move * speed;
         velocity.y += InUpDown * swimVerticalSpeed;

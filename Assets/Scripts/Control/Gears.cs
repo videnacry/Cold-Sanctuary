@@ -27,7 +27,9 @@ public static class Gears
     /// Wikipedia, «World record progression 100 metres freestyle»).
     /// </summary>
     public const float SwimEasyMs = 0.9f, SwimSprintMs = 2.0f;
-    /// <summary>«Acelerar» nadando o volando: el paso × la razón del crol rápido al tranquilo (≈ 2,2). Antes aquí era ×1,5 sin fuente.</summary>
+    /// <summary>«Acelerar» nadando o volando: el paso × la razón del crol rápido al tranquilo (≈ 2,2). Antes aquí era ×1,5 sin fuente.
+    /// Lo REAL es la RAZÓN: el nado de aquí (PlayerController.swimSpeed, 3 m/s) es ya más rápido que el récord, licencia de juego como el
+    /// 2,2 m/s del santuario 1 de CodeShip; con su x1 no se cambia aquí el paso de nado del juego entero.</summary>
     public const float AccelerateX = SwimSprintMs / SwimEasyMs;
 
     /// <summary>Una marcha arriba (+1) o abajo (−1), parando en x1 y x9. Una marcha fuera de la escalera vuelve a x1.</summary>
@@ -40,9 +42,6 @@ public static class Gears
 
     /// <summary>El nombre de B: «Correr» a pie; «Acelerar» en el agua y en el aire.</summary>
     public static string RunWord(Medium m) => m == Medium.Ground ? "Correr" : "Acelerar";
-
-    /// <summary>Lo que B dice al lector de pantalla y al registro.</summary>
-    public static string RunAria(Medium m) => m == Medium.Ground ? "Correr: esprint" : m == Medium.Water ? "Acelerar: crol rápido" : "Acelerar el vuelo";
 
     /// <summary>Qué se mueve con la marcha en cada medio («la marcha de carrera x3»).</summary>
     public static string What(Medium m) => m == Medium.Ground ? "carrera" : m == Medium.Water ? "nado" : "vuelo";

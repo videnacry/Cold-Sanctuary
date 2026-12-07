@@ -234,6 +234,8 @@ public class TouchControls : MonoBehaviour
         _grimorioFlash = Time.unscaledTime;
         foreach (KeyValuePair<JoyConMap.Pad, KeyCode> kv in _heldKey) GameKeys.SetVirtual(kv.Value, false);   // nada se queda mantenido al cambiar
         _heldKey.Clear(); _fingerOnButton.Clear();
+        // Al entrar en modo hechizos, B deja de ser Correr: el esprint puesto se apaga (si no, no habría cómo quitarlo).
+        if (!Grimorio.PadMode) { foreach (JoyConMap.Pad p in _toggled) GameKeys.SetVirtual(JoyConMap.Get(p).Key, false); _toggled.Clear(); }
         GameKeys.TapVirtual(JoyConMap.GrimorioToggle.Key);
     }
 
