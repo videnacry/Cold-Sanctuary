@@ -63,13 +63,16 @@ public class ExperienciaJugadorTest : MonoBehaviour, ITestUnit, IFastGameTime
         while (ni.InProgress && ni.Now != NewcomerInitiator.Phase.ToTank && Time.time < limit)
         {
             watch.Sample(!ni.PatientDown);
-            if (float.IsNaN(feetGap) && ni.Now == NewcomerInitiator.Phase.Perform && ni.CurrentBeat != null && ni.CurrentBeat.id == "botas")
+            if (float.IsNaN(feetGap) && ni.Now == NewcomerInitiator.Phase.Perform && ni.CurrentBeat != null && ni.CurrentBeat.id == "biocontrol")
                 feetGap = FeetAboveFloor(_player.transform, out feetWhy);
             ArrivalExam.Beat b = ni.CurrentBeat;
             if (b != null && ni.Now == NewcomerInitiator.Phase.Perform && !seen.Contains("|" + b.id))
             {
                 seen += "|" + b.id;
-                if (string.IsNullOrEmpty(b.tool) || HasChild(ni.gameObject, "Herramienta")) tools++;
+                // (PB-171 M3) la herramienta es la de la animación del paso del reto que se ve (algunas, con las manos vacías)
+                ArrivalExam.Sub sub = ni.CurrentSub >= 0 && b.subs != null && ni.CurrentSub < b.subs.Length ? b.subs[ni.CurrentSub] : null;
+                string want = sub != null ? sub.tool : b.tool;
+                if (string.IsNullOrEmpty(want) || HasChild(ni.gameObject, "Herramienta")) tools++;
                 if (b.patient == ArrivalExam.Spot.Sit && chair != null && Dist(chair, _player.transform) < 1.2f) seated = true;
                 if (b.patient != ArrivalExam.Spot.Stand && CameraManager.Instance != null && CameraManager.Instance.CurrentMode == CameraMode.FirstPerson) firstPerson = true;
             }
@@ -77,7 +80,7 @@ public class ExperienciaJugadorTest : MonoBehaviour, ITestUnit, IFastGameTime
         }
         Debug.Log($"[Experiencia] fin del examen: InProgress={ni.InProgress} Now={ni.Now} tiempo={(limit - Time.time):0} s de margen");
         int steps = seen.Split('|').Length - 1;
-        TestProbe.Check("el examen de llegada recorre sus 10 pasos en orden", steps == ArrivalExam.Beats.Length && seen.StartsWith("|expediente|botas|manos|temperatura|tension|auscultacion|hisopo|ecg|vacuna|apto"), seen);
+        TestProbe.Check("el examen de llegada recorre sus 8 pasos (retos de equipo) en orden", steps == ArrivalExam.Beats.Length && seen.StartsWith("|recepcion|biocontrol|constantes|auscultacion|frotis|ecg|vacuna|apto"), seen);
         TestProbe.Check("en cada paso el trabajador tiene su herramienta en la mano", tools == steps, $"{tools}/{steps}");
         TestProbe.Check("el recién llegado se sienta en la silla de exámenes", seated);
         TestProbe.Check("sentado o tumbado, la cámara pasa a 1.ª persona", firstPerson || CameraManager.Instance == null);

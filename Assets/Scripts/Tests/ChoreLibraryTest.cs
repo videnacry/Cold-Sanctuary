@@ -51,6 +51,9 @@ public class ChoreLibraryTest : MonoBehaviour, ITestUnit
         var ids = new HashSet<string>(); string dup = "";
         foreach (ChoreTemplate t in MissionLibrary.All) if (!ids.Add(t.id)) dup += t.id + " ";
         TestProbe.Check("[CS-51] los ids no se repiten", dup.Length == 0, dup);
+        // (PB-171 M3) La iniciación por pasos: 15 pasos, los 8 del examen con su reto y una animación por cada paso del reto.
+        string ini = InitiationSteps.Validate();
+        TestProbe.Check("[CS-99] la iniciación por pasos: 15 pasos, 8 retos de examen bien formados, cada paso con su animación", ini.Length == 0 && InitiationSteps.All.Count == 15 && ArrivalExam.Beats.Length == 8, ini.Length > 0 ? ini : InitiationSteps.Line(new HashSet<string>()));
         string[] kinds = { "cocinar", "atender-paciente", "plantar-idea", "regar", "cosechar", "curar-planta", "ejercicio", "yoga", "alimentar-perro", "jugar-perro", "programar-animal", "mecanizar", "avionica", "composite", "reparar-maquina", "dormir", "asearse" };
         string missing = "";
         foreach (string k in kinds) if (!MissionLibrary.All.Exists(t => t.kind == k)) missing += k + " ";

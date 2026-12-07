@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1058 tipos._
+_Total: 1059 tipos._
 
 
 ## Animals
@@ -612,6 +612,7 @@ _Total: 1058 tipos._
 - **InfirmaryProps** (class) — `Assets/Scripts/World/InfirmaryProps.cs` — MOBILIARIO Y MAQUINARIA DE LA ENFERMERÍA (docs/sanctuary1-level-and-live-tests §4:
 - **InformaticaAulaTest** (class) — `Assets/Scripts/Tests/InformaticaAulaTest.cs` — TEST DE LOS PISOS NUEVOS (grupo 74; docs/areas/piso-informatica.md, docs/areas/piso-aula.md).
 - **IngredientMob** (class) — `Assets/Scripts/Combat/IngredientMob.cs` — An ingredient that becomes a mob when the player enters the kitchen at miniaturized scale.
+- **InitiationSteps** (class) — `Assets/Scripts/World/InitiationSteps.cs` — LA INICIACIÓN POR PASOS (portada de CodeShip 85f426f:
 - **InsectCast** (class) — `Assets/Scripts/Microcosmos/InsectCast.cs` — EL INSECTO DE CADA PERSONAJE (docs/microcosmos/microcosmos-civilizaciones.md §5).
 - **InsectForm** (class) — `Assets/Scripts/Microcosmos/InsectForm.cs` — Recuerda qué se ocultó del cuerpo humano para devolvérselo (), y (2026-11-18) lo que se encogió al entrar con el cuerpo de insecto a la mitad (:
 - **InsectGenealogy** (class) — `Assets/Scripts/Microcosmos/InsectGenealogy.cs` — REPRODUCCIÓN ENTRE ESPECIES (docs/microcosmos/microcosmos-civilizaciones.md §7; Berón 2026-11-01:

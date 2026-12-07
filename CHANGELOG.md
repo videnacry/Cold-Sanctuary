@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M3: la iniciación por pasos de CodeShip: el examen de llegada son 8 retos de equipo con el médico de turno y una animación por paso; 15 pasos con su progreso (`InitiationSteps`).
 - PB-171 M11: retos de trazos de CodeShip: dibujar con el dedo un compuesto químico real, glifo a glifo, con su molécula 2D al final (hoja nueva, 21 compuestos, tabla de retos del s3, pruebas TR-01…27).
 - PB-171 M6: Grimorio como botón central que pone el mando en modo hechizos, hechizo de talla (`talla()`, `TallaBody`), marchas x1–x9 en L/R y B «Acelerar» nadando (×2,2, real).
 - PB-171 M4: duelo amistoso (de CodeShip): jugar con ballena, orca, morsa y oso polar hasta vincularlas; superarlas abre al jugador el santuario siguiente (prueba 156).
