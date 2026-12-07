@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1046 tipos._
+_Total: 1051 tipos._
 
 
 ## Animals
@@ -102,6 +102,7 @@ _Total: 1046 tipos._
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Enclose.cs` — EDIFICIOS CERRADOS (docs/microcosmos/plan-microcosmos-realismo.md §3.3, P1–P4; Berón 2026-11-18:
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Eras2.cs` — LAS ERAS QUE FALTABAN (docs/microcosmos/microcosmos-civilizaciones.md §8–9):
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Famosos.cs` — LOS PUEBLOS DE LOS FAMOSOS (docs/microcosmos/microcosmos-famosos.md; Berón 2026-11-04).
+- **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Grecia.cs` — LOS PUEBLOS GRIEGOS:
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Homes.cs` — REGLA 6 DE EDIFICACIÓN:
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Maya.cs` — LAKAMHA' (PALENQUE), 683 (docs/microcosmos/microcosmos-maya-pakal.md).
 - **CivicBuilder** (class) — `Assets/Editor/CivicBuilder.Musica.cs` — LOS PUEBLOS DE LA MÚSICA (docs/microcosmos/microcosmos-musica.md; Berón 2026-11-05).
@@ -196,6 +197,7 @@ _Total: 1046 tipos._
 - **ShotRender** (class) — `Assets/Editor/ShotRender.cs` — (2026-11-19, piloto6) UNA FOTO SIN CIAN.
 - **StorySceneBuilder** (class) — `Assets/Editor/HawthorneDistrict.cs` — HAWTHORNE 2008, EL DISTRITO DESDE CERO (PB-165, Berón 2026-11-19:
 - **StorySceneBuilder** (class) — `Assets/Editor/StorySceneBuilder.Famosos.cs` — MICROCOSMOS DE LOS FAMOSOS (docs/microcosmos/microcosmos-famosos.md; Berón 2026-11-04:
+- **StorySceneBuilder** (class) — `Assets/Editor/StorySceneBuilder.Grecia.cs` — LOS MICROCOSMOS GRIEGOS:
 - **StorySceneBuilder** (class) — `Assets/Editor/StorySceneBuilder.Maya.cs` — LA HISTORIA MAYA:
 - **StorySceneBuilder** (class) — `Assets/Editor/StorySceneBuilder.Musica.cs` — MICROCOSMOS DE LA MÚSICA (docs/microcosmos/microcosmos-musica.md; Berón 2026-11-05).
 - **StorySceneBuilder** (class) — `Assets/Editor/StorySceneBuilder.Musk.cs` — PILOTO DEL REALISMO (docs/microcosmos/plan-microcosmos-realismo.md, fase 1; Berón 2026-11-18):
@@ -524,7 +526,9 @@ _Total: 1046 tipos._
 - **Gohageneis** (class) — `Assets/Scripts/Companion/Companions/Gohageneis.cs` — El Papi Gohageneis — celebración, arte de vivir, restauración emocional.
 - **Goluis** (class) — `Assets/Scripts/Companion/Companions/Goluis.cs` — El Maestro Goluis — cocina, doble turno, presión y resistencia.
 - **GrassPatch** (class) — `Assets/Scripts/World/GrassPatch.cs` — Marks a flat grazing area.
+- **GreciaDatosTest** (class) — `Assets/Scripts/Tests/GreciaDatosTest.cs` — TEST DE DATOS DE LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; grupo 151).
 - **GreekBuildSite** (class) — `Assets/Scripts/Microcosmos/GreekBuildSite.cs` — La OBRA de un edificio griego que se alza con la piedra que traen los trabajadores (un :
+- **GreekMicrocosmos** (class) — `Assets/Scripts/CodeShip/CodeChallenges.Grecia.cs` — LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; lote M5 de docs/sistemas/portar-codeship-2026-12.md, portado de CodeShip integracion @ 85f426f).
 - **GriefSpell** (class) — `Assets/Scripts/Microcosmos/GriefSpell.cs` — DUELO (docs/sistemas/apremios-guardian-observacion.md §3, microcosmos-level1 §Beats) — el hechizo-estado de la pérdida:
 - **Grimoire** (class) — `Assets/Scripts/Transformation/Grimoire.cs` — GRIMORIO — registro de hechizos APRENDIDOS por un `Anima` (docs/sistemas/magic-metabolism-progression.md).
 - **GrimoireTest** (class) — `Assets/Scripts/GrimoireTest.cs` — Unidad de test del REPERTORIO de doble vía (docs/sistemas/capabilities-and-embodiment.md §2), por `TestProbe`.
@@ -709,6 +713,7 @@ _Total: 1046 tipos._
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Bagdad.cs` — EL MAPA A MANO DE BAGDAD (2026-11-12; petición 75, regla M9; docs/microcosmos/microcosmos-mapas-a-mano.md §Tanda 4).
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Cientificos.cs` — LOS MAPAS A MANO DE LOS CIENTÍFICOS (2026-11-12; petición 75, regla M9; docs/microcosmos/microcosmos-mapas-a-mano.md §Tanda 4).
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Famosos.cs` — LOS MAPAS A MANO DE LOS FAMOSOS (2026-11-12; petición 75, regla M9; docs/microcosmos/microcosmos-mapas-a-mano.md §Tanda 4).
+- **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Grecia.cs` — LOS MAPAS A MANO DE LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; regla M9).
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Historias.cs` — LOS MAPAS A MANO DE LA TANDA 3 (docs/microcosmos/microcosmos-historias-3.md; regla M9):
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Historias2.cs` — LOS MAPAS A MANO DE LA TANDA 3 (II):
 - **MicroStoryMaps** (class) — `Assets/Scripts/Microcosmos/MicroStoryMaps.Historias3.cs` — LOS MAPAS A MANO DE LA TANDA 3 (III):

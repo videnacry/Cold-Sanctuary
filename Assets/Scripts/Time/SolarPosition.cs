@@ -123,6 +123,9 @@ public static class SolarPosition
             ("Escútari", 41.00f, 29.02f, 319f), ("Dayton", 36.02f, -75.67f, 351f), ("Tregua", 50.74f, 2.88f, 359f),
             ("Chambon", 45.06f, 4.30f, 288f), ("Sendler", 52.25f, 21.00f, 288f), ("Atómica", 52.81f, -0.63f, 253f),
             ("Bruce Lee", 22.28f, 114.17f, 258f),   // Hong Kong, mediados de septiembre (empieza en la escuela de Yip Man)
+            ("Academia", 37.99f, 23.71f, 200f),   // Atenas, verano de ~360 a. C. (julio)
+            ("Calípolis", 37.98f, 23.72f, 172f),   // la ciudad del libro, a la luz de Atenas (solsticio de verano)
+            ("Liceo", 37.97f, 23.74f, 100f),   // Atenas, primavera de ~330 a. C. (fecha representativa)
             ("Palenque", 17.48f, -92.05f, 240f),   // Palenque, 28 de agosto de 683 (la muerte de Pakal; temporada de lluvias)
             ("Chimbacalle", -0.25f, -78.52f, 177f),   // Quito, 25 de junio de 1908
             ("Lagunillas", -37.1f, -73.3f, 320f),   // Arauco, noviembre de 1557 (primavera austral; fecha representativa)

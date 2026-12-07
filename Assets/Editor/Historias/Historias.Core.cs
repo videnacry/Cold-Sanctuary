@@ -42,6 +42,8 @@ internal static partial class CivicBuilder
     {
         ["Chimbacalle"] = PlanChimbacalle, ["Lagunillas"] = PlanLagunillas, ["Cajamarca"] = PlanCajamarca, ["Onondaga"] = PlanOnondaga, ["Alejandría de Cleopatra"] = PlanAlejandria,
         ["Langley"] = PlanLangley, ["Viena 1824"] = PlanViena, ["Leiden"] = PlanLeiden, ["San Pablo"] = PlanSanPablo, ["Madrid 2018"] = PlanMadrid, ["Gettysburg"] = PlanGettysburg, ["Feria de las Hazañas"] = PlanFeria,
+        // Los microcosmos griegos (CivicBuilder.Grecia.cs)
+        ["Academia"] = PlanAcademia, ["Calípolis"] = PlanCalipolis, ["Liceo"] = PlanLiceo,
     };
 
     /// <summary>El pueblo de cada historia de la tanda 3 (0 si <paramref name="display"/> no es una de ellas).</summary>
@@ -61,6 +63,9 @@ internal static partial class CivicBuilder
             case "Madrid 2018": return MadridTown(t);
             case "Gettysburg": return GettysburgTown(t);
             case "Feria de las Hazañas": return FeriaTown(t);
+            case "Academia": return AcademiaTown(t);
+            case "Calípolis": return CalipolisTown(t);
+            case "Liceo": return LiceoTown(t);
             default: return 0;
         }
     }
@@ -85,6 +90,9 @@ public static partial class MicroBiome
             case "Madrid 2018": return MadridBiome();
             case "Gettysburg": return GettysburgBiome();
             case "Feria de las Hazañas": return FeriaBiome();
+            case "Academia": return AcademiaBiome();
+            case "Calípolis": return CalipolisBiome();
+            case "Liceo": return LiceoBiome();
             default: return null;
         }
     }

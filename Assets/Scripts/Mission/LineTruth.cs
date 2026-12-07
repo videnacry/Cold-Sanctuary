@@ -52,7 +52,7 @@ public static class LineTruth
     public static readonly HashSet<string> Real = new HashSet<string>
     {
         // Antigüedad y tradición
-        "Siddhārtha", "Channa", "Patanjali", "Pitágoras", "Teano", "Milón", "Heródoto", "Eratóstenes", "Cleopatra", "Iras", "Sosígenes", "al-Juarismi",
+        "Platón", "Aristóteles", "Espeusipo", "Filipo de Opunte", "Axiotea de Fliunte", "Siddhārtha", "Channa", "Patanjali", "Pitágoras", "Teano", "Milón", "Heródoto", "Eratóstenes", "Cleopatra", "Iras", "Sosígenes", "al-Juarismi",
         "K'inich Janaab Pakal", "K'inich Kan Bahlam", "Ix Tz'akbu Ajaw", "Ix Sak K'uk'", "El Pacificador", "Ayenwatha", "Jigonsaseh", "Tadodaho",
         // De 1500 a 1900
         "Galvarino", "Caupolicán", "Atahualpa", "Felipillo", "Hernando de Soto", "Descartes", "Jan Maire", "Frans van Schooten", "Helena Jans", "Newton", "Hannah",
