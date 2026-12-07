@@ -14,7 +14,7 @@ Contexto de fondo: [`AUDIT-2026-07-09.md`](historial/AUDIT-2026-07-09.md), [`gap
 > - [ ] Probar 113 y, en vivo, ver el registro `[Refugio] Obra abierta` y sus turnos en la Línea.
 
 > **PROGRAMADO 2026-12-07 (PB-171 M5, microcosmos griegos, rama claude/microcosmos-griegos; solo código):** Academia, Calípolis y Liceo con su compañero, 25 retos y 4 diálogos ([microcosmos-grecia.md](microcosmos/microcosmos-grecia.md)).
-> - [ ] Probador: generar las 3 escenas (`Tools/Cold Sanctuary/Build Microcosmos griegos`), Build Settings, grupo 151 y prueba en vivo de los retos.
+> - [ ] Probador: generar las 3 escenas (`Tools/Cold Sanctuary/Build Microcosmos griegos`), Build Settings, grupo 158 y prueba en vivo de los retos.
 
 > **REGLA (2026-11-10): toda petición de Berón se anota aquí el mismo día**, con su fecha y el doc o la regla a la que apunta. **Un
 > punto solo cuenta como hecho cuando se ha verificado en vivo**: programado y compilado es «sin verificar», no «hecho».

@@ -64,7 +64,7 @@ su fuente en `CodeExercise.source`.
 ## Pendiente (para el probador)
 
 - [ ] Generar las tres escenas (`Tools/Cold Sanctuary/Build Microcosmos griegos`), añadirlas a Build Settings y probar en vivo: los
-      retos se ofrecen en su sitio, los diálogos al hablar, se sale por el portal. Test de datos: grupo 151 (`GreciaDatosTest`).
+      retos se ofrecen en su sitio, los diálogos al hablar, se sale por el portal. Test de datos: grupo 158 (`GreciaDatosTest`).
 - [ ] Animación por paso (CodeShip `PASOS`: el compañero hace, ella pregunta) y el compañero que la sigue a su lado: no portados (falta el
       sistema de compañero de historia en Cold Sanctuary).
 - [ ] Fases 2 y 3 de CodeShip (gente de la República como célula-humana; su flora y fauna): solo diseño allí.
