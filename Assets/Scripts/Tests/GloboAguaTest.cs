@@ -48,6 +48,27 @@ public class GloboAguaTest : MonoBehaviour, ITestUnit
         int skins = layers.Count(z => z != null && z.GetComponent<Renderer>() != null);
         TestProbe.Check("la piel es una sola malla (las capas no se dibujan cada una)", skins == 0 && g.GetComponentsInChildren<MeshRenderer>(true).Count(r => r.name == "Globo_Piel") == 1, $"capas con malla {skins}");
 
+        // Solo se nada en el agua que se ve (revisión del PR #353: el prisma del cuello casi doblaba la piel con aire nadable).
+        int wrong = 0, cellsOut = 0; string firstWrong = "";
+        for (int k = 0; k < layers.Length; k++)
+        {
+            WaterZone z = layers[k];
+            if (z == null || z.Volume == null) continue;
+            float y = g.LayerY0(k) + WaterGlobe.LayerHeight * 0.5f, r = g.RadiusAt(y);
+            int n = Mathf.CeilToInt(r / WaterGlobe.Cell) + 1;
+            for (int i = -n; i <= n; i++)
+                for (int j = -n; j <= n; j++)
+                {
+                    bool drawn = WaterGlobe.CellIn(i, j, r);
+                    Vector3 c = new Vector3(g.belly.x + i * WaterGlobe.Cell, y, g.belly.z + j * WaterGlobe.Cell);
+                    foreach (Vector3 o in new[] { Vector3.zero, new Vector3(3.5f, 0f, 3.5f), new Vector3(-3.5f, 0f, 3.5f), new Vector3(3.5f, 0f, -3.5f), new Vector3(-3.5f, 0f, -3.5f) })
+                        if (z.Contains(c + o) != drawn) { wrong++; if (firstWrong == "") firstWrong = $"capa {k}, celda ({i}, {j})"; }
+                    if (drawn && (z.Volume.ClosestPoint(c) - c).sqrMagnitude > 1e-6f) cellsOut++;
+                }
+        }
+        TestProbe.Check("el agua nadable de cada capa es la de sus celdas dibujadas, ni más ni menos", wrong == 0, wrong == 0 ? "" : $"{wrong} puntos distintos; el primero en {firstWrong}");
+        TestProbe.Check("y el trigger de cada capa envuelve todas sus celdas", cellsOut == 0, $"{cellsOut} celdas fuera del prisma (rehacer el globo con su menú)");
+
         // ── 2. MÁS ALTO QUE LOS ÁRBOLES, SIN TOCARLOS ──
         float tallest = 0f, closest = float.MaxValue; string near = "";
         ArbolCampos[] here = ArbolCampos.All.Where(t => t != null && t.gameObject.scene == g.gameObject.scene).ToArray();   // los del santuario 1 (no los de una escena cargada encima)

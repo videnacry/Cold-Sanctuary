@@ -55,7 +55,11 @@ public class WaterZone : MonoBehaviour
         return z.Surface;
     }
 
-    void OnEnable() { if (!_all.Contains(this)) _all.Add(this); }
+    /// <summary>El globo al que pertenece esta capa (null: un volumen suelto). Su trigger es un prisma algo más ancho que la piel pixelada:
+    /// dentro de él, solo es agua lo que la piel dibuja (<see cref="WaterGlobe.Contains"/>, por celdas; revisión del PR #353).</summary>
+    WaterGlobe _globe;
+
+    void OnEnable() { if (!_all.Contains(this)) _all.Add(this); _globe = GetComponentInParent<WaterGlobe>(); }
     void OnDisable() => _all.Remove(this);
 
     /// <summary>¿El punto está dentro del volumen? (sirve para cajas giradas y columnas; ClosestPoint da el propio punto si está dentro)</summary>
@@ -63,6 +67,7 @@ public class WaterZone : MonoBehaviour
     {
         Collider c = Volume;
         if (c == null || !c.enabled || !c.bounds.Contains(p)) return false;
+        if (_globe != null) return _globe.Contains(p);   // capa del globo: las celdas de su piel, no el prisma
         if (c is BoxCollider || c is SphereCollider || c is CapsuleCollider || (c is MeshCollider mc && mc.convex))
             return (c.ClosestPoint(p) - p).sqrMagnitude < 1e-6f;
         return true;   // malla cóncava: basta la caja que la envuelve

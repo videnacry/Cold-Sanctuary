@@ -948,6 +948,8 @@ Código y compilación hechos; falta la prueba en vivo.
     - [ ] M12 a mano: nadar de la boquilla a la cima, ver nacer el huevo, medir fps/memoria; luego decidir `GlobeInBlockout`.
     - [ ] M12 Berón decide: los 9 animales del globo (2 ballenas, 4 focas, 2 morsas + bancos) van por encima del reparto K×personas: ¿descontarlos de la laguna?
     - [ ] M12: mover el globo al mar central cuando exista F3.
+    - [ ] M12 (revisión #353): rehacer el globo con su menú (el prisma de cada capa ahora envuelve todas las celdas) y pasar g166; el agua nadable ya es por celdas (`WaterGlobe.Contains`).
+    - [ ] M12 avisos de la revisión: medir rendimiento en la build web; la piel va incrustada en la escena; caída de ~200 m al salir por un costado; comprobar si el punto «aprender» del pulpo (a 84 m del eje) cae bajo hielo.
   - [ ] M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
   - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
     - [x] Re-test 2026-12-07: el jugador se alejaba solo durante el duelo (lo llevaba la misión/jornada) y no se veían golpes → sujetos en su ancla y coreografía de embestida, esquiva y retroceso.

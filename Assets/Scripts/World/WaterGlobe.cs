@@ -78,8 +78,9 @@ public class WaterGlobe : MonoBehaviour
     /// <summary>¿La celda (i, j) del plano (centrada en el eje) es agua en una capa de radio <paramref name="r"/>? (la del eje, siempre)</summary>
     public static bool CellIn(int i, int j, float r) => (i == 0 && j == 0) || new Vector2(i * Cell, j * Cell).magnitude <= r;
 
-    /// <summary>Radio del trigger de una capa de radio <paramref name="r"/>: hasta el borde de sus celdas.</summary>
-    public static float ZoneRadius(float r) => Mathf.Max(r + Cell * 0.5f, Cell * 0.71f);
+    /// <summary>Radio del trigger (prisma de 24 lados) de una capa de radio <paramref name="r"/>: envuelve hasta la esquina más lejana de sus celdas
+    /// (media diagonal) aun en el centro de cada lado del prisma. Lo que es agua dentro de él lo dice <see cref="Contains"/>, por celdas.</summary>
+    public static float ZoneRadius(float r) => (r + Cell * 0.71f) / Mathf.Cos(Mathf.PI / 24f);
 
     public int LayerCount => layers != null && layers.Length > 0 ? layers.Length : LayerCountFor(baseY, belly.y, radius, footRadius, neckRadius, neckTopY);
     public float LayerY0(int k) => baseY + k * LayerHeight;
@@ -92,21 +93,23 @@ public class WaterGlobe : MonoBehaviour
 
     float LayerRadius(int k) => RadiusAt(LayerY0(k) + LayerHeight * 0.5f);
 
-    /// <summary>¿El punto está dentro del agua del globo (boquilla incluida)?</summary>
+    /// <summary>¿El punto está dentro del agua del globo (boquilla incluida)? Por CELDAS, las mismas que dibuja la piel (<see cref="CellIn"/>):
+    /// el trigger de cada capa es un prisma que las envuelve y en el cuello casi dobla el agua dibujada (revisión del PR #353).</summary>
     public bool Contains(Vector3 p)
     {
         int k = LayerAt(p.y);
-        if (k < 0) return false;
-        return Horizontal(p) <= ZoneRadius(LayerRadius(k));
+        return k >= 0 && CellAt(p, LayerRadius(k));
     }
+
+    /// <summary>¿La celda del plano bajo <paramref name="p"/> es agua en una capa de radio <paramref name="r"/>?</summary>
+    bool CellAt(Vector3 p, float r) => CellIn(Mathf.RoundToInt((p.x - belly.x) / Cell), Mathf.RoundToInt((p.z - belly.z) / Cell), r);
 
     float Horizontal(Vector3 p) => new Vector2(p.x - belly.x, p.z - belly.z).magnitude;
 
     /// <summary>Lo alto del agua sobre (x, z): la cara de arriba de la capa más alta que lo cubre (−∞ si ninguna).</summary>
     public float TopAt(Vector3 p)
     {
-        float h = Horizontal(p);
-        for (int k = LayerCount - 1; k >= 0; k--) if (h <= ZoneRadius(LayerRadius(k))) return LayerY0(k + 1);
+        for (int k = LayerCount - 1; k >= 0; k--) if (CellAt(p, LayerRadius(k))) return LayerY0(k + 1);
         return float.NegativeInfinity;
     }
 
@@ -114,7 +117,7 @@ public class WaterGlobe : MonoBehaviour
     public float DepthAt(Vector3 p)
     {
         if (!Contains(p)) return 0f;
-        float side = ZoneRadius(LayerRadius(LayerAt(p.y))) - Horizontal(p);
+        float side = LayerRadius(LayerAt(p.y)) + Cell * 0.5f - Horizontal(p);
         return Mathf.Max(0f, Mathf.Min(TopAt(p) - p.y, side));
     }
 
@@ -158,14 +161,15 @@ public class WaterGlobe : MonoBehaviour
         }
     }
 
-    /// <summary>El punto de dentro más cercano a <paramref name="p"/> (a 2 m de la piel).</summary>
+    /// <summary>El punto de dentro más cercano a <paramref name="p"/>: el centro de una celda de agua de su capa (a media celda de la piel).</summary>
     public Vector3 Inside(Vector3 p)
     {
         float y = Mathf.Clamp(p.y, baseY + 1f, TopY - 2f);
         int k = Mathf.Max(0, LayerAt(y));
-        float rr = Mathf.Max(1f, ZoneRadius(LayerRadius(k)) - 2f);
+        float rr = Mathf.Max(0f, LayerRadius(k) - Cell * 0.71f);   // al redondear a la celda se avanza como mucho media diagonal: su centro queda dentro del radio
         Vector2 d = new Vector2(p.x - belly.x, p.z - belly.z);
         if (d.magnitude > rr) d = d.normalized * rr;
+        d = new Vector2(Mathf.Round(d.x / Cell), Mathf.Round(d.y / Cell)) * Cell;
         return new Vector3(belly.x + d.x, y, belly.z + d.y);
     }
 }
