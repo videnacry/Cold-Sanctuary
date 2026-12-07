@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M9: el santuario 3 como montaña hueca (de CodeShip) en su propia escena `Santuario_3`, construida por partes: pirámide de 520 × 335 m con compuertas a ras del suelo y túneles a los muelles, islas de fuera, nave con paneles de la ISS y murales de 7 culturas, Vía Láctea con un sistema por cara y Sagitario A*, siete glicinias y los pisos del s1 en los muros; prueba g167.
 - PB-171 M8 (re-test): el insecto-humano erguido ya no deja útiles ni manguitos flotando donde estaba el centauro, coge con su propia mano y esconde las alas bajo la ropa o los élitros.
 - PB-171 M3, re-test (H17): sentado o tumbado en el examen, la IA sin NavMeshAgent y el jugador devuelto a su sitio si algo lo saca (con aviso de quién).
 - PB-171 M8: insecto-humanos erguidos de CodeShip (dos piernas y cuatro brazos con mano, 16 tareas de yoga y jornada) en la galería de morfología y en el microcosmos, en lugar de los centauros.

@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1085 tipos._
+_Total: 1095 tipos._
 
 
 ## Animals
@@ -191,6 +191,11 @@ _Total: 1085 tipos._
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.WorldMix.cs` — LA MEZCLA DEL MUNDO EN EL HUERTO Y EN CONSTRUCCIÓN (Berón 2026-11-05; reglas S14 y F14; docs/areas/huertos-y-cultivos.md §Métodos del mundo, docs/areas/construccion-sostenible.md §Técnicas del mundo).
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.Yoga.cs` — LOS PISOS DE YOGA (Berón 2026-11-04; docs/areas/yoga-pisos.md).
 - **SampleSceneBuilder** (class) — `Assets/Editor/SampleSceneBuilder.cs` — One-shot rough blockout for SampleScene:
+- **Sanctuary3SceneBuilder** (class) — `Assets/Editor/Sanctuary3SceneBuilder.Arboles.cs` — PARTE 5 DEL SANTUARIO 3:
+- **Sanctuary3SceneBuilder** (class) — `Assets/Editor/Sanctuary3SceneBuilder.Cielo.cs` — PARTE 4 DEL SANTUARIO 3:
+- **Sanctuary3SceneBuilder** (class) — `Assets/Editor/Sanctuary3SceneBuilder.Nave.cs` — PARTE 3 DEL SANTUARIO 3:
+- **Sanctuary3SceneBuilder** (class) — `Assets/Editor/Sanctuary3SceneBuilder.Pisos.cs` — PARTE 6 DEL SANTUARIO 3:
+- **Sanctuary3SceneBuilder** (class) — `Assets/Editor/Sanctuary3SceneBuilder.cs` — EL SANTUARIO 3 (EL AÉREO) COMO MONTAÑA HUECA, escena propia (PB-171 lote M9; docs/areas/santuario3.md; datos en ).
 - **ScaleAudit** (class) — `Assets/Editor/ScaleAudit.cs` — AUDITORÍA DE ESCALA (menú):
 - **SceneDiagnostics** (class) — `Assets/Editor/SceneDiagnostics.cs` — Utilidades rápidas de medición para diagnosticar problemas de escala en la escena.
 - **ScriptProfiler** (class) — `Assets/Editor/ScriptProfiler.cs` — PERFIL DE SCRIPTS (menú Tools/Cold Sanctuary/Perfil de scripts, en Play):
@@ -761,6 +766,7 @@ _Total: 1085 tipos._
 - **MobWorldMapaTest** (class) — `Assets/Scripts/Tests/MobWorldMapaTest.cs` — PRUEBA DEL MAPA A MANO EN EL MOBWORLD DE MESOPOTAMIA (2026-11-12; petición 75, regla M9; docs/microcosmos/microcosmos-mapas-a-mano.md §Mesopotamia):
 - **MobWorldMission** (class) — `Assets/Scripts/MobWorld/MobWorldMission.cs` — Drives a MobMission that lives inside a mob-world SCENE (docs mob-world-architecture §13).
 - **MobWorldMissionBoard** (class) — `Assets/Scripts/MobWorld/MobWorldMissionBoard.cs` — TABLERO DE MISIONES de una escena de microcosmos por área:
+- **MontanaHuecaTest** (class) — `Assets/Scripts/Tests/MontanaHuecaTest.cs` — PRUEBA DEL SANTUARIO 3 COMO MONTAÑA HUECA (grupo 167; PB-171 lote M9, docs/areas/santuario3.md; CodeShip santuario3-estructura.md §1–§4).
 - **MoodDynamics** (class) — `Assets/Scripts/Soul/MoodDynamics.cs` — DINÁMICA de humores/estrés (docs/soul-relations-reincarnation §2b).
 - **MoodState** (class) — `Assets/Scripts/Companion/MoodState.cs` — Estado interno de un compañero (mood/fatiga/anchors) + vínculo con el jugador + efecto de proximidad — **extraído de `CompanionBase`** (que se retira, fase 5).
 - **MorphActions** (class) — `Assets/Scripts/Morphology/MorphActions.cs` — LAS POSES DE LAS CONDUCTAS (lote M7; CodeShip `morfologia/conductas-poses.ts`, T18):
@@ -916,6 +922,10 @@ _Total: 1085 tipos._
 - **RootInquiryMission** (class) — `Assets/Scripts/Meditation/RootInquiryMission.cs` — "Buscar la raíz" mission (docs §7/§8):
 - **SafeHaven** (class) — `Assets/Scripts/Compassion/SafeHaven.cs` — DESTINO SEGURO:
 - **SakshiRiverStory** (class) — `Assets/Scripts/Microcosmos/SakshiRiverStory.cs` — EL RÍO DE SAKSHI (docs/microcosmos/microcosmos-sakshi-origin.md):
+- **Sanctuary3Gate** (class) — `Assets/Scripts/World/Sanctuary3Gate.cs` — UNA COMPUERTA DEL SANTUARIO 3 (regla E14; PB-171 lote M9, docs/areas/santuario3.md §Compuertas).
+- **Sanctuary3Rule** (class) — `Assets/Scripts/World/Sanctuary3Rule.cs` — EL SANTUARIO 3 (EL AÉREO) COMO MONTAÑA HUECA:
+- **Sanctuary3Site** (class) — `Assets/Scripts/World/Sanctuary3Site.cs` — LA RAÍZ DE LA ESCENA DEL SANTUARIO 3 (montaña hueca; PB-171 lote M9, docs/areas/santuario3.md).
+- **Sanctuary3WallFloor** (class) — `Assets/Scripts/World/Sanctuary3WallFloor.cs` — UN PISO DEL SANTUARIO 1 NACIDO DEL MURO DE LA NAVE (E2 en el santuario 3; PB-171 lote M9, docs/areas/santuario3.md §Pisos).
 - **SanctuaryArea** (class) — `Assets/Scripts/World/SanctuaryArea.cs` — A zone inside Cold Sanctuary.
 - **SanctuaryAreaType** (enum) — `Assets/Scripts/World/SanctuaryAreaType.cs` — All zones in Cold Sanctuary, ordered roughly by progression tier.
 - **SanctuaryDirector** (class) — `Assets/Scripts/World/SanctuaryDirector.cs` — The Magnate's world management component — the brain of the sanctuary's autonomous simulation.
