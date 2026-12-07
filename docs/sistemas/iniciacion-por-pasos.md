@@ -66,12 +66,13 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
 ## Prueba en vivo (2026-12-07, master 6fe95eb)
 
 - La cadena pasa y la hoja de retos no tapa la animación.
-- **Fallaba la auscultación:** «se sienta» y aparecía de pie al otro lado de la camilla, a 1,5 m (H17). A la IA,
-  `Teleport` le hacía `ag.Warp` y el `NavMeshAgent` la dejaba en el suelo junto a la camilla: ahora se le apaga mientras está
-  sentada o tumbada (`NewcomerInitiator.HoldDown`). Al jugador no le cae la gravedad (la orquesta ya le sujeta el cuerpo),
-  así que su causa sigue abierta: `KeepSeated` lo devuelve a su sitio en el mueble y avisa en el registro
-  («lo sacaron … de su sitio», con `Orchestra.Movers`). Para el re-test: `WorkdayDirector.LogTeleports` activado y buscar
-  ese aviso y «lo movió otra cosa». El punto al que anda antes de subirse queda a 1,05 m, fuera de la caja de la camilla.
+- **Fallaba la auscultación:** «se sienta» y aparecía de pie junto a la camilla (H17). A la IA, `Teleport` le hacía
+  `ag.Warp` y el `NavMeshAgent` la dejaba en el suelo: ahora se le apaga mientras está sentada o tumbada (`HoldDown`).
+- **Re-test (378f348):** nadie mueve al jugador (0 avisos con `LogTeleports`), pero queda a 1,46 m sobre el pivote y a
+  ~0,35 m de él en planta: la altura de sentado, en el mismo borde. `Center()` mide todo el mueble y el taburete (x +0,7) y
+  el rótulo lo desplazaban ~0,2 m hacia un costado. Ahora el sitio sale del centro del **acolchado**. `KeepSeated` se
+  quitó (no hacía falta). Un segundo después de sentarlo, el registro dice cómo quedó: «cómo quedó en «Camilla»: cadera a …,
+  rodilla … por debajo de la cadera (sentado ≈ 0, de pie ≈ 0,45)…». Si sigue de pie, esa línea dice si es la postura.
 
 ## Diferencias con CodeShip
 

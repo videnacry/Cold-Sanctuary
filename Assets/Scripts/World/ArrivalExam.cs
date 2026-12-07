@@ -209,7 +209,10 @@ public static class ArrivalExam
         // que da al área (SideFront), de cara afuera, la cadera sobre el acolchado y las rodillas pasado el borde, las piernas colgando.
         if (SitsAcross(place))
         {
-            Vector3 mid = Center(place), side = SideFront(place);
+            // El centro del ACOLCHADO, no el de todo el mueble: el taburete (x +0,7) y el rótulo desplazaban Center() 0,2 m
+            // hacia un costado y, de ese lado, la cadera quedaba en el mismo borde (re-test de H17, 2026-12-07).
+            Transform pad = FindPart(place, "Acolchado");
+            Vector3 mid = pad.TryGetComponent(out Renderer pr) && pr.enabled ? pr.bounds.center : pad.position, side = SideFront(place, mid);
             float top = TopOf(place, "Acolchado", place.position.y + 0.8f) + SitButt * s;
             at = new Vector3(mid.x, top - SitHip * s - dy, mid.z) + side * EdgeSit;
             rot = Quaternion.LookRotation(side);
@@ -234,10 +237,11 @@ public static class ArrivalExam
 
     /// <summary>El costado LARGO de un mueble alargado a lo largo de su z (la camilla, 0,85 × 2,2 m) que da al centro del área: de sus
     /// dos lados ±x, no de sus extremos.</summary>
-    public static Vector3 SideFront(Transform place)
+    public static Vector3 SideFront(Transform place) => SideFront(place, Center(place));
+    static Vector3 SideFront(Transform place, Vector3 from)
     {
         SanctuaryArea a = place.GetComponentInParent<SanctuaryArea>();
-        Vector3 r = Flat(place.right).normalized, toC = a != null ? Flat(a.transform.position - Center(place)) : Flat(-place.forward);
+        Vector3 r = Flat(place.right).normalized, toC = a != null ? Flat(a.transform.position - from) : Flat(-place.forward);
         return Vector3.Dot(r, toC) >= 0f ? r : -r;
     }
 
