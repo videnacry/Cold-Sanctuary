@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1051 tipos._
+_Total: 1055 tipos._
 
 
 ## Animals
@@ -500,6 +500,10 @@ _Total: 1051 tipos._
 - **FormicAcidSpray** (class) — `Assets/Scripts/Transformation/FormicAcidSpray.cs` — Hechizo de ÁCIDO FÓRMICO — defensa AoE de Kushal hormiga (Nivel 1, Microcosmos).
 - **FotobioFacadeTest** (class) — `Assets/Scripts/Tests/FotobioFacadeTest.cs` — PRUEBA DE LAS FACHADAS DE FOTOBIORREACTORES (Berón 2026-10-31 y 2026-11-08; docs/areas/fotobiorreactores.md):
 - **FotobioSpec** (class) — `Assets/Scripts/World/FotobioFacade.cs` — MEDIDAS Y NÚMEROS DE LA FACHADA DE FOTOBIORREACTORES del Árbol de los Campos (Berón 2026-10-31; docs/areas/fotobiorreactores.md).
+- **FriendlyDuel** (class) — `Assets/Scripts/Combat/FriendlyDuel.cs` — EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07 16:30; portado de CodeShip src/modules/duelo-amistoso/domain/duelo.ts, 85f426f).
+- **FriendlyDuelCreatures** (class) — `Assets/Scripts/Combat/FriendlyDuelCreatures.cs` — LAS CRIATURAS PODEROSAS DE CADA SANTUARIO PARA EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; CodeShip T22).
+- **FriendlyDuelSession** (class) — `Assets/Scripts/Combat/FriendlyDuelSession.cs` — EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07).
+- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
 - **FruitCare** (class) — `Assets/Scripts/Farming/FruitCare.cs` — FICHAS DE CUIDADO DE LOS FRUTALES (docs/areas/jardines-frutales.md, Berón 2026-10-30):
 - **FruitCareStation** (class) — `Assets/Scripts/Farming/FruitCareStation.cs` — Punto de cuidados de un techo de frutales:
 - **FruitGardener** (class) — `Assets/Scripts/Farming/FruitGardener.cs` — EL JARDINERO DE LOS FRUTALES (Berón 2026-10-30, docs/areas/jardines-frutales.md):
@@ -526,7 +530,7 @@ _Total: 1051 tipos._
 - **Gohageneis** (class) — `Assets/Scripts/Companion/Companions/Gohageneis.cs` — El Papi Gohageneis — celebración, arte de vivir, restauración emocional.
 - **Goluis** (class) — `Assets/Scripts/Companion/Companions/Goluis.cs` — El Maestro Goluis — cocina, doble turno, presión y resistencia.
 - **GrassPatch** (class) — `Assets/Scripts/World/GrassPatch.cs` — Marks a flat grazing area.
-- **GreciaDatosTest** (class) — `Assets/Scripts/Tests/GreciaDatosTest.cs` — TEST DE DATOS DE LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; grupo 151).
+- **GreciaDatosTest** (class) — `Assets/Scripts/Tests/GreciaDatosTest.cs` — TEST DE DATOS DE LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; grupo 158).
 - **GreekBuildSite** (class) — `Assets/Scripts/Microcosmos/GreekBuildSite.cs` — La OBRA de un edificio griego que se alza con la piedra que traen los trabajadores (un :
 - **GreekMicrocosmos** (class) — `Assets/Scripts/CodeShip/CodeChallenges.Grecia.cs` — LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md; lote M5 de docs/sistemas/portar-codeship-2026-12.md, portado de CodeShip integracion @ 85f426f).
 - **GriefSpell** (class) — `Assets/Scripts/Microcosmos/GriefSpell.cs` — DUELO (docs/sistemas/apremios-guardian-observacion.md §3, microcosmos-level1 §Beats) — el hechizo-estado de la pérdida:
