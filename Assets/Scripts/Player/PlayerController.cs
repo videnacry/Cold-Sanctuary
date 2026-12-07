@@ -48,6 +48,13 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Swim down. Swim up reuses jumpKey.")]
     public KeyCode swimDownKey = KeyCode.LeftControl;
 
+    // ── Marchas (PB-171 M6, Gears): x1–x9 corriendo y nadando, L/R del mando o [ ] ──
+    [Header("Marchas (Gears)")]
+    [Tooltip("Marcha de carrera: multiplica sprintSpeed mientras corre (x1 = el esprint).")]
+    public int runGear = 1;
+    [Tooltip("Marcha de nado: multiplica el nado (con o sin Acelerar).")]
+    public int swimGear = 1;
+
     // ── Mouse look ────────────────────────────────────────────────────────────
 
     [Header("Mouse look — right hand (mouse)")]
@@ -110,6 +117,23 @@ public class PlayerController : MonoBehaviour
 
     /// <summary>¿Nadando? (agua más honda que el pecho; lo decide la profundidad en cada frame, ver HandleMovement)</summary>
     public bool IsSwimming => _isSwimming;
+    /// <summary>Dónde se mueve (para el nombre de B y las marchas): en el agua nadando; si no, a pie. (Aún no hay vuelo propio del
+    /// jugador: el aire llegará con el santuario 3, lote M9/M10.)</summary>
+    public Gears.Medium Medium => _isSwimming ? Gears.Medium.Water : Gears.Medium.Ground;
+    /// <summary>La marcha que se ve sobre el joystick: la del nado nadando; la de carrera corriendo; 0 si no hay marcha (andando).</summary>
+    public int ShownGear => _isSwimming ? swimGear : (GameKeys.GetKey(sprintKey) ? runGear : 0);
+    /// <summary>¿Se pueden cambiar las marchas ahora? (corriendo o nadando, como en CodeShip; andando, L y R no hacen nada).</summary>
+    public bool CanShiftGear => _isSwimming || GameKeys.GetKey(sprintKey);
+
+    /// <summary>Sube (+1) o baja (−1) la marcha del medio en que está. Devuelve la marcha nueva (0 si ahora no hay marcha).</summary>
+    public int ShiftGear(int dir)
+    {
+        if (!CanShiftGear) return 0;
+        if (_isSwimming) swimGear = Gears.Shift(swimGear, dir); else runGear = Gears.Shift(runGear, dir);
+        int g = ShownGear;
+        Debug.Log($"[Marcha] {Gears.What(Medium)} x{g}");
+        return g;
+    }
     /// <summary>Vadeando: de pie en agua que cubre menos que el pecho (anda más despacio y sin saltar). 0 = fuera del agua.</summary>
     public float WadeDepth { get; private set; }
     /// <summary>Entrada simulada para las pruebas: x = lateral (A/D), y = arriba/abajo (Espacio/Ctrl), z = adelante (W/S).
@@ -173,13 +197,22 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    /// <summary>El que el jugador mueve ahora (el último que corrió su Update): el mando lo lee para nombrar B y las marchas sin buscar
+    /// en la escena cada fotograma.</summary>
+    public static PlayerController Active { get; private set; }
+    void OnDisable() { if (Active == this) Active = null; }
+
     void Update()
     {
+        Active = this;
         HandleCursorToggle();
         HandleLook();
         YogaCamera();
         HandlePerspectiveToggle();   // la V también con el cuerpo sujeto (alfombra, yoga, empujes…): antes se quedaba muerta
         if (BodyHeld) return;
+        // Las marchas, con el pulgar derecho mientras el izquierdo mueve (Gears; L/R del mando).
+        if (GameKeys.GetKeyDown(Gears.DownKey)) ShiftGear(-1);
+        if (GameKeys.GetKeyDown(Gears.UpKey)) ShiftGear(1);
         HandleMovement();
     }
 
@@ -367,6 +400,7 @@ public class PlayerController : MonoBehaviour
             if (_walk.IsCharging) move = Vector3.zero;            // cargando: quieto tomando postura (con gravedad)
         }
         else speed = GameKeys.GetKey(sprintKey) ? sprintSpeed : walkSpeed;
+        if (GameKeys.GetKey(sprintKey) && (_walk == null || !_walk.IsCharging)) speed *= runGear;   // la marcha de carrera (x1 = el esprint)
         // Vadeando: el agua frena (hasta menos de la mitad con el agua al pecho) y no se salta.
         if (WadeDepth > 0f) speed *= Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(WadeDepth / Mathf.Max(0.1f, water.chest)));
 
@@ -438,7 +472,8 @@ public class PlayerController : MonoBehaviour
         float look = Mathf.Abs(_currentPitch) > 20f ? (_currentPitch - Mathf.Sign(_currentPitch) * 20f) * Mathf.Deg2Rad : 0f;
         Vector3 fwd = transform.forward * Mathf.Cos(look) + Vector3.down * Mathf.Sin(look);
         Vector3 move = Vector3.ClampMagnitude(transform.right * h + fwd * v, 1f);
-        float speed = swimSpeed * (!scriptedInput.HasValue && GameKeys.GetKey(sprintKey) ? 1.5f : 1f);
+        // «Acelerar» (B nadando): ×2,2, la razón real del crol rápido al tranquilo (Gears.AccelerateX; swimSpeed es licencia de juego); y la marcha de nado.
+        float speed = swimSpeed * (!scriptedInput.HasValue && GameKeys.GetKey(sprintKey) ? Gears.AccelerateX : 1f) * swimGear;
         Vector3 velocity = move * speed;
         velocity.y += InUpDown * swimVerticalSpeed;
         if (Mathf.Abs(velocity.y) < 0.3f) velocity.y = 0f;   // una inclinación mínima no hunde: flota
