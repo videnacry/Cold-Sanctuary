@@ -35,17 +35,18 @@ hacen debajo; el que está puesto o pulsado se enciende en naranja y se hunde al
 | Botón | Hace | Tecla | Modo |
 |---|---|---|---|
 | A | Saltar (mantenido, trepa) | Espacio | mantener |
-| B | Correr | Mayús izq. | interruptor (se queda puesto) |
-| X | Usar | F | toque |
+| B | Correr; nadando o volando, «Acelerar» (PB-171 M6) | Mayús izq. | interruptor (se queda puesto) |
+| X | Usar; nadando o volando, Bajar (PB-171 M6) | F / Ctrl izq. | toque / mantener |
 | Y | Hablar / atender / paso de cocina | E | toque |
-| R | Grimorio (la ventana de hechizos, §5) | F8 | toque |
+| R | Marcha + (antes Grimorio: pasó al botón del centro; [grimorio-y-marchas.md](grimorio-y-marchas.md)) | ] | toque |
 | ZR | Intro (seguir una tarjeta, elegir) | Intro | toque |
-| L | Bajar (nadar abajo, descender) | Ctrl izq. | mantener |
+| L | Marcha − (antes Bajar, que pasó a X) | [ | toque |
 | ZL | Cerrar (diálogos, ventanas, reto) | Esc | toque |
 | Cruceta | flechas de los diálogos | ↑ ↓ ← → | toque |
 | + | Misiones: Tareas (F6) en un microcosmos con tareas; si no, Misiones y jornada (F4) | F6 / F4 | toque |
 | − | Áreas | F7 | toque |
 | Captura | Vista (1.ª / 3.ª persona) | V | toque |
+| Grimorio (centro, entre los joysticks; PB-171 M6) | modo hechizos: X A B Y R ZR = hechizos 1–6, ◄ ► página, inicio «Todos» | F8 | toque |
 | Inicio | Menú: el menú árbol de CodeShip (F5) donde lo hay; si no, la pausa (F10, que lleva a Inicio) | F5 / F10 | toque |
 
 A, B, +, −, captura e inicio: igual que CodeShip. El resto, decidido en el hilo (opción «como CodeShip y el resto a mi criterio»).

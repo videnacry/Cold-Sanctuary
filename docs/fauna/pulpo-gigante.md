@@ -2,7 +2,7 @@
 resumen: "El pulpo gigante del santuario 1: nace del huevo del globo (estadios de Naef, dos inversiones, sale por la boquilla), es miembro del santuario con el ciclo de Octopus vulgaris, aprende 12 lecciones como un bebé humano y luego tiene su jornada. Portado de CodeShip (PB-171 M2)."
 temas: [fauna, pulpo, globo, jornada, lecciones, codeship]
 estado: vigente
-codigo: [GiantOctopus, GiantOctopusLessons, GiantOctopusBody, GiantOctopusDirector, GiantOctopusTest, AnimalMember, AnimalMemberStore]
+codigo: [MorphFigure, MorphGestures, GiantOctopus, GiantOctopusLessons, GiantOctopusBody, GiantOctopusDirector, GiantOctopusTest, AnimalMember, AnimalMemberStore]
 retos: [pul-balbuceo, pul-palabras, pul-frases, pul-conversar, pul-garabatos, pul-formas, pul-ballena, pul-camuflaje, pul-frasco, pul-brazos, pul-fuera, pul-tinta]
 ---
 # El pulpo gigante del santuario 1 (PB-171, lote M2)
@@ -32,9 +32,11 @@ todo pasará a tener su propia jornada… no nacerán más pulpos gigantes hasta
 
 - **Ciclo de vida** (Mangold 1983; Iglesias et al. 2007; Anderson et al. 2002): bebé (dos meses, como la paralarva), joven
   (60 d), adulto (300 d), mayor (450 d); vive 540 días. Un día del santuario es un día suyo. Se guarda con `AnimalMemberStore`.
-- **Cuerpo de cubos** (`GiantOctopusBody`): cabeza con ojos y sifón, manto, ocho brazos de ocho segmentos con ventosas.
-  Posturas mezcladas sin saltos: **chorro** (manto delante, brazos detrás), **paraguas** (flota con los brazos abiertos y las
-  puntas hacia arriba, nunca caídos), **enroscado** (duerme), **agarrado** (en un tronco), plegado (en el huevo).
+- **Cuerpo** (`GiantOctopusBody`): una sola versión del pulpo, la de la [librería de morfología](../sistemas/morfologia-especies.md)
+  (M7): `MorphFigure` con el esqueleto de su edad (`GiantOctopus.SkeletonAt`: el adulto de la librería con los brazos, el grosor,
+  las ventosas, la cabeza, los ojos y el manto de esa edad) y las posturas de `MorphGestures.OctopusPose`: **chorro**, **paraguas**
+  (flota con los brazos abiertos y las puntas hacia arriba, nunca caídos), **enroscado** (duerme), **agarrado** (en un tronco),
+  plegado (en el huevo), mezcladas sin saltos.
 - **12 lecciones en orden** (`GiantOctopusLessons`), cada una una misión de retos (`ChoreKit.StepChain`, un reto por paso,
   los errores como respuestas malas), con el botón «Enseñar al pulpo…» cuando está cerca y no duerme:
   - **Hablar** (CDC, «Learn the Signs. Act Early»): balbuceo por turnos, primeras palabras, dos palabras, conversar.

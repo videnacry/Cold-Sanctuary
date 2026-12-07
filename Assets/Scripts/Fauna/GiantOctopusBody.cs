@@ -2,16 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// EL CUERPO DE CUBOS DEL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md; el esqueleto y las posturas de CodeShip
-/// <c>fauna/data/morfologia/pulpo.ts</c>, 85f426f, en cubos estilo Minecraft como todo ser de Cold Sanctuary). Un solo modelo de por vida:
-/// la cabeza con dos ojos y el sifón, el manto (un saco) y ocho brazos de ocho segmentos, con las proporciones REALES de su edad
-/// (<see cref="GiantOctopus.ProportionsAt"/>): nace con los brazos de un tercio del manto, que crecen hasta tres veces el manto.
-/// Ejes: la boca en el origen; +y hacia el manto, +z hacia delante (el sifón). La unidad es el largo del manto (ML): la escala del objeto.
-/// POSTURAS (se mezclan sin saltos): <see cref="Pose.Jet"/> nada a chorro (manto delante, brazos juntos detrás), <see cref="Pose.Hover"/>
-/// flota con los brazos abiertos como un PARAGUAS y las puntas hacia arriba (nunca caídos), <see cref="Pose.Sleep"/> duerme ENROSCADO,
-/// <see cref="Pose.Climb"/> AGARRADO a un tronco con los brazos abiertos casi en horizontal, <see cref="Pose.Folded"/> plegado (en el huevo).
-/// Mientras aprende responde a su modo (<see cref="GiantOctopusLessons.Show"/>): sus colores, su tinta, un brazo trabajando, su camuflaje.
-/// Sin colisionadores (no es una caja invisible) y sin búsquedas por frame.
+/// EL CUERPO DEL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md). Una sola versión del pulpo en todo el juego: la de la LIBRERÍA DE
+/// MORFOLOGÍA (lote M7): su esqueleto de bloques (<see cref="MorphFigure"/>, especie «pulpo») con las proporciones de SU EDAD
+/// (<see cref="GiantOctopus.SkeletonAt"/>: nace con los brazos de un tercio del manto y 3 ventosas; nada encoge nunca) y sus posturas
+/// (<see cref="MorphGestures.OctopusPose"/>, el <c>posePulpo</c> de CodeShip): <see cref="Pose.Jet"/> a chorro (manto delante, brazos juntos
+/// detrás), <see cref="Pose.Hover"/> flota con los brazos abiertos como un PARAGUAS y las puntas hacia arriba (nunca caídos), <see cref="Pose.Sleep"/>
+/// ENROSCADO, <see cref="Pose.Climb"/> AGARRADO a un tronco, <see cref="Pose.Folded"/> plegado en el huevo. Este componente solo elige la postura,
+/// la MEZCLA sin saltos (cada giro se acerca al nuevo) y responde mientras aprende (<see cref="GiantOctopusLessons.Show"/>): sus colores, su
+/// tinta, un brazo trabajando, su camuflaje. Sin colisionadores y sin búsquedas por frame.
 /// </summary>
 public class GiantOctopusBody : MonoBehaviour
 {
@@ -23,154 +21,90 @@ public class GiantOctopusBody : MonoBehaviour
     /// <summary>Se enrosca (0 … 1), para darse la vuelta en el huevo.</summary>
     public float curl;
 
-    const int Segments = 8;
-    const float ArmRest = 0.9f, MantleRest = -0.35f, JetHz = 1.1f;
-    static readonly float[] Weight = BuildWeights();
-    static float[] BuildWeights() { var w = new float[Segments]; float s = 0; for (int j = 0; j < Segments; j++) s += w[j] = 1.25f - 0.1f * j; for (int j = 0; j < Segments; j++) w[j] /= s; return w; }
+    static readonly Color Sand = new Color(0.86f, 0.78f, 0.6f), Rock = new Color(0.42f, 0.34f, 0.28f), Algae = new Color(0.25f, 0.33f, 0.18f),
+        InkC = new Color(0.06f, 0.05f, 0.08f);
 
-    static readonly Color Skin = new Color(0.66f, 0.32f, 0.26f), Sand = new Color(0.86f, 0.78f, 0.6f), Rock = new Color(0.42f, 0.34f, 0.28f),
-        Algae = new Color(0.25f, 0.33f, 0.18f), Alarm = new Color(0.95f, 0.95f, 0.92f), InkC = new Color(0.06f, 0.05f, 0.08f), EyeC = new Color(0.08f, 0.07f, 0.07f);
-
-    Transform _mantle, _mantleBox;
-    readonly Transform[] _armRoot = new Transform[8];
-    readonly Transform[,] _seg = new Transform[8, Segments];
-    readonly float[] _azimuth = new float[8];
-    Material _skin, _spots;
-    readonly List<Renderer> _spotted = new List<Renderer>();
-    float _builtDays = float.NaN;
-    // Los parámetros de la postura, mezclados hacia los de la postura pedida.
-    float _base, _curlSeg, _amp, _mantleTilt;
+    MorphFigure _fig;
+    int _builtDay = int.MinValue;
+    Material _skin, _web;
+    Color _skinC, _webC;
+    readonly List<Renderer> _skinR = new List<Renderer>(), _webR = new List<Renderer>();
+    readonly MorphPose _now = new MorphPose();
     readonly List<(Transform t, float born)> _ink = new List<(Transform, float)>();
     float _lastInk = -99f;
 
-    /// <summary>Le da la forma de <paramref name="days"/> (desde la eclosión) y su tamaño: el largo del manto en metros. Rehace los cubos solo si la edad
-    /// cambió de forma visible (más de un día).</summary>
+    /// <summary>Le da la forma de <paramref name="days"/> (desde la eclosión) y su tamaño: el largo del manto en metros. Rehace la figura solo al cambiar
+    /// de día de edad (la forma cambia despacio).</summary>
     public void Shape(float days, float mantleMeters)
     {
-        transform.localScale = Vector3.one * Mathf.Max(0.01f, mantleMeters);
-        if (!float.IsNaN(_builtDays) && Mathf.Abs(days - _builtDays) < 1f) return;
-        _builtDays = days;
-        Build(GiantOctopus.ProportionsAt(days));
-    }
-
-    void Build(GiantOctopus.Proportions p)
-    {
-        for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject);
-        _spotted.Clear(); _ink.Clear();
-        if (_skin == null) { _skin = NewMat(Skin); _spots = NewMat(Rock); }
-        Material eye = CheapMaterials.Opaque(EyeC, "Pulpo");
-
-        float h = GiantOctopus.HeadHeight;
-        Cube("Cabeza", transform, new Vector3(0, h * 0.5f, 0), new Vector3(p.head, h, p.head * 0.9f), _skin);
-        foreach (int s in new[] { -1, 1 })
-            Cube("Ojo", transform, new Vector3(s * p.head * 0.5f, h * 0.62f, p.head * 0.12f), Vector3.one * p.eye, eye);
-        Cube("Sifon", transform, new Vector3(0, h * 0.35f, p.head * 0.45f), new Vector3(0.12f, 0.12f, 0.18f), _skin);
-
-        _mantle = new GameObject("Manto").transform;
-        _mantle.SetParent(transform, false);
-        _mantle.localPosition = new Vector3(0, GiantOctopus.MantleAt, -0.04f);
-        _mantleBox = Cube("Saco", _mantle, new Vector3(0, 0.5f, 0), new Vector3(p.mantle, 1f, p.mantle), _skin);
-
-        for (int a = 0; a < 8; a++)
+        int d = Mathf.FloorToInt(days);
+        if (_fig == null || d != _builtDay)
         {
-            int n = a / 2 + 1, side = a % 2 == 0 ? 1 : -1;
-            _azimuth[a] = side * (n - 0.5f) * 180f / 4f;   // R1–R4 a la derecha, L1–L4 a la izquierda, repartidos por igual (supuesto)
-            Transform joint = new GameObject($"Brazo_{(side > 0 ? "der" : "izq")}_{n}").transform;
-            joint.SetParent(transform, false);
-            _armRoot[a] = joint;
-            float thick = p.thick;
-            for (int j = 0; j < Segments; j++)
-            {
-                float len = p.arm * Weight[j];
-                Transform seg = new GameObject($"S{j}").transform;
-                seg.SetParent(joint, false);
-                if (j > 0) seg.localPosition = new Vector3(0, 0, p.arm * Weight[j - 1]);
-                float w = Mathf.Max(0.02f, thick * (1f - 0.09f * j));
-                Renderer r = Cube("Trozo", seg, new Vector3(0, 0, len * 0.5f), new Vector3(w, w, len * 1.05f), _skin).GetComponent<Renderer>();
-                if (j % 2 == 1) _spotted.Add(r);
-                if (j < p.suckers) Cube("Ventosa", seg, new Vector3(0, -w * 0.5f, len * 0.5f), new Vector3(w * 0.6f, w * 0.15f, w * 0.6f), _spots);
-                _seg[a, j] = seg;
-                joint = seg;
-            }
+            MorphLibrary.Species s = GiantOctopus.SkeletonAt(days);
+            if (s == null) return;
+            if (_fig != null) Destroy(_fig.gameObject);
+            _fig = MorphFigure.Create(s, transform, 1f);
+            _fig.animate = false;
+            _builtDay = d;
+            Paint(s);
         }
-        _base = TargetBase(pose); _curlSeg = TargetCurl(pose); _amp = TargetAmp(pose); _mantleTilt = TargetMantle(pose);
+        _fig.transform.localScale = Vector3.one * Mathf.Max(0.01f, mantleMeters);
     }
 
-    static Material NewMat(Color c)
+    // La piel y la membrana, con un material propio (cambian de color); lo demás (ojos, ventosas, pico) con los de la librería.
+    void Paint(MorphLibrary.Species s)
     {
-        var m = new Material(CheapMaterials.Opaque(c, "Pulpo")) { name = "Pulpo_piel" };
-        return m;
+        _skinR.Clear(); _webR.Clear();
+        if (_skin == null)
+        {
+            _skinC = s.palette.TryGetValue("piel", out var c) ? c : new Color(0.37f, 0.76f, 0.72f);
+            _webC = s.palette.TryGetValue("membrana", out var w) ? w : _skinC * 0.8f;
+            _skin = new Material(CubeCreature.Mat(_skinC)) { name = "Pulpo_piel" };
+            _web = new Material(CubeCreature.Mat(_webC)) { name = "Pulpo_membrana" };
+        }
+        foreach (MorphLibrary.Bone b in s.skeleton)
+        {
+            Transform n = _fig.Node(b.id);
+            Renderer r = n != null && n.childCount > 0 ? n.GetChild(0).GetComponent<Renderer>() : null;   // el bloque es el primer hijo de su hueso
+            if (r == null || r.name != "bloque") continue;
+            if (b.color == "piel") { r.sharedMaterial = _skin; _skinR.Add(r); }
+            else if (b.color == "membrana") { r.sharedMaterial = _web; _webR.Add(r); }
+        }
     }
-
-    static Transform Cube(string name, Transform parent, Vector3 pos, Vector3 size, Material m)
-    {
-        GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        Object.Destroy(g.GetComponent<Collider>());
-        g.name = name;
-        g.transform.SetParent(parent, false);
-        g.transform.localPosition = pos;
-        g.transform.localScale = size;
-        g.GetComponent<Renderer>().sharedMaterial = m;
-        return g.transform;
-    }
-
-    // Lo que cada postura pide sobre el reposo (rad): la base del brazo bajo la horizontal, cuánto se enrosca cada trozo (+ hacia las ventosas) y la onda.
-    static float TargetBase(Pose p) => p == Pose.Folded || p == Pose.Jet ? Mathf.PI / 2 - ArmRest + 0.06f : p == Pose.Hover ? -0.35f : p == Pose.Sleep ? 0.35f : -0.75f;
-    static float TargetCurl(Pose p) => p == Pose.Folded ? -0.06f : p == Pose.Jet ? -0.05f : p == Pose.Hover ? -0.13f : p == Pose.Sleep ? 0.32f : 0.12f;
-    static float TargetAmp(Pose p) => p == Pose.Folded ? 0.03f : p == Pose.Jet ? 0.05f : p == Pose.Hover ? 0.14f : p == Pose.Sleep ? 0.03f : 0.06f;
-    static float TargetMantle(Pose p) => p == Pose.Folded || p == Pose.Jet ? 0f : p == Pose.Sleep ? MantleRest + 0.15f : MantleRest;
 
     void Update()
     {
-        if (_mantle == null) return;
-        float dt = Time.deltaTime, t = Time.time, k = 1f - Mathf.Exp(-3f * dt);
-        _base = Mathf.Lerp(_base, TargetBase(pose), k);
-        _curlSeg = Mathf.Lerp(_curlSeg, TargetCurl(pose), k);
-        _amp = Mathf.Lerp(_amp, TargetAmp(pose), k);
-        _mantleTilt = Mathf.Lerp(_mantleTilt, TargetMantle(pose), k);
-
-        // El manto: inclinado atrás en reposo, recto a chorro, doblado hacia delante al enroscarse; late y se contrae al expulsar el agua.
-        float stroke = pose == Pose.Jet ? Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f * JetHz)) : 0f;
-        float breath = 0.04f * Mathf.Sin(t * Mathf.PI * 2f * 0.45f);
-        _mantle.localRotation = Quaternion.Euler(Mathf.Rad2Deg * (_mantleTilt + curl * 2.5f), 0, 2f * Mathf.Sin(t * 0.7f));
-        float wide = 1f + breath - 0.2f * stroke;
-        _mantle.localScale = new Vector3(wide, (1f - breath * 0.5f + 0.08f * stroke) * (1f - 0.25f * curl), wide);
-
-        bool working = showing == GiantOctopusLessons.Show.Arm;
-        for (int a = 0; a < 8; a++)
+        if (_fig == null) return;
+        float t = Time.time, k = 1f - Mathf.Exp(-3f * Time.deltaTime);
+        string arms = pose == Pose.Folded ? MorphGestures.OctopusArms.Plegados : pose == Pose.Jet ? MorphGestures.OctopusArms.Chorro
+            : pose == Pose.Sleep ? MorphGestures.OctopusArms.Dormir : pose == Pose.Climb ? MorphGestures.OctopusArms.Trepar : MorphGestures.OctopusArms.Flotar;
+        MorphPose want = MorphGestures.OctopusPose(new OctopusState
         {
-            if (_armRoot[a] == null) continue;
-            float phase = _azimuth[a] * Mathf.Deg2Rad * 1.7f;
-            _armRoot[a].localRotation = Quaternion.Euler(0, _azimuth[a] + 4.6f * Mathf.Sin(t * 0.6f + phase), 0);
-            bool busy = working && a == 0;   // R1 trabaja: se estira y enrosca la punta
-            for (int j = 0; j < Segments; j++)
-            {
-                float w = _amp * Mathf.Sin(t * 1.3f - j * 0.7f + phase);
-                float x = (j == 0 ? ArmRest + _base - 0.08f * stroke + curl * 0.45f : _curlSeg + curl * 0.3f) + w * (0.4f + j * 0.12f)
-                          + (busy ? (j == 0 ? -0.9f : j > 5 ? 0.5f : -0.05f) : 0f);
-                _seg[a, j].localRotation = Quaternion.Euler(Mathf.Rad2Deg * x, 2.9f * Mathf.Sin(t * 0.9f + j + phase), 0);
-            }
-        }
+            arms = arms, t = t, curl = curl, breathe = pose == Pose.Sleep ? 0.5f : 1f, jet = pose == Pose.Jet ? 1f : 0f,
+            works = showing == GiantOctopusLessons.Show.Arm, wave = pose == Pose.Sleep ? 0.2f : (float?)null,
+        });
+        // La mezcla: cada giro y cada escala se acercan a los de la postura pedida (sin saltos al cambiar de una a otra).
+        foreach (var kv in want.rot) _now.rot[kv.Key] = _now.rot.TryGetValue(kv.Key, out Vector3 c) ? Vector3.Lerp(c, kv.Value, k) : kv.Value;
+        foreach (var kv in want.scale) _now.scale[kv.Key] = _now.scale.TryGetValue(kv.Key, out Vector3 c) ? Vector3.Lerp(c, kv.Value, k) : kv.Value;
+        _fig.Apply(_now);
         Colors(t);
         Ink(t);
     }
 
-    // Sus colores: los suyos; mientras habla, cambian por turnos; con el camuflaje, arena, rocas (moteado) y algas (rayas); la alarma, blanco.
+    // Sus colores: los suyos; mientras habla, cambian por turnos; con el camuflaje, arena, rocas y algas; fuera del agua, algo más oscuro.
     void Colors(float t)
     {
-        Color c = Skin, spot = Rock;
+        Color c = _skinC, w = _webC;
         switch (showing)
         {
-            case GiantOctopusLessons.Show.Colors: c = Color.HSVToRGB(Mathf.Repeat(t * 0.12f, 1f), 0.55f, 0.85f); spot = c * 0.7f; break;
+            case GiantOctopusLessons.Show.Colors: c = Color.HSVToRGB(Mathf.Repeat(t * 0.12f, 1f), 0.55f, 0.85f); w = c * 0.75f; break;
             case GiantOctopusLessons.Show.Camouflage:
                 int phase = (int)(t / 3f) % 3;
-                c = phase == 0 ? Sand : phase == 1 ? Rock : Algae; spot = phase == 0 ? Sand : phase == 1 ? Sand * 0.8f : InkC; break;
-            case GiantOctopusLessons.Show.OutOfWater: c = Skin * 0.85f; break;
+                c = phase == 0 ? Sand : phase == 1 ? Rock : Algae; w = phase == 0 ? Sand * 0.9f : phase == 1 ? Sand * 0.7f : InkC; break;
+            case GiantOctopusLessons.Show.OutOfWater: c = _skinC * 0.8f; w = _webC * 0.8f; break;
         }
-        if (pose == Pose.Sleep) c *= 0.8f;
-        SetColor(_skin, c); SetColor(_spots, spot);
-        Material want = showing == GiantOctopusLessons.Show.Camouflage ? _spots : _skin;
-        foreach (Renderer r in _spotted) if (r != null && r.sharedMaterial != want) r.sharedMaterial = want;
+        if (pose == Pose.Sleep) { c = Color.Lerp(c, Color.white, 0.25f); w = Color.Lerp(w, Color.white, 0.25f); }   // duerme pálido
+        SetColor(_skin, c); SetColor(_web, w);
     }
 
     static void SetColor(Material m, Color c)
@@ -186,22 +120,29 @@ public class GiantOctopusBody : MonoBehaviour
         if (showing == GiantOctopusLessons.Show.Ink && t - _lastInk > 2.5f)
         {
             _lastInk = t;
-            Transform puff = Cube("Tinta", transform, new Vector3(0, GiantOctopus.HeadHeight * 0.35f, 0.6f), Vector3.one * 0.3f, CheapMaterials.Opaque(InkC, "Pulpo"));
-            _ink.Add((puff, t));
+            Transform from = _fig.Node("sifon");
+            GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(g.GetComponent<Collider>());
+            g.name = "Tinta";
+            g.GetComponent<Renderer>().sharedMaterial = CubeCreature.Mat(InkC);
+            g.transform.SetParent(transform, false);
+            g.transform.position = from != null ? from.position : transform.position;
+            _ink.Add((g.transform, t));
         }
+        float ml = _fig.transform.localScale.x;
         for (int i = _ink.Count - 1; i >= 0; i--)
         {
             (Transform p, float born) = _ink[i];
             float age = t - born;
             if (p == null || age > 3f) { if (p != null) Destroy(p.gameObject); _ink.RemoveAt(i); continue; }
-            p.localScale = Vector3.one * (0.3f + age * 0.5f);
-            p.localPosition += new Vector3(0, 0, Time.deltaTime * 0.4f);
+            p.localScale = Vector3.one * ml * (0.3f + age * 0.5f);
+            p.position += transform.forward * (Time.deltaTime * 0.4f * ml);
         }
     }
 
     void OnDestroy()
     {
         if (_skin != null) Destroy(_skin);
-        if (_spots != null) Destroy(_spots);
+        if (_web != null) Destroy(_web);
     }
 }

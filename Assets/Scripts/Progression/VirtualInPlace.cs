@@ -98,10 +98,11 @@ public static class VirtualInPlace
             follow.enabled = false;
             ArrivalExam.PatientSpot(place, b.patient, out Vector3 at, out Quaternion rot, tourist.transform);
             tourist.transform.SetPositionAndRotation(at, rot);
-            ClonePose.Apply(body, b.ptA());
-            ArrivalExam.Hold(tourist, b.patientTool, b.patientBone, "Herramienta_paciente");
-            if (me != null) { b.exA().ApplyFinal(me); r.StartCoroutine(StandLater(me, 2.5f)); }
-            if (player != null) ArrivalExam.Hold(player, b.tool, BodyPart.HandRight, "Herramienta");
+            ArrivalExam.Sub sub = b.Main;   // la animación que resume el paso
+            ClonePose.Apply(body, sub.ptA());
+            ArrivalExam.Hold(tourist, sub.patientTool, sub.patientBone, "Herramienta_paciente");
+            if (me != null) { sub.exA().ApplyFinal(me); r.StartCoroutine(StandLater(me, 2.5f)); }
+            if (player != null) ArrivalExam.Hold(player, sub.tool ?? b.tool, BodyPart.HandRight, "Herramienta");
             Say($"{b.title}: {b.line}");
         }
 

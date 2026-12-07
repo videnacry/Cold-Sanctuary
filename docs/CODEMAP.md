@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1051 tipos._
+_Total: 1080 tipos._
 
 
 ## Animals
@@ -133,6 +133,7 @@ _Total: 1051 tipos._
 - **MicroStatue** (class) — `Assets/Editor/MicroStatue.cs` — LAS ESTATUAS DE LOS MICROCOSMOS MODELAN INSECTOS-HUMANOS (docs/microcosmos/microcosmos-suelo-y-elementos.md §Estatuas; Berón 2026-11-04:
 - **MicroWater** (class) — `Assets/Editor/MicroWater.cs` — AGUA ALREDEDOR de los mundos virtuales (microcosmos, mundo mob, virtualizaciones):
 - **MobWorldSceneBuilder** (class) — `Assets/Editor/MobWorldSceneBuilder.cs` — Genera la ESCENA propia del mundo mob (docs mob-world-architecture §13).
+- **MorphologyGallerySceneBuilder** (class) — `Assets/Editor/MorphologyGallerySceneBuilder.cs` — GALERÍA DE MORFOLOGÍA Y CONDUCTAS (lote M7, PB-171; docs/sistemas/morfologia-especies.md).
 - **MythSceneBuilder** (class) — `Assets/Editor/MythSceneBuilder.cs` — EGINA, EL REINO DE LOS MIRMIDONES (docs/microcosmos/microcosmos-myrmidons.md):
 - **PhysicsSceneBuilder** (class) — `Assets/Editor/PhysicsSceneBuilder.cs` — EL MICROCOSMOS DE LA PLANTA ATÓMICA (docs/areas/atomic-plant.md §Microcosmos):
 - **PolarLandscapeBuilder** (class) — `Assets/Editor/PolarLandscapeBuilder.cs` — PAISAJE POLAR del santuario de hielo (docs/fauna/ice-sanctuary-ecology.md):
@@ -498,6 +499,10 @@ _Total: 1051 tipos._
 - **FormicAcidSpray** (class) — `Assets/Scripts/Transformation/FormicAcidSpray.cs` — Hechizo de ÁCIDO FÓRMICO — defensa AoE de Kushal hormiga (Nivel 1, Microcosmos).
 - **FotobioFacadeTest** (class) — `Assets/Scripts/Tests/FotobioFacadeTest.cs` — PRUEBA DE LAS FACHADAS DE FOTOBIORREACTORES (Berón 2026-10-31 y 2026-11-08; docs/areas/fotobiorreactores.md):
 - **FotobioSpec** (class) — `Assets/Scripts/World/FotobioFacade.cs` — MEDIDAS Y NÚMEROS DE LA FACHADA DE FOTOBIORREACTORES del Árbol de los Campos (Berón 2026-10-31; docs/areas/fotobiorreactores.md).
+- **FriendlyDuel** (class) — `Assets/Scripts/Combat/FriendlyDuel.cs` — EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07 16:30; portado de CodeShip src/modules/duelo-amistoso/domain/duelo.ts, 85f426f).
+- **FriendlyDuelCreatures** (class) — `Assets/Scripts/Combat/FriendlyDuelCreatures.cs` — LAS CRIATURAS PODEROSAS DE CADA SANTUARIO PARA EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; CodeShip T22).
+- **FriendlyDuelSession** (class) — `Assets/Scripts/Combat/FriendlyDuelSession.cs` — EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07).
+- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
 - **FruitCare** (class) — `Assets/Scripts/Farming/FruitCare.cs` — FICHAS DE CUIDADO DE LOS FRUTALES (docs/areas/jardines-frutales.md, Berón 2026-10-30):
 - **FruitCareStation** (class) — `Assets/Scripts/Farming/FruitCareStation.cs` — Punto de cuidados de un techo de frutales:
 - **FruitGardener** (class) — `Assets/Scripts/Farming/FruitGardener.cs` — EL JARDINERO DE LOS FRUTALES (Berón 2026-10-30, docs/areas/jardines-frutales.md):
@@ -518,9 +523,10 @@ _Total: 1051 tipos._
 - **GardenVisitorTest** (class) — `Assets/Scripts/Tests/GardenVisitorTest.cs` — VISITANTES DEL HUERTO = ANIMAS REALES:
 - **GardenWeed** (class) — `Assets/Scripts/Farming/GardenWeed.cs` — Una mala hierba de un bancal:
 - **Gastronomy** (class) — `Assets/Scripts/Kitchen/Gastronomy.cs` — RECETARIO DEL RESTAURANTE (docs/areas/cocina-profesional.md):
+- **Gears** (class) — `Assets/Scripts/Control/Gears.cs` — LAS MARCHAS Y «ACELERAR» (PB-171 lote M6, portado de CodeShip aerial-sanctuary/domain/gears.ts, ui/gear-pad.ts y sanctuary-one/domain/effort.ts, commit 85f426f).
 - **Generator** (class) — `Assets/Scripts/Generator.cs`
 - **GiantOctopus** (class) — `Assets/Scripts/Fauna/GiantOctopus.cs` — EL PULPO GIGANTE DEL SANTUARIO 1 (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one/domain/pulpo.ts, pulpo-miembro.ts y fauna/data/morfologia/pulpo.ts, commit 85f426f).
-- **GiantOctopusBody** (class) — `Assets/Scripts/Fauna/GiantOctopusBody.cs` — EL CUERPO DE CUBOS DEL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md; el esqueleto y las posturas de CodeShip fauna/data/morfologia/pulpo.ts, 85f426f, en cubos estilo Minecraft como todo 
+- **GiantOctopusBody** (class) — `Assets/Scripts/Fauna/GiantOctopusBody.cs` — EL CUERPO DEL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md).
 - **GiantOctopusDirector** (class) — `Assets/Scripts/Fauna/GiantOctopusDirector.cs` — EL PULPO GIGANTE EN LA ESCENA DEL SANTUARIO 1 (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one.ts, adapters/three/s1-pulpo.ts y s1-pulpo-huevo.ts, 85f426f).
 - **GiantOctopusLessons** (class) — `Assets/Scripts/Fauna/GiantOctopusLessons.cs` — LO QUE SE LE ENSEÑA AL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one/data/pulpo-lecciones.ts, commit 85f426f).
 - **GiantOctopusTest** (class) — `Assets/Scripts/Tests/GiantOctopusTest.cs` — PRUEBA DEL PULPO GIGANTE (grupo 152; PB-171 lote M2, docs/fauna/pulpo-gigante.md).
@@ -612,6 +618,7 @@ _Total: 1051 tipos._
 - **InfirmaryProps** (class) — `Assets/Scripts/World/InfirmaryProps.cs` — MOBILIARIO Y MAQUINARIA DE LA ENFERMERÍA (docs/sanctuary1-level-and-live-tests §4:
 - **InformaticaAulaTest** (class) — `Assets/Scripts/Tests/InformaticaAulaTest.cs` — TEST DE LOS PISOS NUEVOS (grupo 74; docs/areas/piso-informatica.md, docs/areas/piso-aula.md).
 - **IngredientMob** (class) — `Assets/Scripts/Combat/IngredientMob.cs` — An ingredient that becomes a mob when the player enters the kitchen at miniaturized scale.
+- **InitiationSteps** (class) — `Assets/Scripts/World/InitiationSteps.cs` — LA INICIACIÓN POR PASOS (portada de CodeShip 85f426f:
 - **InsectCast** (class) — `Assets/Scripts/Microcosmos/InsectCast.cs` — EL INSECTO DE CADA PERSONAJE (docs/microcosmos/microcosmos-civilizaciones.md §5).
 - **InsectForm** (class) — `Assets/Scripts/Microcosmos/InsectForm.cs` — Recuerda qué se ocultó del cuerpo humano para devolvérselo (), y (2026-11-18) lo que se encogió al entrar con el cuerpo de insecto a la mitad (:
 - **InsectGenealogy** (class) — `Assets/Scripts/Microcosmos/InsectGenealogy.cs` — REPRODUCCIÓN ENTRE ESPECIES (docs/microcosmos/microcosmos-civilizaciones.md §7; Berón 2026-11-01:
@@ -754,6 +761,20 @@ _Total: 1051 tipos._
 - **MobWorldMissionBoard** (class) — `Assets/Scripts/MobWorld/MobWorldMissionBoard.cs` — TABLERO DE MISIONES de una escena de microcosmos por área:
 - **MoodDynamics** (class) — `Assets/Scripts/Soul/MoodDynamics.cs` — DINÁMICA de humores/estrés (docs/soul-relations-reincarnation §2b).
 - **MoodState** (class) — `Assets/Scripts/Companion/MoodState.cs` — Estado interno de un compañero (mood/fatiga/anchors) + vínculo con el jugador + efecto de proximidad — **extraído de `CompanionBase`** (que se retira, fase 5).
+- **MorphActions** (class) — `Assets/Scripts/Morphology/MorphActions.cs` — LAS POSES DE LAS CONDUCTAS (lote M7; CodeShip `morfologia/conductas-poses.ts`, T18):
+- **MorphBehaviours** (class) — `Assets/Scripts/Morphology/MorphBehaviours.Data.cs`
+- **MorphBehaviours** (class) — `Assets/Scripts/Morphology/MorphBehaviours.cs` — LA GALERÍA DE CONDUCTAS (lote M7, PB-171; portada de CodeShip `morfologia/conductas*.ts`, T18 y T20).
+- **MorphBehaviourStage** (class) — `Assets/Scripts/Morphology/MorphBehaviourStage.cs` — LA ESCENA DE UNA CONDUCTA (lote M7; `EscenaConducta` de CodeShip `morfologia-escena.ts`):
+- **MorphFigure** (class) — `Assets/Scripts/Morphology/MorphFigure.cs` — DIBUJA CUALQUIER ESPECIE de la librería de morfología (lote M7; `FiguraMorfologica` de CodeShip) con BLOQUES ARTICULADOS:
+- **MorphGallery** (class) — `Assets/Scripts/Morphology/MorphGallery.cs` — LA GALERÍA DE MORFOLOGÍA Y CONDUCTAS (lote M7; `morfologia-galeria.ts` de CodeShip).
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.More.cs` — LOS GESTOS DE T19b (portado de CodeShip `morfologia/gestos-mas.ts`):
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.Phases.cs` — LOS GESTOS DE LARVAS Y PUPAS (portado de CodeShip `morfologia/insecto-fases.ts`, `gestoFase`).
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.cs` — LOS GESTOS (lote M7; portado de CodeShip `morfologia/gestos.ts`):
+- **MorphKinematics** (class) — `Assets/Scripts/Morphology/MorphKinematics.cs` — CINEMÁTICA DIRECTA de la librería de morfología (portada de CodeShip `morfologia/insecto-humano.ts`:
+- **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.Data.cs`
+- **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.cs` — LIBRERÍA DE MORFOLOGÍA POR ESPECIE (lote M7, PB-171; portada de CodeShip `fauna/data/morfologia/*`, doc docs/sistemas/morfologia-especies.md).
+- **MorphPose** (class) — `Assets/Scripts/Morphology/MorphPose.cs` — Una POSE de la librería de morfología (lote M7; `Pose` de CodeShip `morfologia/gestos.ts`):
+- **MorphShapes** (class) — `Assets/Scripts/Morphology/MorphShapes.cs` — LAS FORMAS SIMPLES Y EL MEDIO de las conductas (lote M7; `formaMalla` y `medio` de CodeShip `morfologia-escena.ts`), en CUBOS al estilo del juego:
 - **MovementImpulse** (struct) — `Assets/Scripts/Microcosmos/MovementImpulse.cs` — Un IMPULSO DE DIRECCIÓN — vector normalizado + magnitud que contribuye a la decisión de movimiento de un ser (docs/sistemas/stats-as-truth.md §impulsos).
 - **MusicAcoustics** (class) — `Assets/Scripts/World/MusicAcoustics.cs` — CUÁNTO SONIDO PARA EL CRISTAL (Berón 2026-11-05:
 - **MusicaStoryTest** (class) — `Assets/Scripts/Tests/MusicaStoryTest.cs` — TEST DE LOS MICROCOSMOS DE LA MÚSICA (docs/microcosmos/microcosmos-musica.md; grupo 86).
@@ -782,6 +803,7 @@ _Total: 1051 tipos._
 - **ObservationSkill** (class) — `Assets/Scripts/Soul/ObservationSkill.cs` — La OBSERVACIÓN como habilidad que EVOLUCIONA POR USO (docs/sistemas/apremios-guardian-observacion.md §4) — como la agilidad/ percepción ya suben con el uso (`AptitudeEvolution`).
 - **ObservationTest** (class) — `Assets/Scripts/ObservationTest.cs` — Test de la OBSERVACIÓN/ecuanimidad (docs/sistemas/apremios-guardian-observacion.md §4, testing-checklist §44), por `TestProbe`:
 - **ObserveSpell** (class) — `Assets/Scripts/Microcosmos/ObserveSpell.cs` — HECHIZO PASIVO DE LOS OJOS:
+- **OctopusState** (struct) — `Assets/Scripts/Morphology/MorphGestures.Octopus.cs` — EL PULPO (portado de CodeShip `morfologia/pulpo.ts`:
 - **OmelekTest** (class) — `Assets/Scripts/Tests/OmelekTest.cs` — PRUEBA DEL SEGUNDO ESCENARIO DE LA HISTORIA DE MUSK:
 - **Orchestra** (class) — `Assets/Scripts/World/Orchestra.cs` — ORQUESTA (coreografía; Berón 2026-10-29):
 - **OrganicMaterial** (enum) — `Assets/Scripts/OrganicMaterial.cs`
@@ -969,6 +991,8 @@ _Total: 1051 tipos._
 - **SwarmModels** (class) — `Assets/Scripts/World/SwarmModels.cs` — LOS INDIVIDUOS DE LOS GRUPOS (Berón 2026-11-03:
 - **SwimStyle** (enum) — `Assets/Scripts/Player/SwimBody.cs` — Cómo nada el cuerpo ahora mismo.
 - **SwimTest** (class) — `Assets/Scripts/Tests/SwimTest.cs` — TEST DEL NADO (, Berón 2026-10-29:
+- **Talla** (class) — `Assets/Scripts/Transformation/Talla.cs` — EL HECHIZO DE TALLA, LA REGLA (PB-171 lote M6, portado de CodeShip magia/domain/talla.ts, commit 85f426f; Berón 2026-12-07 17:53:
+- **TallaBody** (class) — `Assets/Scripts/Transformation/TallaBody.cs` — EL CUERPO QUE CAMBIA DE TALLA (PB-171 lote M6; la regla en ).
 - **TaskEntry** (class) — `Assets/Scripts/CodeShip/TaskBoard.cs` — UNA TAREA DE LA LISTA «TAREAS» (portado de CodeShip, src/modules/tasks/application/task-list.ts; docs/microcosmos/plan-microcosmos-realismo.md §4.1):
 - **TeacherNPC** (class) — `Assets/Scripts/Companion/TeacherNPC.cs` — Base for any NPC that can evaluate the player's asana attempts and give feedback.
 - **TeachingSession** (class) — `Assets/Scripts/Companion/TeachingSession.cs` — ENSEÑANZA INTERACTIVA (call-and-response).
@@ -994,8 +1018,13 @@ _Total: 1051 tipos._
 - **Toolbox** (class) — `Assets/Scripts/Virtualization/Toolbox.cs` — Las HERRAMIENTAS del jugador para reparar (docs/areas/forge-simulation.md §5).
 - **TouchControls** (class) — `Assets/Scripts/Control/TouchControls.cs` — CONTROLES TÁCTILES:
 - **TourStation** (class) — `Assets/Scripts/Kitchen/TourStation.cs` — Una parada del paseo guiado (docs/areas/kitchen-simulation.md §1):
+- **TraceChallengeSheet** (class) — `Assets/Scripts/CodeShip/TraceChallengeSheet.cs` — LA HOJA DEL RETO DE TRAZOS (IMGUI; CodeShip `ui/trace-view.ts`, retos-trazos.md §Qué es).
+- **TraceChallengeTest** (class) — `Assets/Scripts/Tests/TraceChallengeTest.cs` — PRUEBA DE LOS RETOS DE TRAZOS (PB-171 lote M11; CodeShip trazos/*.test.ts).
 - **TraceChannel** (enum) — `Assets/Scripts/World/TraceField.cs` — Canales de rastro/subproducto (docs/sistemas/environmental-navigation.md §4.2).
 - **TraceFieldTest** (class) — `Assets/Scripts/TraceFieldTest.cs` — Sandbox AUTOEJECUTABLE de la rejilla de feromonas (`TraceField`), reportando por `TestProbe` (PASS/FAIL en `Editor.log`, grep `[TEST]`).
+- **TraceGlyph** (class) — `Assets/Scripts/CodeShip/TraceChallengeGlyphs.cs` — Un glifo que dibujar:
+- **TraceParticle** (enum) — `Assets/Scripts/CodeShip/TraceChallengeCompounds.cs` — LOS COMPUESTOS QUE SE DIBUJAN (CodeShip `trazos/data/compounds.ts`, retos-trazos.md §Aspecto):
+- **TraceShape** (class) — `Assets/Scripts/CodeShip/TraceChallenge.cs` — RETOS DE TRAZOS:
 - **TrackerBehavior** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/TrackerBehavior.cs`
 - **TrainingCentres** (class) — `Assets/Scripts/World/TrainingCentres.cs` — CUÁNTOS PISOS NECESITA CADA CENTRO DE ENTRENAMIENTO (regla J16 / S13; docs/areas/centros-para-todos.md y docs/areas/rediseno-pisos-arboles.md).
 - **TrainingGoal** (enum) — `Assets/Scripts/Progression/GymProgramming.cs` — Objetivo del plan (docs/areas/gimnasio-maquinas.md §15):

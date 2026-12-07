@@ -66,6 +66,13 @@ public class GiantOctopusTest : MonoBehaviour, ITestUnit
         TestProbe.Check("llega a dos tercios de joven: tras asentarse y antes de adulto", reach > GiantOctopus.Days.Settles && reach < GiantOctopus.Days.Adult, $"día {reach}");
         bool grows = true; for (int d = 0; d < 540; d++) grows &= GiantOctopus.Span(d + 1) >= GiantOctopus.Span(d) - 1e-6f;
         TestProbe.Check("nunca encoge", grows);
+        MorphLibrary.Species s0 = GiantOctopus.SkeletonAt(0), sa = GiantOctopus.SkeletonAt(GiantOctopus.Days.Adult), lib = MorphLibrary.Get(GiantOctopus.MorphId);
+        TestProbe.Check("su esqueleto es el de la librería de morfología, con los mismos huesos a toda edad", lib != null && s0 != null && s0.skeleton.Length == lib.skeleton.Length && sa.skeleton.Length == lib.skeleton.Length);
+        if (s0 != null && sa != null)
+        {
+            TestProbe.Near("al nacer, los brazos miden una décima de los del adulto (0,3 frente a 3 mantos)", s0.Bone("brazo-der-1-0").size.z / sa.Bone("brazo-der-1-0").size.z, 0.1f, 1e-3f);
+            TestProbe.Check("al nacer tiene 3 ventosas por brazo", s0.WithRole("ventosa").Count(b => b.side > 0 && b.index == 1 && b.size.x > 0f) == 3);
+        }
         float kk = 0; for (int s = 0; s < 60; s++) kk = GiantOctopus.Advance(kk, 1, 1);
         TestProbe.Near("con 1 minuto de ajuste, nace al minuto", kk, 1f, 1e-3f);
         for (int s = 0; s < 8; s++) kk = GiantOctopus.Advance(kk, 1, 1);

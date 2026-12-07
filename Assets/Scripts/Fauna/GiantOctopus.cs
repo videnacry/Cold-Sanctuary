@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 /// <summary>
 /// EL PULPO GIGANTE DEL SANTUARIO 1 (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip <c>sanctuary-one/domain/pulpo.ts</c>,
@@ -119,6 +120,53 @@ public static class GiantOctopus
     {
         Proportions p = ProportionsAt(days);
         return 2f * (p.head * 0.22f + p.arm * 0.85f) * p.ml * MlNewborn * HatchlingOfGlobe;
+    }
+
+    /// <summary>El id del pulpo en la librería de morfología (<see cref="MorphLibrary"/>, lote M7): su esqueleto de adulto, con fuente.</summary>
+    public const string MorphId = "pulpo";
+    static readonly Dictionary<int, MorphLibrary.Species> _skeletons = new Dictionary<int, MorphLibrary.Species>();
+
+    /// <summary>EL ESQUELETO DE SU EDAD (CodeShip <c>esqueletoPulpo(proporciones(dias))</c>): el de la librería de morfología (el adulto) con las
+    /// proporciones de <paramref name="days"/>: brazos (largo, grosor, ventosas y membrana), cabeza, ojos y manto. Los mismos huesos siempre (la
+    /// misma pose les vale). En ML de esa edad. Cacheado por día entero. Null si la librería no tiene el pulpo.</summary>
+    public static MorphLibrary.Species SkeletonAt(float days)
+    {
+        int key = (int)Math.Floor(Math.Max(Days.Egg, days));
+        if (_skeletons.TryGetValue(key, out var hit)) return hit;
+        MorphLibrary.Species a = MorphLibrary.Get(MorphId);
+        if (a == null) return null;
+        Proportions p = ProportionsAt(key), ad = ProportionsAt(Days.Adult);
+        float ra = p.arm / ad.arm, rt = p.thick / ad.thick, rh = p.head / ad.head, re = p.eye / ad.eye, rm = p.mantle / ad.mantle;
+        var s = new MorphLibrary.Species { id = a.id, name = a.name, latin = a.latin, where = a.where, plan = a.plan, sanctuary = a.sanctuary, length = a.length, move = a.move, phase = a.phase };
+        foreach (var kv in a.palette) s.palette[kv.Key] = kv.Value;
+        s.measures.AddRange(a.measures);
+        var bones = new MorphLibrary.Bone[a.skeleton.Length];
+        for (int i = 0; i < bones.Length; i++)
+        {
+            MorphLibrary.Bone o = a.skeleton[i];
+            var b = new MorphLibrary.Bone
+            {
+                id = o.id, parent = o.parent, role = o.role, color = o.color, side = o.side, index = o.index, at = o.at, rest = o.rest, center = o.center, size = o.size,
+                hasRange = o.hasRange, rangeMin = o.rangeMin, rangeMax = o.rangeMax, folded = o.folded, translucent = o.translucent, soft = o.soft, order = o.order,
+            };
+            bool inArm = o.parent != null && o.parent.StartsWith("brazo-");   // segmentos, ventosas y membrana (la raíz del brazo cuelga de la cabeza)
+            if (inArm)
+            {
+                var k = new UnityEngine.Vector3(rt, rt, ra);
+                b.at = UnityEngine.Vector3.Scale(o.at, k); b.center = UnityEngine.Vector3.Scale(o.center, k); b.size = UnityEngine.Vector3.Scale(o.size, k);
+                // Las ventosas que aún no tiene (3 al nacer, 8 segmentos con ventosa a los 50 días), a cero.
+                if (o.role == "ventosa" && int.TryParse(o.id.Substring(o.id.LastIndexOf('-') + 1), out int j) && j >= p.suckers) b.size = UnityEngine.Vector3.zero;
+            }
+            else if (o.role == "brazo") { b.at = new UnityEngine.Vector3(o.at.x * rh, o.at.y, o.at.z * rh); b.size = o.size * rt; }
+            else if (o.role == "cabeza") b.size = new UnityEngine.Vector3(o.size.x * rh, o.size.y, o.size.z * rh);
+            else if (o.role == "ojo") { b.at = new UnityEngine.Vector3(o.at.x * rh, o.at.y, o.at.z); b.size = o.size * re; }
+            else if (o.role == "pupila") { b.at = o.at * re; b.size = o.size * re; }
+            else if (o.role == "manto") b.size = new UnityEngine.Vector3(o.size.x * rm, o.size.y, o.size.z * rm);
+            bones[i] = b;
+        }
+        foreach (var b in bones) { s.byId[b.id] = b; b.parentBone = b.parent != null && s.byId.TryGetValue(b.parent, out var pb) ? pb : null; }
+        s.skeleton = bones;
+        return _skeletons[key] = s;
     }
 
     // ── EL HUEVO EN EL GLOBO ──────────────────────────────────────────────────────────────────────────────────────────────────────────
