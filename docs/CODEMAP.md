@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1047 tipos._
+_Total: 1050 tipos._
 
 
 ## Animals
@@ -251,6 +251,9 @@ _Total: 1047 tipos._
 - **AmbrosioStory** (class) — `Assets/Scripts/Microcosmos/AmbrosioStory.cs` — LA HISTORIA DE AMBROSIO (primer microcosmos del recién llegado; Berón 2026-10-26).
 - **Anima** (class) — `Assets/Scripts/Anima.cs`
 - **AnimaController** (class) — `Assets/Scripts/Control/AnimaController.cs` — Capa de CONTROL intercambiable de un `Anima` (docs/sistemas/anima-architecture.md §11.5):
+- **AnimalMember** (class) — `Assets/Scripts/LifeCycle/AnimalMember.cs` — UN ANIMAL GIGANTE COMO MIEMBRO DEL SANTUARIO (PB-171 lote M1, docs/fauna/miembro-animal.md; portado de CodeShip fauna/domain/miembro-animal.ts, commit 85f426f).
+- **AnimalMemberStore** (class) — `Assets/Scripts/LifeCycle/AnimalMemberStore.cs` — LOS ANIMALES MIEMBROS DEL SANTUARIO Y SU GUARDADO (PB-171 lote M1, docs/fauna/miembro-animal.md).
+- **AnimalMemberTest** (class) — `Assets/Scripts/Tests/AnimalMemberTest.cs` — PRUEBA DEL ANIMAL MIEMBRO DEL SANTUARIO (grupo 151; PB-171 lote M1, docs/fauna/miembro-animal.md).
 - **AnimalRadar** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/AnimalRadar.cs`
 - **AnimalVitals** (class) — `Assets/Scripts/World/AnimalVitals.cs` — REGISTRO VITAL de un animal para el CENSO (`censo` en el lanzador, y `[ECO]` en el log):
 - **AnimaNameplate** (class) — `Assets/Scripts/UI/AnimaNameplate.cs` — ETIQUETAS DE NOMBRE sobre las animas (docs/sistemas/typed-spells-and-queues.md):

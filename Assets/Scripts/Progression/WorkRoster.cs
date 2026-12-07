@@ -126,6 +126,7 @@ public class WorkRoster
         public List<string> cloneReasons = new List<string>();        // (2026-11-09) por qué salió cada clon: «clon para «área»: motivo …»
         public List<Mission> impossible = new List<Mission>();         // (solo registro) tareas que nadie, ni un clon, puede hacer hoy: debe quedar vacía
         public List<Mission> guardsOff = new List<Mission>();          // (Berón 2026-11-16) turnos de guardia de hoy, desactivados (WorkRoster.guardShifts apagado): nadie los hace
+        public List<(AnimalMember member, AnimalMember.Segment[] day)> animals = new List<(AnimalMember, AnimalMember.Segment[])>();   // (PB-171 M1) los animales miembros vivos: su jornada si saben todo, su día de cría si no
         public IEnumerable<Assignment> Of(Worker w) => work.Where(a => a.worker == w).OrderBy(a => a.start);
     }
 
@@ -178,6 +179,22 @@ public class WorkRoster
     /// reparten a nadie, ni personas ni clones; salen del día antes de repartir (<see cref="DayPlan.guardsOff"/>), sus horas quedan para lo
     /// demás y no pasan a mañana. Encendido: como antes. El alimentador (da de comer a seres vivos) no es una guardia y sigue.</summary>
     public bool guardShifts;
+    /// <summary>(PB-171 M1) De dónde salen los ANIMALES MIEMBROS del santuario (el pulpo, la abeja…; <see cref="AnimalMember"/>): por defecto,
+    /// null = <see cref="AnimalMemberStore.All"/>, la única lista guardada; las pruebas pueden darle otra. No ocupan horas de las personas:
+    /// cada día el plan lleva su día (<see cref="DayPlan.animals"/>).</summary>
+    public IEnumerable<AnimalMember> animalSource;
+    /// <summary>El día de cada animal miembro vivo al empezar el día <paramref name="day"/>: su jornada si sabe todas sus lecciones, su día de cría si no. Sin especie registrada, no sale.</summary>
+    public List<(AnimalMember member, AnimalMember.Segment[] day)> AnimalDay(int day)
+    {
+        var l = new List<(AnimalMember, AnimalMember.Segment[])>();
+        float now = AnimalMember.Now(day, StartHour);
+        foreach (AnimalMember m in animalSource ?? AnimalMemberStore.All)
+        {
+            AnimalMember.Species s = AnimalMemberStore.SpeciesOf(m);
+            if (s != null && m.AliveAt(s, now)) l.Add((m, m.KnowsAll(s) ? s.workday : s.babyDay));
+        }
+        return l;
+    }
     /// <summary>¿Es un turno de guardia? La patrulla de los puestos de vigía (gua_carnivoros, y sus trozos) y el turno de la sala de guardia (gua_sala).
     /// No lo son el alimentador (da de comer), la lectura remota de la celda del árbol cazador (contención, S16, también en la sala) ni la guardería.</summary>
     public static readonly string[] GuardShiftIds = { "gua_carnivoros", "gua_sala" };
@@ -405,6 +422,7 @@ public class WorkRoster
                 }
             foreach (var kv in SeatTraining(day, day, leads)) plan.training[kv.Key] = kv.Value;
         }
+        plan.animals = AnimalDay(day);
         return plan;
     }
 
