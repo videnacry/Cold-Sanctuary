@@ -932,6 +932,7 @@ Código y compilación hechos; falta la prueba en vivo.
   - [x] M1 miembro-animal (2026-12-07): `AnimalMember`, `AnimalMemberStore`, `WorkRoster.AnimalDay`, prueba g151 ([miembro-animal.md](fauna/miembro-animal.md)). Falta compilar en el PC de Berón.
   - [ ] M1 miembro-animal · M3 iniciación por pasos · M4 duelo amistoso · M5 microcosmos griegos · M6 grimorio y talla · M7 morfología · M11 retos de trazos (ola 1, en paralelo).
   - [x] M3 iniciación por pasos, código: 15 pasos, 8 retos de examen con una animación por paso ([iniciacion-por-pasos.md](sistemas/iniciacion-por-pasos.md)). Falta prueba en vivo (probador).
+    - [ ] Al fusionarse M5 (#343): enganchar la República y el Liceo (`GreekMicrocosmos.Republica`/`Liceo`) en `InitiationSteps` (y la Academia como primera virtualización).
   - [ ] M2 pulpo gigante (tras M1) · M8 insecto-humanos erguidos (tras M7) (ola 2).
   - [ ] M12 globo (F5) · M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
 - [ ] **Alma compartida (resto)**: `HelpRequest` ya hace "ir juntos" (MVP); falta **compartir pensamientos**
