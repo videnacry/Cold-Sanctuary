@@ -105,9 +105,7 @@ public static partial class SampleSceneBuilder
         skin.transform.SetParent(root, false);
         skin.AddComponent<MeshFilter>().sharedMesh = GlobeSkin(wg, count, out int quads);
         MeshRenderer mr = skin.AddComponent<MeshRenderer>();
-        Material water = MakeWaterMaterial("Globo_Agua_MAT", new Color(0.08f, 0.31f, 0.49f, 0.38f));   // CodeShip 0x14507e, 0,38: más oscura que el mar
-        if (water.HasProperty("_Cull")) water.SetFloat("_Cull", 0f);   // se ve también desde dentro
-        mr.sharedMaterial = water;
+        mr.sharedMaterial = GlobeWaterMaterial();
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         mr.receiveShadows = false;
 
@@ -263,8 +261,9 @@ public static partial class SampleSceneBuilder
             cells[k] = new HashSet<long>();
             for (int i = -n; i <= n; i++) for (int j = -n; j <= n; j++) if (WaterGlobe.CellIn(i, j, r)) cells[k].Add(Key(i, j));
         }
-        var v = new List<Vector3>(); var t = new List<int>();
-        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { int s = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); t.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 }); }
+        var v = new List<Vector3>(); var t = new List<int>(); var col = new List<Color>();
+        Color tint = GlobeSide;   // el color de las caras que se ponen ahora (lados, techos o bajos)
+        void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) { int s = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); for (int q = 0; q < 4; q++) col.Add(tint); t.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 }); }
         for (int k = 0; k < count; k++)
         {
             float y0 = g.LayerY0(k), y1 = y0 + WaterGlobe.LayerHeight;
@@ -273,17 +272,47 @@ public static partial class SampleSceneBuilder
             {
                 int i = (int)(key >> 32), j = (int)(uint)(key & 0xffffffff);
                 float x0 = i * C - C * 0.5f, x1 = x0 + C, z0 = j * C - C * 0.5f, z1 = z0 + C;
+                tint = GlobeSide;
                 if (!L.Contains(Key(i + 1, j))) Quad(new Vector3(x1, y0, z0), new Vector3(x1, y1, z0), new Vector3(x1, y1, z1), new Vector3(x1, y0, z1));
                 if (!L.Contains(Key(i - 1, j))) Quad(new Vector3(x0, y0, z1), new Vector3(x0, y1, z1), new Vector3(x0, y1, z0), new Vector3(x0, y0, z0));
                 if (!L.Contains(Key(i, j + 1))) Quad(new Vector3(x1, y0, z1), new Vector3(x1, y1, z1), new Vector3(x0, y1, z1), new Vector3(x0, y0, z1));
                 if (!L.Contains(Key(i, j - 1))) Quad(new Vector3(x0, y0, z0), new Vector3(x0, y1, z0), new Vector3(x1, y1, z0), new Vector3(x1, y0, z0));
+                tint = GlobeTop;
                 if (above == null || !above.Contains(key)) Quad(new Vector3(x0, y1, z0), new Vector3(x0, y1, z1), new Vector3(x1, y1, z1), new Vector3(x1, y1, z0));
+                tint = GlobeUnder;
                 if (below != null && !below.Contains(key)) Quad(new Vector3(x0, y0, z1), new Vector3(x0, y0, z0), new Vector3(x1, y0, z0), new Vector3(x1, y0, z1));
             }
         }
         quads = v.Count / 4;
         Mesh m = new Mesh { name = "Globo_Piel", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-        m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+        m.SetVertices(v); m.SetColors(col); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+        return m;
+    }
+
+    /// <summary>El color de la piel por tipo de cara (va en los vértices): agua oscura y translúcida (CodeShip 0x14507e: «al ser una masa de
+    /// agua natural tan grande quizás debería ser más oscura»), los techos de cada escalón algo más claros y los bajos más oscuros, para que
+    /// se lea la forma pixelada sin luces. Alfa por cara: con el sombreador de dos caras, un rayo cruza unas 3–6 caras.</summary>
+    static readonly Color GlobeTop = new Color(0.10f, 0.36f, 0.55f, 0.24f), GlobeSide = new Color(0.06f, 0.26f, 0.43f, 0.26f), GlobeUnder = new Color(0.03f, 0.14f, 0.26f, 0.30f);
+
+    /// <summary>EL AGUA DE LA PIEL (ronda en vivo de M12: con URP Simple Lit transparente se veía como una mancha BLANCA opaca desde fuera).
+    /// No era el material: es la NIEBLA de la escena (exponencial al cuadrado, densidad 0,008, casi blanca): a 200–400 m, que es desde donde
+    /// se ve entero un globo de 280 m, el color de cada cara ya es el de la niebla, y con decenas de caras de dos lados una sobre otra, blanco
+    /// opaco. Los sombreadores de URP (Lit, Simple Lit, Unlit) aplican siempre la niebla global, sin interruptor por material; el de sprites
+    /// (<c>Sprites/Default</c>: sin luces, sin niebla, mezcla alfa, dos caras, sin escribir profundidad, color por vértice) sí la deja fuera,
+    /// y URP lo dibuja (pasada sin LightMode). Así el globo se lee como agua oscura translúcida de lejos, como en CodeShip, y dentro se ve su
+    /// pared alrededor. Si ese sombreador faltara, el agua de siempre (<see cref="MakeWaterMaterial"/>).</summary>
+    static Material GlobeWaterMaterial()
+    {
+        Shader s = Shader.Find("Sprites/Default");
+        if (s == null)
+        {
+            Debug.LogWarning("[Globo] Sin el sombreador Sprites/Default: la piel usa el agua de URP (con niebla, de lejos se verá clara).");
+            Material w = MakeWaterMaterial("Globo_Agua_MAT", GlobeSide);
+            if (w.HasProperty("_Cull")) w.SetFloat("_Cull", 0f);
+            return w;
+        }
+        Material m = new Material(s) { name = "Globo_Agua_MAT", color = Color.white };   // el color va en los vértices de la piel
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         return m;
     }
 }
