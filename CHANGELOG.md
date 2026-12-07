@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171: plan para migrar la ola de diciembre de CodeShip (pulpo, santuario 3, iniciación por pasos…) en 12 lotes paralelos.
 - PB-170 F1b: salas de yoga de 20 m (2 pisos, 8 esterillas) y conciertos en el círculo de la asamblea (D4); el piso de conciertos, sin butacas, con 2 salas de ensayo y el almacén de instrumentos.
 - Revisión de #334: fuera el código muerto de las butacas de Música (`SeatRow`, `SeatRed`, `MusicRows`, `MusicRowSeats`), el «concierto» del horario libre ya no pasa por Música y piso-musica.md con las plazas nuevas.
 - Revisión de #332 (laboratorios): fusionado; comentario de la torre de Ciencias al día y restos menores en PENDIENTES.
