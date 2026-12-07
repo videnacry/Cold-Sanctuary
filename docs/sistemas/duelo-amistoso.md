@@ -50,8 +50,9 @@ aviso del ataque (gesto, lado, qué vale, tiempo). Vinculada, se guarda con `Pro
 «Poderosas superadas n/4».
 
 **Sujetos (re-test 2026-12-07):** durante el duelo el jugador y la criatura quedan en su sitio: `PathMover.StepToward` no da pasos a
-quien `FriendlyDuelSession.Holds` (ni la jornada, ni el horario libre, ni una misión los llevan), y en `LateUpdate` vuelven a su
-ancla. Encima va la coreografía de cubos: ella se echa atrás hasta 0,4 m mientras carga el ataque y se lanza hasta quedar a 1,2 m
+quien `FriendlyDuelSession.Holds` (ni la jornada, ni el horario libre, ni una misión los llevan); el cuerpo del jugador se sujeta
+con `PlayerController.HoldBody` (el contador del proyecto: sin `HandleMovement`), el agente de la criatura se para (`isStopped`,
+y al soltarla `Warp` a su ancla), y en `LateUpdate` los dos vuelven a su ancla. Encima va la coreografía de cubos: ella se echa atrás hasta 0,4 m mientras carga el ataque y se lanza hasta quedar a 1,2 m
 al golpear (0,35 s); él da un paso de 0,9 m al lado al que esquiva, retrocede 0,5 m si le alcanza y un poco si bloquea o recibe.
 El registro `[Duelo]` dice por qué acabó (resultado, Esc, sin criatura o sin jugador).
 

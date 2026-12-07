@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07). Cerca (≤ <see cref="Reach"/> m) de una criatura poderosa
@@ -30,6 +31,8 @@ public class FriendlyDuelSession : MonoBehaviour
     Vector3 _pAnchor, _cAnchor;
     float _since = 99f, _dodgeSide, _knock;
     FriendlyDuel.Action? _lastAct;
+    PlayerController _pc;          // sujeción del cuerpo del jugador: el sistema del proyecto (contador; la usan Orchestra, TreeTrip…)
+    NavMeshAgent _agent; bool _agentWasStopped;
     public const float LungeTime = 0.35f, DodgeStep = 0.9f, KnockBack = 0.5f;
 
     /// <summary>¿Lo tiene sujeto un duelo? (el jugador o la criatura). Lo mira <see cref="PathMover.StepToward"/>: no anda.</summary>
@@ -46,7 +49,7 @@ public class FriendlyDuelSession : MonoBehaviour
     }
 
     void Awake() { Instance = this; }
-    void OnDestroy() { if (duel != null) GameKeys.MenuOpen = false; }
+    void OnDisable() => End("desactivado");   // (escena descargada o sesión desactivada a mitad: suelta teclado y sujeciones)
 
     /// <summary>Empieza un duelo con esa criatura (la usan «T» y las pruebas). false si no es poderosa en ningún santuario o ya hay uno.</summary>
     public bool Begin(Anima creature)
@@ -58,6 +61,10 @@ public class FriendlyDuelSession : MonoBehaviour
         duel = new FriendlyDuel(c, seed: 1 + Mathf.Abs(creature.name.GetHashCode()) % c.attacks.Length);
         target = creature.transform;
         _pAnchor = _player.position; _cAnchor = target.position; _since = 99f; _dodgeSide = 0f; _knock = 0f; _lastAct = null;
+        _pc = _player.GetComponent<PlayerController>();
+        if (_pc != null) _pc.HoldBody(true);   // sin HandleMovement (ni _cc.Move ni gravedad) mientras dure; el ancla de LateUpdate es la coreografía
+        _agent = target.GetComponent<NavMeshAgent>();
+        if (_agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh) { _agentWasStopped = _agent.isStopped; _agent.isStopped = true; } else _agent = null;
         GameKeys.MenuOpen = true;   // el teclado del juego, mudo mientras (Espacio, flechas y 1–5 son del duelo; como el Grimorio)
         Say($"Retas a {c.name} a jugar. Bloquea, esquiva, déjate atinar y respóndele con cariño.");
         Debug.Log($"[Duelo] Empieza con {c.name} (tensión {c.tension:0.00}).");
@@ -70,6 +77,10 @@ public class FriendlyDuelSession : MonoBehaviour
         if (_player != null) _player.position = _pAnchor;
         if (target != null) target.position = _cAnchor;
         Physics.SyncTransforms();
+        if (_pc != null) { _pc.HoldBody(false); _pc = null; }
+        // El agente de la criatura, a su ancla (si alguien la teletransportó con Warp durante el duelo, que no dé un salto al soltarla).
+        if (_agent != null && _agent.isActiveAndEnabled && _agent.isOnNavMesh) { _agent.Warp(_cAnchor); _agent.isStopped = _agentWasStopped; }
+        _agent = null;
         Debug.Log($"[Duelo] {duel.creature.name}: {duel.outcome}{(why != null ? $" ({why})" : "")}.");
         duel = null; target = null;
         GameKeys.MenuOpen = false;
