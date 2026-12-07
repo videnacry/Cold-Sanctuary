@@ -69,6 +69,8 @@ public class MorphGallery : MonoBehaviour
     {
         _list = MorphBehaviours.Filter(sanctuary, plan, category);
         if (_list.Count == 0) _list = new List<MorphLibrary.Species>(MorphLibrary.All);
+        // Si la especie a la vista ya no pasa los filtros, se enseña la primera que pasa.
+        if (_fig != null && !_list.Exists(x => x.id == speciesId)) { _showBehaviours = false; Show(_list[0].id); }
     }
 
     void Clear()
@@ -85,7 +87,8 @@ public class MorphGallery : MonoBehaviour
         if (s == null) return;
         speciesId = s.id; _behaviour = null;
         _fig = MorphFigure.Create(s.id, transform, length);
-        _fig.gesture = MorphGestures.GestureOf(s, _gesture);
+        _gesture = MorphGestures.GestureOf(s, _gesture);   // el que tiene (o el más cercano): su botón queda marcado
+        _fig.gesture = _gesture;
         _fig.ShowJoints(_joints);
         Frame(new Vector3(0f, length * 0.4f, 0f), length * 2.6f);
     }

@@ -37,14 +37,4 @@ public sealed class MorphPose
         return this;
     }
 
-    /// <summary>Mezcla dos poses (w = 0: a; 1: b), hueso a hueso.</summary>
-    public static MorphPose Mix(MorphPose a, MorphPose b, float w)
-    {
-        var r = new MorphPose { y = Mathf.Lerp(a.y, b.y, w), pitch = Mathf.Lerp(a.pitch, b.pitch, w), roll = Mathf.Lerp(a.roll, b.roll, w) };
-        foreach (var k in a.rot.Keys) { b.rot.TryGetValue(k, out var bv); r.rot[k] = Vector3.Lerp(a.rot[k], bv, w); }
-        foreach (var k in b.rot.Keys) if (!r.rot.ContainsKey(k)) r.rot[k] = b.rot[k] * w;
-        foreach (var k in a.scale.Keys) r.scale[k] = b.scale.TryGetValue(k, out var bs) ? Vector3.Lerp(a.scale[k], bs, w) : Vector3.Lerp(a.scale[k], Vector3.one, w);
-        foreach (var k in b.scale.Keys) if (!r.scale.ContainsKey(k)) r.scale[k] = Vector3.Lerp(Vector3.one, b.scale[k], w);
-        return r;
-    }
 }

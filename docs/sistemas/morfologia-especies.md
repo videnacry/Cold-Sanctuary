@@ -46,6 +46,7 @@ librería de CodeShip y `gen.py` escribe los dos `*.Data.cs` (una línea por reg
   su superficie, no un volumen translúcido. Materiales de `CubeCreature.Mat`.
 - **Convive con `InsectMorphology`** (fichas de los insectos del microcosmos y su galería de insecto-humanos): el lote M8
   pasará los insecto-humanos a esta librería y entonces se retira lo duplicado.
+- Los cuerpos blandos (el pulpo) van en esferas, como los elipsoides de CodeShip; lo demás en cubos.
 - Las fuentes de cada medida y conducta se ven en la Ficha con su etiqueta [real]/[supuesto].
 
 ## Probar (en el PC de Berón, el probador)

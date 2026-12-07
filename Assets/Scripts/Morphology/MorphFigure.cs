@@ -21,6 +21,7 @@ public class MorphFigure : MonoBehaviour
     Transform _body;
     readonly Dictionary<string, Transform> _nodes = new Dictionary<string, Transform>();
     readonly Dictionary<string, Transform> _blocks = new Dictionary<string, Transform>();
+    readonly List<Renderer> _renderers = new List<Renderer>();
     List<GameObject> _marks;
 
     public MorphLibrary.Species Species => _m;
@@ -54,7 +55,8 @@ public class MorphFigure : MonoBehaviour
             n.localPosition = h.at;
             n.localRotation = MorphLibrary.Rot(h.rest);
             _nodes[h.id] = n;
-            var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            // Cuerpo blando (el pulpo): un elipsoide inscrito en su caja, como en CodeShip.
+            var b = GameObject.CreatePrimitive(h.soft ? PrimitiveType.Sphere : PrimitiveType.Cube);
             b.name = "bloque";
             var col = b.GetComponent<Collider>();
             if (Application.isPlaying) Destroy(col); else DestroyImmediate(col);
@@ -63,7 +65,9 @@ public class MorphFigure : MonoBehaviour
             b.transform.localScale = BlockSize(h, null);
             Color c = m.ColorOf(h);
             if (h.translucent) c = Color.Lerp(c, Color.white, 0.35f);   // todo opaco: el ala membranosa, más clara
-            b.GetComponent<Renderer>().sharedMaterial = CubeCreature.Mat(c);
+            var rend = b.GetComponent<Renderer>();
+            rend.sharedMaterial = CubeCreature.Mat(c);
+            _renderers.Add(rend);
             _blocks[h.id] = b.transform;
         }
     }
@@ -128,9 +132,8 @@ public class MorphFigure : MonoBehaviour
     public Bounds WorldBounds()
     {
         bool any = false; var bb = new Bounds(transform.position, Vector3.zero);
-        foreach (var b in _blocks.Values)
+        foreach (var r in _renderers)
         {
-            var r = b.GetComponent<Renderer>();
             if (!r || !r.enabled) continue;
             if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds);
         }

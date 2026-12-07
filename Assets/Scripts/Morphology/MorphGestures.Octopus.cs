@@ -122,16 +122,6 @@ public static partial class MorphGestures
         return p;
     }
 
-    /// <summary>Mezcla dos poses del pulpo (0 la primera … 1 la segunda), para pasar de una a otra sin saltos (`mezclar`):
-    /// como MorphPose.Mix, pero el cuerpo salta (el de a hasta w = 0,5; luego el de b).</summary>
-    public static MorphPose OctopusMix(MorphPose a, MorphPose b, float w)
-    {
-        var r = MorphPose.Mix(a, b, w);
-        var c = w < 0.5f ? a : b;
-        r.y = c.y; r.pitch = c.pitch; r.roll = c.roll;
-        return r;
-    }
-
     /// <summary>Los gestos de la librería con su pose de pulpo (`gestoPulpo`; el cuerpo va en la pose: y, pitch, roll).</summary>
     public static MorphPose OctopusGesture(string g, float t)
     {
