@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1075 tipos._
+_Total: 1080 tipos._
 
 
 ## Animals
@@ -525,6 +525,11 @@ _Total: 1075 tipos._
 - **Gastronomy** (class) — `Assets/Scripts/Kitchen/Gastronomy.cs` — RECETARIO DEL RESTAURANTE (docs/areas/cocina-profesional.md):
 - **Gears** (class) — `Assets/Scripts/Control/Gears.cs` — LAS MARCHAS Y «ACELERAR» (PB-171 lote M6, portado de CodeShip aerial-sanctuary/domain/gears.ts, ui/gear-pad.ts y sanctuary-one/domain/effort.ts, commit 85f426f).
 - **Generator** (class) — `Assets/Scripts/Generator.cs`
+- **GiantOctopus** (class) — `Assets/Scripts/Fauna/GiantOctopus.cs` — EL PULPO GIGANTE DEL SANTUARIO 1 (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one/domain/pulpo.ts, pulpo-miembro.ts y fauna/data/morfologia/pulpo.ts, commit 85f426f).
+- **GiantOctopusBody** (class) — `Assets/Scripts/Fauna/GiantOctopusBody.cs` — EL CUERPO DEL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md).
+- **GiantOctopusDirector** (class) — `Assets/Scripts/Fauna/GiantOctopusDirector.cs` — EL PULPO GIGANTE EN LA ESCENA DEL SANTUARIO 1 (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one.ts, adapters/three/s1-pulpo.ts y s1-pulpo-huevo.ts, 85f426f).
+- **GiantOctopusLessons** (class) — `Assets/Scripts/Fauna/GiantOctopusLessons.cs` — LO QUE SE LE ENSEÑA AL PULPO GIGANTE (PB-171 lote M2, docs/fauna/pulpo-gigante.md; portado de CodeShip sanctuary-one/data/pulpo-lecciones.ts, commit 85f426f).
+- **GiantOctopusTest** (class) — `Assets/Scripts/Tests/GiantOctopusTest.cs` — PRUEBA DEL PULPO GIGANTE (grupo 152; PB-171 lote M2, docs/fauna/pulpo-gigante.md).
 - **GlassWall** (class) — `Assets/Scripts/World/GlassWall.cs` — PARED DE CRISTAL (Berón 2026-11-03:
 - **GlassWallTest** (class) — `Assets/Scripts/Tests/GlassWallTest.cs` — PRUEBA DE LAS PAREDES DE CRISTAL (Berón 2026-11-03; docs/areas/hospital.md §Paredes de cristal):
 - **Gohageneis** (class) — `Assets/Scripts/Companion/Companions/Gohageneis.cs` — El Papi Gohageneis — celebración, arte de vivir, restauración emocional.

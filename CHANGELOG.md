@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M2: el pulpo gigante del s1 (huevo con los estadios de Naef, miembro con 12 lecciones y su jornada; cuerpo y posturas de la librería de morfología de M7, con las proporciones de su edad), portado de CodeShip.
 - PB-171 M7: librería de morfología por especie de CodeShip (83 especies del s1 y s3 con fases, 10 gestos), 276 conductas con reparto y la galería `Galeria_Morfologia` con filtros y ficha.
 - PB-171 M3: la iniciación por pasos de CodeShip: el examen de llegada son 8 retos de equipo con el médico de turno y una animación por paso; 15 pasos con su progreso (`InitiationSteps`).
 - PB-171 M11: retos de trazos de CodeShip: dibujar con el dedo un compuesto químico real, glifo a glifo, con su molécula 2D al final (hoja nueva, 21 compuestos, tabla de retos del s3, pruebas TR-01…27).

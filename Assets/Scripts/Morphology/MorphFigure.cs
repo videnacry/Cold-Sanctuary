@@ -35,6 +35,13 @@ public class MorphFigure : MonoBehaviour
     {
         var m = MorphLibrary.Get(speciesId);
         if (m == null) { Debug.LogWarning($"[Morfologia] especie desconocida: {speciesId}"); return null; }
+        return Create(m, parent, length);
+    }
+
+    /// <summary>Crea la figura de una especie dada (p. ej. el pulpo con las proporciones de su edad, <see cref="GiantOctopus.SkeletonAt"/>).</summary>
+    public static MorphFigure Create(MorphLibrary.Species m, Transform parent, float length = 0f)
+    {
+        if (m == null) return null;
         var go = new GameObject($"Morfologia_{m.id}");
         if (parent) go.transform.SetParent(parent, false);
         var f = go.AddComponent<MorphFigure>();
