@@ -137,8 +137,7 @@ public class InsectHumanForm : MonoBehaviour
         _fig.transform.localScale = Vector3.one * ((high - low) / MorphHumanoid.Stature(m));
         // Las alas membranosas: las de debajo de los élitros (mariquita, pelotero) van escondidas, como en el insecto; y el
         // vecino vestido (era civilizada) las lleva bajo la ropa. Opacas (regla del proyecto), sueltas parecían placas.
-        bool elytra = false;
-        foreach (var h in m.skeleton) if (h.role == "elitro") elytra = true;
+        bool elytra = m.WithRole("elitro").GetEnumerator().MoveNext();
         foreach (var h in m.skeleton)
             if ((h.role == "ala-anterior" || h.role == "ala-posterior" || h.role == "halterio" || (h.parent != null && h.parent.StartsWith("halterio"))) && (_ci.folk || (elytra && h.role == "ala-posterior")))
                 _fig.SetBlockVisible(h.id, false);
@@ -157,7 +156,11 @@ public class InsectHumanForm : MonoBehaviour
     /// <summary>Erguido (la figura, con la ropa) o animal (el cuerpo de CubeInsect, con la ropa de vuelta).</summary>
     void Show(bool upright)
     {
+        // Lo que tiene cogido pasa de la mano de un cuerpo a la del otro (antes de esconder lo que quede en el centauro).
+        Transform beforeR = ActivityKit.Hand(gameObject, true), beforeL = ActivityKit.Hand(gameObject, false);
         _shown = upright;
+        ActivityKit.MoveProps(gameObject, beforeR, ActivityKit.Hand(gameObject, true));
+        ActivityKit.MoveProps(gameObject, beforeL, ActivityKit.Hand(gameObject, false));
         if (_fig != null) _fig.gameObject.SetActive(upright);
         foreach (var r in _bodyRenderers) if (r != null) r.enabled = !upright;
         if (upright && _fig != null) DressAll();
@@ -173,7 +176,7 @@ public class InsectHumanForm : MonoBehaviour
         _anchorBody = (_torso != null ? _torso.childCount : 0) + (_neck != null ? _neck.childCount : 0);
         // Lo demás que cuelga del centauro y no es cuerpo (un útil que tenía en la mano, manguitos, el muñón de una herida) no
         // se puede quedar flotando donde estaba el cuerpo oculto: se esconde mientras se ve la figura.
-        Transform root = _torso != null ? _torso.root : null;
+        Transform root = null;
         foreach (var t in _bodyParts) if (t != null && t.name == "Insecto") { root = t; break; }
         if (root != null)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
