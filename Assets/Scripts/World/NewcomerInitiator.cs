@@ -130,6 +130,7 @@ public class NewcomerInitiator : MonoBehaviour
     {
         _orch?.Stop(); _orch = null;
         CloseRun();
+        HoldDown(false);
         if (_subject != null) { EyesAtHead(_subject.GetComponent<PlayerController>(), false); ArrivalExam.Hold(_subject.gameObject, null, BodyPart.HandRight, "Herramienta_paciente"); }
         if (_camForced && CameraManager.Instance != null) CameraManager.Instance.SwitchTo(_camBefore, forced: true);
         _camForced = false;
@@ -313,6 +314,7 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return;
         Anima pa = _subject.GetComponentInParent<Anima>();
         ArrivalExam.PatientSpot(place, b.patient, out Vector3 at, out Quaternion rot, p);
+        HoldDown(true);   // antes de colocarlo: que nada lo saque del mueble
         WorkdayDirector.Teleport(p, at);
         p.rotation = rot;
         if (pa != null) (b.patient == ArrivalExam.Spot.Sit ? DailyPoses.Sit() : DailyPoses.Lie()).ApplyFinal(pa);
@@ -341,7 +343,23 @@ public class NewcomerInitiator : MonoBehaviour
             if (UnityEngine.AI.NavMesh.SamplePosition(front, out UnityEngine.AI.NavMeshHit h, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) front = h.position;
             WorkdayDirector.Teleport(p, PathMover.Of(p).OnGround(front));
         }
+        HoldDown(false);
         PatientDown = false;
+    }
+
+    // SENTADO O TUMBADO, EL CUERPO SUJETO (prueba en vivo 2026-12-07: en la auscultación «se sienta» y aparecía de pie al otro
+    // lado de la camilla, a 1,5 m). La camilla tiene un BoxCollider sólido (KitchenProps.Fit) y la silla no: al dejarlo sobre la
+    // camilla, el siguiente _cc.Move del jugador (la gravedad) lo sacaba de la caja por un costado y caía al suelo. El jugador
+    // queda con el cuerpo sujeto (PlayerController.HoldBody: no anda, la cámara sigue libre); a la IA se le apaga el
+    // NavMeshAgent, que si no lo devolvía al suelo navegable. Al levantarse, todo vuelve.
+    bool _held; UnityEngine.AI.NavMeshAgent _agentOff;
+    void HoldDown(bool on)
+    {
+        if (_subject == null || on == _held) return;
+        _held = on;
+        if (_subject.TryGetComponent(out PlayerController pc)) pc.HoldBody(on);
+        if (on && _subject.TryGetComponent(out UnityEngine.AI.NavMeshAgent ag) && ag.enabled) { ag.enabled = false; _agentOff = ag; }
+        else if (!on && _agentOff != null) { _agentOff.enabled = true; _agentOff = null; }
     }
 
     void BeginBeat(int i)
@@ -524,5 +542,5 @@ public class NewcomerInitiator : MonoBehaviour
         Debug.Log($"[Iniciación] {Who} recuerda al recién llegado que le falta su primera virtualización (lo acompaña por la enfermería).");
     }
 
-    void OnDestroy() { _orch?.Stop(); if (Current == this) Current = null; if (Fallback == this) Fallback = null; }
+    void OnDestroy() { HoldDown(false); _orch?.Stop(); if (Current == this) Current = null; if (Fallback == this) Fallback = null; }
 }
