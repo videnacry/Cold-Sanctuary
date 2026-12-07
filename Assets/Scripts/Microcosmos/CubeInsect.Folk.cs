@@ -41,6 +41,8 @@ public partial class CubeInsect
     public Vector2 Footprint(bool walking)
     {
         if (_legs.Count == 0) Awake();
+        // Lote M8: si se ve el insecto-humano erguido, su huella (la figura con la ropa).
+        if (form != null && form.Footprint(walking, Span, out Vector2 upright)) return upright;
         Transform root = transform.Find("Insecto");
         if (root == null) return Vector2.zero;
         var saved = new System.Collections.Generic.List<(Transform t, Quaternion q)>();

@@ -28,6 +28,8 @@ public partial class CubeInsect : MonoBehaviour
     float _calm = 1f;
     /// <summary>1 = erguido (la mente manda), 0 = a todas las patas. InsectHumanForm cambia al insecto-humano por encima de 0,5.</summary>
     public float Calm => _calm;
+    /// <summary>El insecto-humano erguido de este cuerpo (lote M8), si la especie lo tiene; lo pone InsectHumanForm.Attach.</summary>
+    [System.NonSerialized] public InsectHumanForm form;
     Lucidity _lucidity; bool _lucidityChecked;
     readonly List<Leg> _legs = new List<Leg>();
     readonly List<(Transform t, int side, bool arm)> _limbs = new List<(Transform, int, bool)>();
@@ -433,6 +435,7 @@ public partial class CubeInsect : MonoBehaviour
     // La cabeza («Cuello» la lleva) y el torso, y la caja de la cabeza en el marco del cuello.
     static bool Anchors(GameObject host, out Transform torso, out Transform neck, out Bounds head)
     {
+        InsectHumanForm.BeforeDressing(host);   // lote M8: la ropa que lleva la figura erguida vuelve aquí antes de vestir
         torso = FindDeep(host.transform, "Torso"); neck = FindDeep(host.transform, "Cuello"); head = default;
         if (torso == null || neck == null) return false;
         Transform h = null; foreach (Transform t in neck) if (t.name == "Cabeza" && t.GetComponent<Renderer>() != null) h = t;
@@ -598,6 +601,9 @@ public partial class CubeInsect : MonoBehaviour
         if (_lucidity == null && !_lucidityChecked) { _lucidity = GetComponent<Lucidity>(); _lucidityChecked = true; }
         float target = agitation >= 0f ? agitation : _lucidity != null ? (_lucidity.Lucid ? 0f : 1f) : (speed > 1.8f * Mathf.Max(0.1f, Lw) ? 1f : 0f);
         if (_torso != null) _calm = Mathf.MoveTowards(_calm, 1f - target, Time.deltaTime * 2.5f);
+        // Lote M8: mientras se ve el insecto-humano erguido, el cuerpo de cubos (oculto) no se anima (W5); solo sigue la calma.
+        if (form == null) form = GetComponent<InsectHumanForm>();
+        if (form != null && form.Shown) return;
         if (_torso != null) _torso.localRotation = _torsoRest * Quaternion.Euler(-88f * _calm, 0f, 0f);
         if (_neck != null) _neck.localRotation = _neckRest * Quaternion.Euler(88f * _calm, 0f, 0f);
         // DEFENSA PASIVA (curl, lo fija la conducta): la cochinilla se hace bola, el caracol se mete en la concha…

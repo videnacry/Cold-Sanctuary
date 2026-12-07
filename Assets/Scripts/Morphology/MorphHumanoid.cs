@@ -580,7 +580,7 @@ public static partial class MorphHumanoid
     // ── En las escenas: la pose en caché (W5: nada de recalcular el equilibrio de cada figura en cada fotograma) ──
     /// <summary>Fotogramas por segundo de la caché de <see cref="CachedPose"/>.</summary>
     public const float CacheFps = 20f;
-    static readonly Dictionary<string, MorphPose> _cache = new Dictionary<string, MorphPose>();
+    static readonly Dictionary<(MorphLibrary.Species, string, int), MorphPose> _cache = new Dictionary<(MorphLibrary.Species, string, int), MorphPose>();
 
     /// <summary>El periodo (s) tras el que la tarea se repite igual (para la caché).</summary>
     public static float Period(MorphLibrary.Species m, string id)
@@ -611,7 +611,7 @@ public static partial class MorphHumanoid
         float period = Period(m, id);
         int n = Mathf.Max(1, Mathf.RoundToInt(period * CacheFps));
         int k = Mathf.RoundToInt(Mod(t, period) / period * n) % n;
-        string key = m.id + "|" + id + "|" + k;
+        var key = (m, id, k);   // sin componer cadenas en cada fotograma
         if (_cache.TryGetValue(key, out var p)) return p;
         return _cache[key] = Pose(m, id, k * period / n);
     }

@@ -59,17 +59,22 @@ poses, más la velocidad y el asiento, con una diferencia máxima de 0,00003 rad
   figura erguida a la estatura del centauro erguido (la que fija `FitHeight`), andando al moverse y en Tadasana parado (o la
   tarea de `task`); cuando el cuerpo manda, el animal a seis patas. La ropa, la cara humana y el pelo pasan al pecho y a la
   cabeza de la figura (de caja a caja) y vuelven al bajar. `InsectHumanForm.UprightHumanoids = false` devuelve los centauros.
+  La ropa puesta estando erguido (uniforme de jornada, sombrero, `Humanize`) también: `CubeInsect.Anchors` devuelve antes la
+  ropa al centauro (así `Humanize` quita la cara vieja) y la figura la recoge en su Update. Mientras se ve la figura, el cuerpo
+  de cubos no se anima (W5). `CubeInsect.Footprint` mide la figura (de pie y barriendo una zancada). Las formas marciales de la
+  mantis (`CubeInsect.Martial`: Bruce Lee, `MantisFist`) se hacen con el cuerpo de CubeInsect mientras duran.
 - Prueba: `InsectHumanTest` (**grupo 165**), la de CodeShip `insecto-humano.test.ts`: árbol, dos pies y cuatro manos, de pie
   solo los pies y el centro de masa encima, rangos y suelo en cada tarea, equilibrio, las tres asanas, andar y asiento.
 
 ## Pendiente
 
-- Probar en el Editor (el probador): galería y un microcosmos con mirmidones y vecinos de era vestidos (FolkScaleTest g121
-  mide el ancho con la figura: revisar).
+- Probar en el Editor (el probador): galería y un microcosmos con mirmidones y vecinos de era vestidos; FolkScaleTest (g121)
+  mide ahora el ancho de la figura erguida (la hormiga de la fauna, a seis patas).
 - Siguen de centauro las especies sin insecto-humano en CodeShip: pulgón (Ambrosio), termita, grillo, hormiga león, araña y la
   fauna de las eras; cuando CodeShip las añada, regenerar y añadirlas a `InsectHumanForm.LibraryId`.
 - Los muebles del microcosmos (`MicroBody`, plan «Centauro»: se sientan a horcajadas, duermen de vientre) se pensaron para el
   centauro: con dos piernas se sientan como personas (`MorphHumanoid.Seat`) y duermen acurrucados (W9: reajustar muebles).
-- Las heridas (`BodyInjuries`: sin antebrazo, cojera) y el empujar (`Push`) solo se ven en el cuerpo de centauro.
+- Las heridas (`BodyInjuries`: sin antebrazo, cojera), el empujar (`Push`) y las formas marciales solo se ven en el cuerpo de
+  CubeInsect; portarlas a tareas de la figura.
 - Que las clases de yoga del microcosmos y las jornadas pongan su tarea (`InsectHumanForm.task`).
 - La galería antigua de insecto-humanos (`InsectGallerySceneBuilder`) enseña los centauros en el editor.

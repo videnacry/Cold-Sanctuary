@@ -53,6 +53,8 @@ public class FolkScaleTest : MonoBehaviour, ITestUnit
             Transform ins = g.transform.Find("Insecto");
             float L = ins != null ? Mathf.Abs(ins.lossyScale.z) : 0f;
             CubeInsect open = CubeInsect.Dress(wild, "Ant", InsectCast.ColorOf("Ant"), L);
+            // (Lote M8: parada y tranquila se erguiría como insecto-humano; la de la fauna se mide a seis patas.)
+            if (InsectHumanForm.UprightHumanoids) open.PoseNow(false);
             yield return null;
             Vector2 openStand = open.Footprint(false);
             TestProbe.Check("[MIC-84] las patas recogidas estrechan al menos un 20 % (frente a la hormiga de la fauna del mismo largo)", openStand.x > 0f && stand.x <= 0.8f * openStand.x, $"recogidas {stand.x:0.00} m · abiertas {openStand.x:0.00} m (L = {L:0.00} m)");

@@ -32,6 +32,8 @@ public class InsectHumanForm : MonoBehaviour
 
     CubeInsect _ci;
     MorphFigure _fig;
+    Transform _torso, _neck;
+    int _anchorBody = -1;   // cuántos hijos del torso y del cuello son cuerpo (si hay más, es ropa nueva que pasar a la figura)
     bool _shown;
     float _speed;
     Vector3 _last;
@@ -65,10 +67,11 @@ public class InsectHumanForm : MonoBehaviour
     {
         var f = ci.GetComponent<InsectHumanForm>();
         string id = adult ? LibraryId(species) : null;
-        if (id == null || MorphLibrary.HumanoidOf(id) == null) { if (f != null) f.Detach(); return; }
+        if (id == null || MorphLibrary.HumanoidOf(id) == null) { if (f != null) { f.Detach(); f.libraryId = null; } ci.form = null; return; }
         if (f == null) f = ci.gameObject.AddComponent<InsectHumanForm>();
         f.Detach();
         f.libraryId = id;
+        ci.form = f;
         f._bodyParts.Clear(); f._bodyRenderers.Clear();
         // El cuerpo recién hecho (el viejo, si se redibuja, aún no se ha destruido en Play: es el último «Insecto»).
         Transform root = null;
@@ -94,11 +97,16 @@ public class InsectHumanForm : MonoBehaviour
         Vector3 v = (transform.position - _last) / Mathf.Max(Time.deltaTime, 1e-4f); v.y = 0f;
         _last = transform.position;
         _speed = Mathf.Lerp(_speed, v.magnitude, Mathf.Clamp01(Time.deltaTime * 6f));
-        bool want = UprightHumanoids && !string.IsNullOrEmpty(libraryId) && _ci.Shown == Metamorphosis.Phase.Adult && _ci.Calm > 0.5f;
+        // Las formas marciales de la mantis (CubeInsect.Martial: Bruce Lee, MantisFist) mueven el cuerpo de CubeInsect: mientras dura, ese.
+        bool want = UprightHumanoids && !string.IsNullOrEmpty(libraryId) && _ci.Shown == Metamorphosis.Phase.Adult && _ci.Calm > 0.5f && !_ci.InMartial;
         // La figura se hace la primera vez que está del todo erguido: así mide lo que mide el centauro erguido.
         if (want && _fig == null) { if (_ci.Calm < 0.98f || !Build()) return; }
         if (want != _shown) Show(want);
-        if (_shown) Animate();
+        if (!_shown) return;
+        // Ropa puesta estando erguido (el uniforme de la jornada, un sombrero, la cara): CubeInsect la cuelga del torso o del
+        // cuello del centauro (Anchors devuelve antes lo que estaba en la figura): se pasa a la figura.
+        if (_anchorBody >= 0 && (_torso != null ? _torso.childCount : 0) + (_neck != null ? _neck.childCount : 0) != _anchorBody) DressAll();
+        Animate();
     }
 
     bool Build()
@@ -141,22 +149,59 @@ public class InsectHumanForm : MonoBehaviour
         _shown = upright;
         if (_fig != null) _fig.gameObject.SetActive(upright);
         foreach (var r in _bodyRenderers) if (r != null) r.enabled = !upright;
-        if (upright && _fig != null)
+        if (upright && _fig != null) DressAll();
+        else PutBack();
+    }
+
+    void DressAll()
+    {
+        if (_torso == null) _torso = Find("Torso");
+        if (_neck == null) _neck = Find("Cuello");
+        if (_torso != null) Dress(_torso, _fig.Node("mesotorax"), TorsoBox(_torso), ChestBox(_fig.Species));
+        if (_neck != null) Dress(_neck, _fig.Node("cabeza"), HeadBox(_neck), BoneBox(_fig.Species.Bone("cabeza")));
+        _anchorBody = (_torso != null ? _torso.childCount : 0) + (_neck != null ? _neck.childCount : 0);
+    }
+
+    /// <summary>Devuelve la ropa al torso y al cuello del centauro, donde la buscan las funciones de vestir.</summary>
+    void PutBack()
+    {
+        foreach (var mv in _moved)
         {
-            Transform torso = Find("Torso"), neck = Find("Cuello");
-            if (torso != null) Dress(torso, _fig.Node("mesotorax"), TorsoBox(torso), ChestBox(_fig.Species));
-            if (neck != null) Dress(neck, _fig.Node("cabeza"), HeadBox(neck), BoneBox(_fig.Species.Bone("cabeza")));
+            if (mv.t == null || mv.parent == null) continue;
+            mv.t.SetParent(mv.parent, false);
+            mv.t.localPosition = mv.pos; mv.t.localRotation = mv.rot; mv.t.localScale = mv.scale;
         }
-        else
+        _moved.Clear();
+    }
+
+    /// <summary>
+    /// Antes de vestir (CubeInsect.Anchors): la ropa vuelve al centauro, para que la de antes se quite o se sustituya (Humanize
+    /// borra la cara vieja) y no queden dos; la figura se la vuelve a poner en su Update.
+    /// </summary>
+    public static void BeforeDressing(GameObject host)
+    {
+        var f = host.GetComponent<InsectHumanForm>();
+        if (f != null && f._shown) f.PutBack();
+    }
+
+    /// <summary>
+    /// La huella (CubeInsect.Footprint) cuando se ve la figura: ancho y largo de sus bloques (y la ropa), de pie o barriendo
+    /// una zancada de andar erguido; deja la pose como estaba (la vuelve a poner su Update).
+    /// </summary>
+    public bool Footprint(bool walking, System.Func<Transform, Vector2> span, out Vector2 best)
+    {
+        best = Vector2.zero;
+        if (!_shown || _fig == null) return false;
+        int steps = walking ? 9 : 1;
+        float period = MorphHumanoid.Period(_fig.Species, "andar-erguido");
+        for (int k = 0; k < steps; k++)
         {
-            foreach (var mv in _moved)
-            {
-                if (mv.t == null || mv.parent == null) continue;
-                mv.t.SetParent(mv.parent, false);
-                mv.t.localPosition = mv.pos; mv.t.localRotation = mv.rot; mv.t.localScale = mv.scale;
-            }
-            _moved.Clear();
+            if (walking) _fig.Apply(MorphHumanoid.CachedPose(_fig.Species, "andar-erguido", period * k / steps));
+            else _fig.Apply(MorphHumanoid.CachedPose(_fig.Species, "tadasana", 0f));
+            Vector2 f = span(_fig.transform);
+            best = new Vector2(Mathf.Max(best.x, f.x), Mathf.Max(best.y, f.y));
         }
+        return true;
     }
 
     Transform Find(string n) { foreach (var t in _bodyParts) if (t != null && t.name == n) return t; return null; }
