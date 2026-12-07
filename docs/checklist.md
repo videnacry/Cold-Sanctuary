@@ -932,6 +932,7 @@ Código y compilación hechos; falta la prueba en vivo.
   - [x] M6 grimorio-talla en código (conmutador del Grimorio, talla, marchas L/R, «Acelerar»): [`grimorio-y-marchas.md`](sistemas/grimorio-y-marchas.md). Falta: probar en vivo (probador) y quién enseña la talla (M9/M10).
   - [x] M1 miembro-animal (2026-12-07): `AnimalMember`, `AnimalMemberStore`, `WorkRoster.AnimalDay`, prueba g151 ([miembro-animal.md](fauna/miembro-animal.md)). Falta compilar en el PC de Berón.
   - [ ] M1 miembro-animal · M3 iniciación por pasos · M4 duelo amistoso · M5 microcosmos griegos · M6 grimorio y talla · M7 morfología · M11 retos de trazos (ola 1, en paralelo).
+  - [x] M7 morfología: librería de 83 especies, gestos, 276 conductas y galería ([morfologia-especies.md](sistemas/morfologia-especies.md)); probar en el Editor con el probador.
   - [x] M3 iniciación por pasos, código: 15 pasos, 8 retos de examen con una animación por paso ([iniciacion-por-pasos.md](sistemas/iniciacion-por-pasos.md)). Falta prueba en vivo (probador).
     - [ ] Al fusionarse M5 (#343): enganchar la República y el Liceo (`GreekMicrocosmos.Republica`/`Liceo`) en `InitiationSteps` (y la Academia como primera virtualización).
   - [x] M11 retos de trazos: módulo, 21 compuestos, hoja y pruebas TR-01…27 ([retos-trazos.md](sistemas/retos-trazos.md)); falta que M9/M10 lo abran en sus tareas del s3 y probarlo en vivo.
