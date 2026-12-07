@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1043 tipos._
+_Total: 1059 tipos._
 
 
 ## Animals
@@ -133,6 +133,7 @@ _Total: 1043 tipos._
 - **MicroStatue** (class) — `Assets/Editor/MicroStatue.cs` — LAS ESTATUAS DE LOS MICROCOSMOS MODELAN INSECTOS-HUMANOS (docs/microcosmos/microcosmos-suelo-y-elementos.md §Estatuas; Berón 2026-11-04:
 - **MicroWater** (class) — `Assets/Editor/MicroWater.cs` — AGUA ALREDEDOR de los mundos virtuales (microcosmos, mundo mob, virtualizaciones):
 - **MobWorldSceneBuilder** (class) — `Assets/Editor/MobWorldSceneBuilder.cs` — Genera la ESCENA propia del mundo mob (docs mob-world-architecture §13).
+- **MorphologyGallerySceneBuilder** (class) — `Assets/Editor/MorphologyGallerySceneBuilder.cs` — GALERÍA DE MORFOLOGÍA Y CONDUCTAS (lote M7, PB-171; docs/sistemas/morfologia-especies.md).
 - **MythSceneBuilder** (class) — `Assets/Editor/MythSceneBuilder.cs` — EGINA, EL REINO DE LOS MIRMIDONES (docs/microcosmos/microcosmos-myrmidons.md):
 - **PhysicsSceneBuilder** (class) — `Assets/Editor/PhysicsSceneBuilder.cs` — EL MICROCOSMOS DE LA PLANTA ATÓMICA (docs/areas/atomic-plant.md §Microcosmos):
 - **PolarLandscapeBuilder** (class) — `Assets/Editor/PolarLandscapeBuilder.cs` — PAISAJE POLAR del santuario de hielo (docs/fauna/ice-sanctuary-ecology.md):
@@ -746,6 +747,20 @@ _Total: 1043 tipos._
 - **MobWorldMissionBoard** (class) — `Assets/Scripts/MobWorld/MobWorldMissionBoard.cs` — TABLERO DE MISIONES de una escena de microcosmos por área:
 - **MoodDynamics** (class) — `Assets/Scripts/Soul/MoodDynamics.cs` — DINÁMICA de humores/estrés (docs/soul-relations-reincarnation §2b).
 - **MoodState** (class) — `Assets/Scripts/Companion/MoodState.cs` — Estado interno de un compañero (mood/fatiga/anchors) + vínculo con el jugador + efecto de proximidad — **extraído de `CompanionBase`** (que se retira, fase 5).
+- **MorphActions** (class) — `Assets/Scripts/Morphology/MorphActions.cs` — LAS POSES DE LAS CONDUCTAS (lote M7; CodeShip `morfologia/conductas-poses.ts`, T18):
+- **MorphBehaviours** (class) — `Assets/Scripts/Morphology/MorphBehaviours.Data.cs`
+- **MorphBehaviours** (class) — `Assets/Scripts/Morphology/MorphBehaviours.cs` — LA GALERÍA DE CONDUCTAS (lote M7, PB-171; portada de CodeShip `morfologia/conductas*.ts`, T18 y T20).
+- **MorphBehaviourStage** (class) — `Assets/Scripts/Morphology/MorphBehaviourStage.cs` — LA ESCENA DE UNA CONDUCTA (lote M7; `EscenaConducta` de CodeShip `morfologia-escena.ts`):
+- **MorphFigure** (class) — `Assets/Scripts/Morphology/MorphFigure.cs` — DIBUJA CUALQUIER ESPECIE de la librería de morfología (lote M7; `FiguraMorfologica` de CodeShip) con BLOQUES ARTICULADOS:
+- **MorphGallery** (class) — `Assets/Scripts/Morphology/MorphGallery.cs` — LA GALERÍA DE MORFOLOGÍA Y CONDUCTAS (lote M7; `morfologia-galeria.ts` de CodeShip).
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.More.cs` — LOS GESTOS DE T19b (portado de CodeShip `morfologia/gestos-mas.ts`):
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.Phases.cs` — LOS GESTOS DE LARVAS Y PUPAS (portado de CodeShip `morfologia/insecto-fases.ts`, `gestoFase`).
+- **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.cs` — LOS GESTOS (lote M7; portado de CodeShip `morfologia/gestos.ts`):
+- **MorphKinematics** (class) — `Assets/Scripts/Morphology/MorphKinematics.cs` — CINEMÁTICA DIRECTA de la librería de morfología (portada de CodeShip `morfologia/insecto-humano.ts`:
+- **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.Data.cs`
+- **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.cs` — LIBRERÍA DE MORFOLOGÍA POR ESPECIE (lote M7, PB-171; portada de CodeShip `fauna/data/morfologia/*`, doc docs/sistemas/morfologia-especies.md).
+- **MorphPose** (class) — `Assets/Scripts/Morphology/MorphPose.cs` — Una POSE de la librería de morfología (lote M7; `Pose` de CodeShip `morfologia/gestos.ts`):
+- **MorphShapes** (class) — `Assets/Scripts/Morphology/MorphShapes.cs` — LAS FORMAS SIMPLES Y EL MEDIO de las conductas (lote M7; `formaMalla` y `medio` de CodeShip `morfologia-escena.ts`), en CUBOS al estilo del juego:
 - **MovementImpulse** (struct) — `Assets/Scripts/Microcosmos/MovementImpulse.cs` — Un IMPULSO DE DIRECCIÓN — vector normalizado + magnitud que contribuye a la decisión de movimiento de un ser (docs/sistemas/stats-as-truth.md §impulsos).
 - **MusicAcoustics** (class) — `Assets/Scripts/World/MusicAcoustics.cs` — CUÁNTO SONIDO PARA EL CRISTAL (Berón 2026-11-05:
 - **MusicaStoryTest** (class) — `Assets/Scripts/Tests/MusicaStoryTest.cs` — TEST DE LOS MICROCOSMOS DE LA MÚSICA (docs/microcosmos/microcosmos-musica.md; grupo 86).
@@ -774,6 +789,7 @@ _Total: 1043 tipos._
 - **ObservationSkill** (class) — `Assets/Scripts/Soul/ObservationSkill.cs` — La OBSERVACIÓN como habilidad que EVOLUCIONA POR USO (docs/sistemas/apremios-guardian-observacion.md §4) — como la agilidad/ percepción ya suben con el uso (`AptitudeEvolution`).
 - **ObservationTest** (class) — `Assets/Scripts/ObservationTest.cs` — Test de la OBSERVACIÓN/ecuanimidad (docs/sistemas/apremios-guardian-observacion.md §4, testing-checklist §44), por `TestProbe`:
 - **ObserveSpell** (class) — `Assets/Scripts/Microcosmos/ObserveSpell.cs` — HECHIZO PASIVO DE LOS OJOS:
+- **OctopusState** (struct) — `Assets/Scripts/Morphology/MorphGestures.Octopus.cs` — EL PULPO (portado de CodeShip `morfologia/pulpo.ts`:
 - **OmelekTest** (class) — `Assets/Scripts/Tests/OmelekTest.cs` — PRUEBA DEL SEGUNDO ESCENARIO DE LA HISTORIA DE MUSK:
 - **Orchestra** (class) — `Assets/Scripts/World/Orchestra.cs` — ORQUESTA (coreografía; Berón 2026-10-29):
 - **OrganicMaterial** (enum) — `Assets/Scripts/OrganicMaterial.cs`
