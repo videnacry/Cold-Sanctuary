@@ -288,6 +288,7 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return p.position;
         Vector3 c = ArrivalExam.Center(place);
         if (b.patient == ArrivalExam.Spot.Sit && b.place == "Silla_examen") return c + Flat(place.forward).normalized * 0.65f;
+        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) return c + ArrivalExam.SideFront(place) * 0.8f;   // la camilla, de través
         return c + ArrivalExam.Front(place) * (b.patient == ArrivalExam.Spot.Stand ? 0.7f : 0.75f);
     }
 
@@ -300,6 +301,8 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return p.position + p.forward * 1.0f;
         Vector3 fr = ArrivalExam.Front(place), side = Vector3.Cross(Vector3.up, fr);
         Vector3 c = ArrivalExam.Center(place);
+        // Sentado de través en la camilla: delante y a un lado de sus rodillas (CodeShip {x:−0,3, z:0,9}), no pegado a ellas.
+        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) { Vector3 sf = ArrivalExam.SideFront(place); return c + sf * 1.15f + Vector3.Cross(Vector3.up, sf) * 0.45f; }
         return b.patient == ArrivalExam.Spot.Stand ? c + fr * 0.7f + side * 0.9f : c + fr * 1.0f + side * 0.8f;
     }
 
@@ -333,7 +336,8 @@ public class NewcomerInitiator : MonoBehaviour
         if (place != null)
         {
             bool chair = placeName == "Silla_examen";
-            Vector3 front = ArrivalExam.Center(place) + (chair ? Flat(place.forward).normalized * 0.65f : ArrivalExam.Front(place) * 0.75f);
+            Vector3 front = ArrivalExam.Center(place) + (chair ? Flat(place.forward).normalized * 0.65f
+                : ArrivalExam.SitsAcross(place) ? ArrivalExam.SideFront(place) * 0.8f : ArrivalExam.Front(place) * 0.75f);   // (la camilla: a su costado)
             if (UnityEngine.AI.NavMesh.SamplePosition(front, out UnityEngine.AI.NavMeshHit h, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) front = h.position;
             WorkdayDirector.Teleport(p, PathMover.Of(p).OnGround(front));
         }
@@ -424,7 +428,7 @@ public class NewcomerInitiator : MonoBehaviour
         if (_subAt >= 0f)   // la animación acaba de cambiar: las herramientas
         {
             _subAt = -1f;
-            ArrivalExam.Hold(gameObject, s.tool ?? b.tool, BodyPart.HandRight, "Herramienta");
+            ArrivalExam.Hold(gameObject, s.tool, BodyPart.HandRight, "Herramienta");
             ArrivalExam.Hold(_subject.gameObject, s.patientTool, s.patientBone, "Herramienta_paciente");
         }
         if (Time.time < _nextFrame) return;

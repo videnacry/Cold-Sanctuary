@@ -24,12 +24,10 @@ public static class InitiationSteps
         public Kind kind;
         /// <summary>Examen: el id del paso de <see cref="ArrivalExam.Beats"/>.</summary>
         public string beat;
-        /// <summary>Virtualización: el microcosmos de CodeShip (data/simulacion.ts) y la escena de aquí (vacía = aún no existe).</summary>
-        public string micro, scene;
+        /// <summary>Virtualización: la escena del microcosmos (vacía = aún no existe aquí: se salta).</summary>
+        public string scene;
         /// <summary>Magnate y área: la iniciación de área que hace el trabajador de turno.</summary>
         public AreaInitiator.Kind area;
-        /// <summary>Lo que dice la Magnate al recibirlo (pasos de la Magnate).</summary>
-        public string says;
         /// <summary>Examen: el reto (un reto por paso del procedimiento real, con su fuente).</summary>
         public ChoreTemplate reto;
     }
@@ -56,17 +54,6 @@ public static class InitiationSteps
         return null;
     }
 
-    /// <summary>Un paso hecho: solo cuenta el de ahora (van en orden). true si contó.</summary>
-    public static bool Do(ISet<string> done, string id)
-    {
-        Step cur = Current(done);
-        if (cur == null || cur.id != id) return false;
-        done.Add(id);
-        return true;
-    }
-
-    public static bool Initiated(ICollection<string> done) => Current(done) == null;
-
     /// <summary>«Iniciación 3 de 13» para el HUD (cuenta solo los pasos que existen ya).</summary>
     public static string Line(ICollection<string> done)
     {
@@ -77,6 +64,7 @@ public static class InitiationSteps
     }
 
     // ── El progreso de cada recién llegado ────────────────────────────────────────────────────────────────────────
+    // (En memoria, por partida: no se guarda; quien carga una partida ya iniciada no la repite, SanctuaryOnboarding.initiated.)
     static readonly Dictionary<SanctuaryOnboarding, HashSet<string>> _done = new Dictionary<SanctuaryOnboarding, HashSet<string>>();
 
     public static HashSet<string> Done(SanctuaryOnboarding o)
@@ -96,9 +84,11 @@ public static class InitiationSteps
         Debug.Log($"[Iniciación] «{o.name}»: paso «{id}» hecho · {Line(d)}.");
     }
 
-    /// <summary>Lo apunta la iniciación de área: al empezar, el paso de la Magnate que lo llevó; al terminar, el del área.</summary>
+    /// <summary>Lo apunta la iniciación de área: al empezar, el paso de la Magnate que lo llevó; al terminar, el del área. Solo para
+    /// quien viene de la iniciación por pasos (ya tiene pasos hechos): una iniciación de cocina suelta no marca el yoga.</summary>
     public static void MarkArea(AreaInitiator.Kind k, SanctuaryOnboarding o, bool finished)
     {
+        if (o == null || !_done.TryGetValue(o, out HashSet<string> d) || d.Count == 0) return;
         foreach (Step s in All)
             if (s.area == k && (finished ? s.kind == Kind.Area : s.kind == Kind.Magnate)) { Mark(o, s.id); return; }
     }
@@ -192,7 +182,7 @@ public static class InitiationSteps
             "V4 en el 5.º espacio, en la línea medioclavicular; V3 entre V2 y V4",
             "V5 y V6 a la misma altura que V4, hacia el costado",
             "cuatro electrodos en las muñecas y los tobillos",
-            "quieto {10|60|2} segundos: el registro",
+            "el registro: quieto {10|60|2} segundos",
         }, new[] { "V1 en el ombligo", "hablas durante el registro" },
             "ACT Ambulance Service, colocación de las 12 derivaciones del ECG");
         Exam("vacuna", "💉", "La vacuna que te falte", "La gripe de temporada, si te falta: en el músculo del hombro", new[]
@@ -217,20 +207,19 @@ public static class InitiationSteps
         // Luego, como en CodeShip (Berón 2026-11-29): el primer microcosmos, la Magnate lo lleva a la sala de yoga, el segundo
         // nivel (la República), la Magnate lo lleva a la cocina y el microcosmos de Aristóteles. La primera virtualización es la
         // Academia de Platón en CodeShip («era la de Ambrosio en Cold Sanctuary»): aquí sigue siendo Ambrosio hasta que M5 porte
-        // la Academia; la República y el Liceo no tienen escena aún y se saltan.
-        _all.Add(new Step { id = "ini-virtualizacion", icon = "🌀", kind = Kind.Virtualization, micro = "academia-platon", scene = NewcomerInitiator.FirstMicrocosmos,
+        // la Academia; la República y el Liceo no tienen escena aún y se saltan (en CodeShip: academia-platon, republica-platon,
+        // aristoteles-liceo; con M5, GreekMicrocosmos.Republica y GreekMicrocosmos.Liceo).
+        _all.Add(new Step { id = "ini-virtualizacion", icon = "🌀", kind = Kind.Virtualization, scene = NewcomerInitiator.FirstMicrocosmos,
             title = "Tu primera virtualización: vive su historia y vuelve" });
         _all.Add(new Step { id = "ini-magnate-yoga", icon = "🧘", kind = Kind.Magnate, area = AreaInitiator.Kind.Yoga,
-            title = "La Magnate te recibe en la enfermería y te lleva a la sala de yoga",
-            says = "Bienvenido de vuelta. Ahora, tu cuerpo: ven conmigo a la sala de yoga; quien esté de turno te dará tu primera clase" });
+            title = "La Magnate te recibe en la enfermería y te lleva a la sala de yoga" });
         _all.Add(new Step { id = "ini-yoga", icon = "🧘", kind = Kind.Area, area = AreaInitiator.Kind.Yoga, title = "Upa-yoga de cuello y hombros" });
-        _all.Add(new Step { id = "ini-republica", icon = "🏛️", kind = Kind.Virtualization, micro = "republica-platon", scene = "",
+        _all.Add(new Step { id = "ini-republica", icon = "🏛️", kind = Kind.Virtualization, scene = "",
             title = "Al segundo nivel: la República, dentro de la mente de Platón (vive su historia y vuelve)" });
         _all.Add(new Step { id = "ini-magnate-cocina", icon = "🍲", kind = Kind.Magnate, area = AreaInitiator.Kind.Kitchen,
-            title = "La Magnate te espera al salir y te lleva a la cocina",
-            says = "Ahora a la cocina: cocinarás con quien esté de turno para todo el personal" });
+            title = "La Magnate te espera al salir y te lleva a la cocina" });
         _all.Add(new Step { id = "ini-cocina", icon = "🍲", kind = Kind.Area, area = AreaInitiator.Kind.Kitchen, title = "Cocinar por mayor para todo el personal" });
-        _all.Add(new Step { id = "ini-aristoteles", icon = "📜", kind = Kind.Virtualization, micro = "aristoteles-liceo", scene = "",
+        _all.Add(new Step { id = "ini-aristoteles", icon = "📜", kind = Kind.Virtualization, scene = "",
             title = "Al microcosmos de Aristóteles: el Liceo y la Ética (vive su historia y vuelve)" });
     }
 }

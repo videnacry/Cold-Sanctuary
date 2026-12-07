@@ -48,13 +48,18 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
   termómetro, pinza, manguito, estetoscopio, hisopo, electrodos, jeringa, credencial). Hecho el último, se ve 2,5 s y sigue.
   Si falla, «Reintentar»; si cierra la hoja a medias, se vuelve a abrir a los 3 s; a los 240 s el médico termina el paso con él.
 - **IA o pruebas:** los pasos se animan solos, uno tras otro (`seconds / pasos`, mínimo 2,5 s cada uno).
+- De un paso al siguiente siempre cambia lo que hace uno de los dos (como `iniciacion.test.ts` de CodeShip); una
+  herramienta `null` es tener las manos vacías. La misión virtual `enf_iniciacion` (`VirtualInPlace`) enseña cada paso con
+  su animación del medio (`Beat.Main`).
 - Cada paso hecho se apunta (`InitiationSteps.Mark`): el examen en `NewcomerInitiator`, la virtualización al meterlo en el
-  tanque, y la Magnate y el área en `AreaInitiator` (al empezar y al terminar).
+  tanque, y la Magnate y el área en `AreaInitiator` (al empezar y al terminar; solo si viene de la iniciación por pasos).
+  El progreso vive en memoria durante la partida (no se guarda).
 
 ## Pendiente para el probador (PC de Berón)
 
-- Sentado en la camilla (auscultación): `ArrivalExam.PatientSpot` lo pone en el borde del lado de uso (`Front`) mirando
-  afuera, sobre el «Acolchado». Comprobar que el lado de uso es el largo de la camilla y que las piernas cuelgan.
+- Sentado en la camilla (auscultación): `ArrivalExam.PatientSpot` lo sienta **de través**, en el costado largo que da al área
+  (`SideFront`: de los dos lados ±x de la camilla), mirando afuera, sobre el «Acolchado»; el médico, delante y a un lado de
+  sus rodillas. Comprobar que las piernas cuelgan y no se solapan.
 - Que la hoja de retos no tape del todo la animación (en el examen no se recoge como en `StepAnimator`).
 - Las 8 pruebas en cadena (`ExperienciaJugadorTest`) y `[CS-99]` en `ChoreLibraryTest`.
 
@@ -63,4 +68,6 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
 - En CodeShip la paciente es Doménica; aquí, el recién llegado (Kushal) o cualquiera sin certificar.
 - El lavado de manos ya no es un paso aparte: es el último del biocontrol (como en CodeShip). Temperatura y tensión van
   juntas en «Constantes».
+- Con M5 (PR #343) la República y el Liceo serán `GreekMicrocosmos.Republica` y `GreekMicrocosmos.Liceo`: se enganchan
+  en un cambio aparte cuando se fusione.
 - Tras el yoga, aquí la Magnate aún lo lleva al río de Sakshi y al huerto (`Magnate`); CodeShip no los tiene. Se deciden con M5.

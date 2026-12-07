@@ -69,7 +69,10 @@ public class ExperienciaJugadorTest : MonoBehaviour, ITestUnit, IFastGameTime
             if (b != null && ni.Now == NewcomerInitiator.Phase.Perform && !seen.Contains("|" + b.id))
             {
                 seen += "|" + b.id;
-                if (string.IsNullOrEmpty(b.tool) || HasChild(ni.gameObject, "Herramienta")) tools++;
+                // (PB-171 M3) la herramienta es la de la animación del paso del reto que se ve (algunas, con las manos vacías)
+                ArrivalExam.Sub sub = ni.CurrentSub >= 0 && b.subs != null && ni.CurrentSub < b.subs.Length ? b.subs[ni.CurrentSub] : null;
+                string want = sub != null ? sub.tool : b.tool;
+                if (string.IsNullOrEmpty(want) || HasChild(ni.gameObject, "Herramienta")) tools++;
                 if (b.patient == ArrivalExam.Spot.Sit && chair != null && Dist(chair, _player.transform) < 1.2f) seated = true;
                 if (b.patient != ArrivalExam.Spot.Stand && CameraManager.Instance != null && CameraManager.Instance.CurrentMode == CameraMode.FirstPerson) firstPerson = true;
             }
