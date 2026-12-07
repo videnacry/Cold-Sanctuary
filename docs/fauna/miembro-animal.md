@@ -34,6 +34,6 @@ Un animal gigante que nace en el santuario (el pulpo de su globo, lote M2; la ab
 
 ## Pendiente (otros lotes)
 
-- M2: la especie pulpo (*Octopus vulgaris*, 540 días; 12 lecciones; jornada de guardias, alimentar orcas y focas,
+- M2 (hecho, [pulpo-gigante.md](pulpo-gigante.md)): la especie pulpo (*Octopus vulgaris*, 540 días; 12 lecciones; jornada de guardias, alimentar orcas y focas,
   revisar árboles) y quien llama a `AnimalMemberStore.Born`/`Learn` (el reparto ya los ve). Que la etapa del `Anima` en escena salga de `AnimalMember`, no de otro reloj.
 - M10: la especie abeja gigante.

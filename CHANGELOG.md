@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M2: el pulpo gigante del s1 (huevo con los estadios de Naef, miembro con 12 lecciones y su jornada, cuerpo de cubos), portado de CodeShip.
 - PB-171 M1: base común de los animales miembros del santuario (`AnimalMember`, guardado, su día en el reparto), portada de CodeShip.
 - PB-171: plan para migrar la ola de diciembre de CodeShip (pulpo, santuario 3, iniciación por pasos…) en 12 lotes paralelos.
 - PB-170 F1b: salas de yoga de 20 m (2 pisos, 8 esterillas) y conciertos en el círculo de la asamblea (D4); el piso de conciertos, sin butacas, con 2 salas de ensayo y el almacén de instrumentos.
