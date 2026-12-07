@@ -59,11 +59,11 @@ public class GloboAguaTest : MonoBehaviour, ITestUnit
             for (int i = -n; i <= n; i++)
                 for (int j = -n; j <= n; j++)
                 {
-                    bool drawn = WaterGlobe.CellIn(i, j, r);
+                    bool inCell = WaterGlobe.CellIn(i, j, r);
                     Vector3 c = new Vector3(g.belly.x + i * WaterGlobe.Cell, y, g.belly.z + j * WaterGlobe.Cell);
                     foreach (Vector3 o in new[] { Vector3.zero, new Vector3(3.5f, 0f, 3.5f), new Vector3(-3.5f, 0f, 3.5f), new Vector3(3.5f, 0f, -3.5f), new Vector3(-3.5f, 0f, -3.5f) })
-                        if (z.Contains(c + o) != drawn) { wrong++; if (firstWrong == "") firstWrong = $"capa {k}, celda ({i}, {j})"; }
-                    if (drawn && (z.Volume.ClosestPoint(c) - c).sqrMagnitude > 1e-6f) cellsOut++;
+                        if (z.Contains(c + o) != inCell) { wrong++; if (firstWrong == "") firstWrong = $"capa {k}, celda ({i}, {j})"; }
+                    if (inCell && (z.Volume.ClosestPoint(c) - c).sqrMagnitude > 1e-6f) cellsOut++;
                 }
         }
         TestProbe.Check("el agua nadable de cada capa es la de sus celdas dibujadas, ni más ni menos", wrong == 0, wrong == 0 ? "" : $"{wrong} puntos distintos; el primero en {firstWrong}");
