@@ -5,15 +5,77 @@ using UnityEngine;
 /// <summary>
 /// EL GRIMORIO (2026-11-20, Berón: «para los hechizos vamos a hacer una prueba del sistema móvil: agregamos el botón de grimorio, debe
 /// mostrar una modal con todos los hechizos existentes y se lanzan con los retos de código»). Es la forma de lanzar hechizos sin teclado:
-/// el botón R del mando (o F8 en el teclado) abre una ventana con TODOS los hechizos del lanzador (<see cref="SpellConsole.Catalog"/>),
+/// «Todos» del modo hechizos (inicio en el mando, 0 en el teclado; antes R/F8, ver abajo) abre una ventana con TODOS los hechizos del lanzador (<see cref="SpellConsole.Catalog"/>),
 /// los de prueba aparte; al tocar uno se abre su RETO DE CÓDIGO en la hoja de CodeShip (<see cref="CodeChallengeSheet"/>) y, al acertarlo,
 /// se lanza (<see cref="SpellConsole.CastFromUi"/>) con sus parámetros por defecto y el destino que sugiere el interés del poseído
 /// (<see cref="SpellConsole.LineFor"/>). Los que el poseído no ha aprendido se ven, apagados. El reto lo fabrica <see cref="SpellChallenge"/>:
 /// ordenar las piezas de la llamada si tiene parámetros, o elegir la línea buena si no. Tema: <see cref="CsTheme"/>. docs/sistemas/mandos-tactiles.md §5.
 /// </summary>
+///
+/// (2026-12-07, PB-171 lote M6, portado de CodeShip T23, docs/design/grimorio.md) EL CONMUTADOR: Berón, «lo que imagino es que podemos tener
+/// un toggle que podría ser un botón al tope bajo de la pantalla y en medio de los pads, y reemplaza los controles actuales por los botones
+/// de hechizos». El botón del centro abajo, entre los joysticks (o F8), pone el MANDO EN MODO HECHIZOS (<see cref="PadMode"/>): los seis
+/// botones de la derecha (X, A, B, Y, R, ZR) pasan a ser los hechizos que conoce, en el orden del lanzador (teclado numérico 1–6); ◄ ► de la cruceta
+/// (o RePág/AvPág) pasan la página; inicio («Todos») abre la ventana con todos, también los no aprendidos. Los joysticks y lo demás siguen
+/// igual. Tocar un hechizo abre su reto, como antes. Otro toque (o F8) devuelve el mando. Se cierra solo al cambiar de escena.
+/// docs/sistemas/grimorio-y-marchas.md.
 public class Grimorio : MonoBehaviour
 {
     public const KeyCode ToggleKey = KeyCode.F8;   // libre: F1–F7 son el HUD y las ventanas, F10 la pausa
+
+    // ── EL MODO HECHIZOS DEL MANDO (PB-171 M6) ──
+    /// <summary>¿El mando está en modo hechizos? (el botón del centro o F8)</summary>
+    public static bool PadMode { get; private set; }
+    /// <summary>La página de hechizos que se ve (de <see cref="Slots"/> en <see cref="Slots"/>).</summary>
+    public static int Page { get; private set; }
+    /// <summary>Cuántos hechizos caben en el mando a la vez: los seis botones de la derecha.</summary>
+    public const int Slots = 6;
+    public static readonly JoyConMap.Pad[] SlotPads = { JoyConMap.Pad.X, JoyConMap.Pad.A, JoyConMap.Pad.B, JoyConMap.Pad.Y, JoyConMap.Pad.R, JoyConMap.Pad.ZR };
+
+    static List<string> _known = new List<string>();
+    static float _knownAt = -10f;
+    /// <summary>Los hechizos del juego que el poseído conoce, en el orden del lanzador (sin los de prueba). Se recalcula cada medio segundo
+    /// como mucho: saber a quién se posee busca en la escena (regla 10: nada de FindObjects por fotograma).</summary>
+    public static List<string> Known()
+    {
+        if (Time.unscaledTime - _knownAt < 0.5f && _knownAt >= 0f) return _known;
+        _knownAt = Time.unscaledTime;
+        var l = new List<string>();
+        if (SpellConsole.HasPossessed)
+            foreach (var e in SpellConsole.Catalog) if (!SpellConsole.AdminSpells.Contains(e.name) && SpellConsole.PlayerKnows(e.name)) l.Add(e.name);
+        return _known = l;
+    }
+    /// <summary>Que la próxima lectura de <see cref="Known"/> la recalcule (al abrir el modo; si no, cada 0,5 s).</summary>
+    public static void Refresh() => _knownAt = -10f;
+    /// <summary>Cuántas páginas hay (al menos una).</summary>
+    public static int Pages(int count) => Mathf.Max(1, (count + Slots - 1) / Slots);
+    /// <summary>El hechizo del hueco <paramref name="slot"/> (0–5) en la página <paramref name="page"/>, o null si está vacío. Pura.</summary>
+    public static string SlotSpell(IList<string> known, int page, int slot)
+    {
+        int i = page * Slots + slot;
+        return slot >= 0 && slot < Slots && i >= 0 && i < known.Count ? known[i] : null;
+    }
+    /// <summary>El hueco de un botón del mando (−1 si no es de hechizo).</summary>
+    public static int SlotOf(JoyConMap.Pad p) => System.Array.IndexOf(SlotPads, p);
+
+    public static void TogglePad() { PadMode = !PadMode; Page = 0; Refresh(); Debug.Log($"[Grimorio] mando {(PadMode ? "en modo hechizos" : "normal")}"); }
+    public static void ClosePad() { PadMode = false; Page = 0; }
+    /// <summary>Pasa la página (±1), dando la vuelta.</summary>
+    public static void PageShift(int dir)
+    {
+        int n = Pages(Known().Count);
+        Page = ((Page + (dir > 0 ? 1 : -1)) % n + n) % n;
+    }
+    /// <summary>Lanza el hechizo de un hueco (abre su reto). false si el hueco está vacío.</summary>
+    public static bool ChooseSlot(int slot)
+    {
+        string spell = SlotSpell(Known(), Page, slot);
+        return spell != null && Choose(spell);
+    }
+
+    void OnEnable() => UnityEngine.SceneManagement.SceneManager.activeSceneChanged += OnScene;
+    void OnDisable() => UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnScene;
+    static void OnScene(UnityEngine.SceneManagement.Scene a, UnityEngine.SceneManagement.Scene b) { ClosePad(); Close(); }
     static Grimorio _i;
     public static bool IsOpen => _i != null && _i._open;
     /// <summary>(pruebas) Sustituye al lanzador: recibe la línea y devuelve la respuesta. null = el lanzador de verdad.</summary>
@@ -62,8 +124,17 @@ public class Grimorio : MonoBehaviour
         if (_open)
         {
             if (Time.frameCount != _openedFrame && (GameKeys.UiKeyDown(ToggleKey) || GameKeys.UiKeyDown(KeyCode.Escape))) Close();
+            return;
         }
-        else if (GameKeys.GetKeyDown(ToggleKey) && !CodeChallengeSheet.IsOpen) Open();
+        if (CodeChallengeSheet.IsOpen) return;
+        // F8 (o el botón del centro del mando, que pulsa F8): el mando en modo hechizos y vuelta.
+        if (GameKeys.GetKeyDown(ToggleKey)) { TogglePad(); return; }
+        if (!PadMode) return;
+        // El teclado numérico (los números de arriba son de CombatAbilityBar y GuardBoard: pulsar 1 lanzaría las dos cosas).
+        for (int k = 0; k < Slots; k++) if (GameKeys.GetKeyDown(KeyCode.Keypad1 + k)) { ChooseSlot(k); return; }
+        if (GameKeys.GetKeyDown(KeyCode.Keypad0)) { Open(); return; }   // «Todos»: la ventana con todos
+        if (GameKeys.GetKeyDown(KeyCode.PageUp)) PageShift(-1);
+        if (GameKeys.GetKeyDown(KeyCode.PageDown)) PageShift(1);
     }
 
     /// <summary>Elige un hechizo: cierra la ventana y abre su reto; al acertarlo, se lanza.</summary>
@@ -86,8 +157,25 @@ public class Grimorio : MonoBehaviour
 
     bool _laid;
 
+    GUIStyle _bar;
+
+    // Sin mando táctil (escritorio), el modo hechizos se ve como una barra abajo en el centro: «1 Nombre · 2 Nombre…».
+    void DrawPadBar()
+    {
+        if (Event.current.type != EventType.Repaint || TouchControls.Showing || CsUi.ModalOpen) return;
+        if (_bar == null) { _bar = new GUIStyle(GUI.skin.box) { richText = true, fontSize = 13, alignment = TextAnchor.MiddleCenter, wordWrap = true }; _bar.normal.textColor = Color.white; }
+        List<string> known = Known();
+        var parts = new List<string>();
+        for (int k = 0; k < Slots; k++) { string sp = SlotSpell(known, Page, k); if (sp != null) parts.Add($"<b>Num{k + 1}</b> {sp}"); }
+        string text = known.Count == 0 ? "Grimorio vacío: aún no conoces hechizos" : string.Join("  ·  ", parts);
+        text += $"   <color=#c9a7ff>pág. {Page + 1}/{Pages(known.Count)} (RePág/AvPág) · Num0 Todos · F8 Mando</color>";
+        float w = Mathf.Min(Screen.width - 24f, 760f);
+        GUI.Box(new Rect((Screen.width - w) * 0.5f, Screen.height - 64f, w, 46f), text, _bar);
+    }
+
     void OnGUI()
     {
+        if (PadMode && !_open) DrawPadBar();
         if (!CsUi.Draw(ref _laid, _open)) return;
         CsTheme.Use();
         GUI.depth = -1400;
