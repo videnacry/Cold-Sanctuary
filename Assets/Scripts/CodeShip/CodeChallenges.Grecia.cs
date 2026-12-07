@@ -53,26 +53,31 @@ public static class GreekMicrocosmos
     /// <summary>El objetivo del paso de hablar con alguien de la Academia (tras él va su diálogo).</summary>
     public static string TalkGoal(Dialogo d) => $"Habla con {d.person}";
 
-    static readonly System.Text.RegularExpressions.Regex Param = new System.Text.RegularExpressions.Regex(@"\{([^}]+)\}");
+    /// <summary>Ordenar <paramref name="steps"/> en su orden; sobran <paramref name="wrong"/> (lo que nunca diría) y, por cada paso con
+    /// número, ese paso con el primer valor falso (<see cref="ChoreKit.FalseStep"/>).</summary>
+    static CodeExercise OrderWithFalse(string id, string idea, string[] steps, string[] wrong, string source, out string[] plain)
+    {
+        plain = new string[steps.Length];
+        var extra = new List<string>(wrong);
+        for (int i = 0; i < steps.Length; i++)
+        {
+            plain[i] = ChoreKit.PlainStep(steps[i]);
+            string f = ChoreKit.FalseStep(steps[i]);
+            if (f != null) extra.Add(f);
+        }
+        CodeExercise e = ChoreKit.Order(id, 1, idea, plain);
+        var blocks = new List<CodeBlock>(e.blocks);
+        for (int i = 0; i < extra.Count; i++) blocks.Add(ChoreKit.Block("x" + i, extra[i]));
+        e.blocks = blocks.ToArray();
+        e.source = source;
+        return e;
+    }
 
-    /// <summary>El reto como ejercicio de ordenar: las respuestas del compañero en orden; sobran lo que nunca diría y, por cada paso con
-    /// número, ese paso con el primer valor falso.</summary>
+    /// <summary>El reto como ejercicio de ordenar las respuestas del compañero; al acertar se cuenta la conversación entera.</summary>
     public static CodeExercise Exercise(Reto r, string partner)
     {
-        var plain = new string[r.steps.Length];
-        var wrong = new List<string>(r.wrong);
-        for (int i = 0; i < r.steps.Length; i++)
-        {
-            plain[i] = ChoreKit.PlainStep(r.steps[i]);
-            string s = r.steps[i];
-            if (Param.IsMatch(s)) wrong.Add(Param.Replace(s, m => { string[] v = m.Groups[1].Value.Split('|'); return v.Length > 1 ? v[1] : v[0]; }));
-        }
-        CodeExercise e = ChoreKit.Order(r.id, 1, r.intro, plain);
-        var blocks = new List<CodeBlock>(e.blocks);
-        for (int i = 0; i < wrong.Count; i++) blocks.Add(ChoreKit.Block("x" + i, wrong[i]));
-        e.blocks = blocks.ToArray();
-        e.question = $"Tú preguntas y {partner} responde haciéndolo: ordena sus respuestas. Sobran {wrong.Count} bloques.";
-        e.source = r.source;
+        CodeExercise e = OrderWithFalse(r.id, r.intro, r.steps, r.wrong, r.source, out string[] plain);
+        e.question = $"Tú preguntas y {partner} responde haciéndolo: ordena sus respuestas. Sobran {e.blocks.Length - plain.Length} bloques.";
         var talk = new System.Text.StringBuilder();
         for (int i = 0; i < plain.Length; i++) talk.Append(i < r.asks.Length ? $"«{r.asks[i]}» — {plain[i]}. " : $"{plain[i]}. ");
         e.explain = talk.ToString().Trim();
@@ -81,20 +86,9 @@ public static class GreekMicrocosmos
 
     public static CodeExercise Exercise(Dialogo d)
     {
-        var plain = new string[d.steps.Length];
-        var wrong = new List<string>(d.wrong);
-        for (int i = 0; i < d.steps.Length; i++)
-        {
-            plain[i] = ChoreKit.PlainStep(d.steps[i]);
-            if (Param.IsMatch(d.steps[i])) wrong.Add(Param.Replace(d.steps[i], m => { string[] v = m.Groups[1].Value.Split('|'); return v.Length > 1 ? v[1] : v[0]; }));
-        }
-        CodeExercise e = ChoreKit.Order(d.id, 1, d.intro, plain);
-        var blocks = new List<CodeBlock>(e.blocks);
-        for (int i = 0; i < wrong.Count; i++) blocks.Add(ChoreKit.Block("x" + i, wrong[i]));
-        e.blocks = blocks.ToArray();
+        CodeExercise e = OrderWithFalse(d.id, d.intro, d.steps, d.wrong, d.source, out string[] plain);
         e.dialogue = true; e.speaker = d.person;
-        e.question = $"Reto de diálogo: ordena lo que dice {d.person}, turno a turno. Sobra lo que nunca diría ({wrong.Count}).";
-        e.source = d.source;
+        e.question = $"Reto de diálogo: ordena lo que dice {d.person}, turno a turno. Sobra lo que nunca diría ({e.blocks.Length - plain.Length}).";
         e.explain = string.Join(". ", plain) + ".";
         return e;
     }

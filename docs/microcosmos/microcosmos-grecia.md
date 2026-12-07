@@ -67,4 +67,6 @@ su fuente en `CodeExercise.source`.
       retos se ofrecen en su sitio, los diálogos al hablar, se sale por el portal. Test de datos: grupo 158 (`GreciaDatosTest`).
 - [ ] Animación por paso (CodeShip `PASOS`: el compañero hace, ella pregunta) y el compañero que la sigue a su lado: no portados (falta el
       sistema de compañero de historia en Cold Sanctuary).
+- [ ] Los 3 retos de equipo antiguos de la Academia (`RETOS_ACADEMIA`: aca-riego, aca-gnomon, aca-antorcha) no se portan: CodeShip los sustituyó
+      por la vida de Platón (`RETOS_PLATON`) y ya no están en su historia.
 - [ ] Fases 2 y 3 de CodeShip (gente de la República como célula-humana; su flora y fauna): solo diseño allí.

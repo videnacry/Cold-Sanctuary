@@ -241,6 +241,9 @@ public static class ChoreKit
     /// <summary>«cocina hasta {71|50|100} °C» → «cocina hasta 71 °C».</summary>
     public static string PlainStep(string step) => Param.Replace(step, m => m.Groups[1].Value.Split('|')[0]);
 
+    /// <summary>«cocina hasta {71|50|100} °C» → «cocina hasta 50 °C» (el primer valor falso); null si el paso no lleva valor.</summary>
+    public static string FalseStep(string step) => Param.IsMatch(step) ? Param.Replace(step, m => { string[] v = m.Groups[1].Value.Split('|'); return v.Length > 1 ? v[1] : v[0]; }) : null;
+
     /// <summary>
     /// Un procedimiento en el que cada paso es un reto (CodeShip stepChain): elegir el paso que viene (con los dos anteriores como código), o
     /// rellenar el valor real si el paso lo lleva («{bien|mal|mal}»). Los pasos de <paramref name="pool"/> sirven de respuestas malas creíbles.

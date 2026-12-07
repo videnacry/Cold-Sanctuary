@@ -23,7 +23,6 @@ public static partial class StorySceneBuilder
 
     // Materiales griegos (catálogo griego de CodeShip, research/catalogo-griego.md: estuco pintado, mármol, terracota, madera, bronce).
     static Material GrMarble => M("Marmol_pentelico", 0.93f, 0.91f, 0.86f);
-    static Material GrStucco => M("Estuco_rojo_pompeyano", 0.66f, 0.24f, 0.18f);
     static Material GrWood => M("Madera_de_olivo", 0.5f, 0.38f, 0.26f);
     static Material GrClay => M("Terracota_atica", 0.72f, 0.4f, 0.24f);
     static Material GrSand => M("Arena_del_foso", 0.86f, 0.78f, 0.58f);
