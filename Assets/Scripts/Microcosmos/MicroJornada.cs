@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -91,6 +92,77 @@ public class MicroJornada : MonoBehaviour
         return p;
     }
 
+    // ── SU SITIO EN EL MUEBLE (2026-12-07; prueba en vivo de Hawthorne: 89 parejas a < 0,35 m, los 12 oficios de la nave en un punto) ──
+    // Varios en el mismo mueble (dos en el banco de aviónica, una familia en su mesa, todo el turno en el mostrador) ya no se apilan en
+    // su sitio de trabajo: el primero, delante (WorkSpotOf); los demás, a su alrededor cada MicroBuildRules.PersonSpacing (2 m), en el
+    // primer hueco sin nada sólido. Cada uno reserva su número (slot) en el mueble mientras lo usa.
+    static readonly Dictionary<AreaFunctionStation, List<MicroJornada>> _claims = new Dictionary<AreaFunctionStation, List<MicroJornada>>();
+    static readonly Dictionary<AreaFunctionStation, List<Vector3>> _ring = new Dictionary<AreaFunctionStation, List<Vector3>>();
+    readonly Dictionary<AreaFunctionStation, int> _slots = new Dictionary<AreaFunctionStation, int>();
+
+    /// <summary>Reserva un sitio en <paramref name="st"/>: el número más bajo que no tiene otro (0 = delante).</summary>
+    int Claim(AreaFunctionStation st)
+    {
+        if (st == null) return 0;
+        if (_slots.TryGetValue(st, out int mine)) return mine;
+        if (!_claims.TryGetValue(st, out List<MicroJornada> l)) _claims[st] = l = new List<MicroJornada>();
+        l.RemoveAll(m => m == null || m == this);
+        int slot = 0;
+        while (l.Exists(m => m._slots.TryGetValue(st, out int o) && o == slot)) slot++;
+        l.Add(this); _slots[st] = slot;
+        return slot;
+    }
+
+    void ReleaseAll()
+    {
+        foreach (var kv in _slots) if (kv.Key != null && _claims.TryGetValue(kv.Key, out List<MicroJornada> l)) l.Remove(this);
+        _slots.Clear();
+    }
+
+    /// <summary>El sitio número <paramref name="slot"/> de un mueble: 0, delante (<see cref="WorkSpotOf"/>); los demás, alrededor de
+    /// ese punto cada <see cref="MicroBuildRules.PersonSpacing"/> m (a los lados, más afuera y en diagonal, hasta 4 anillos; si no caben, otra vuelta más afuera), solo los
+    /// huecos sin nada sólido (ni el propio mueble ni los personajes cuentan). Lo usa también el constructor al ponerlos (CivicBuilder).</summary>
+    public static Vector3 SpotOf(AreaFunctionStation st, int slot, Vector3 from)
+    {
+        Vector3 c = WorkSpotOf(st, from);
+        if (slot <= 0) return c;
+        if (!_ring.TryGetValue(st, out List<Vector3> ring) || ring.Count == 0) _ring[st] = ring = Ring(st, c);
+        // (más gente que huecos: la siguiente vuelta, otra fila más afuera)
+        int lap = (slot - 1) / ring.Count;
+        Vector3 outw = -st.transform.forward; outw.y = 0f; outw = outw.sqrMagnitude < 1e-4f ? Vector3.back : outw.normalized;
+        return ring[(slot - 1) % ring.Count] + outw * (lap * 4f * MicroBuildRules.PersonSpacing);
+    }
+
+    static List<Vector3> Ring(AreaFunctionStation st, Vector3 c)
+    {
+        Vector3 right = st.transform.right; right.y = 0f; right = right.sqrMagnitude < 1e-4f ? Vector3.right : right.normalized;
+        Vector3 outw = -st.transform.forward; outw.y = 0f; outw = outw.sqrMagnitude < 1e-4f ? Vector3.back : outw.normalized;
+        float d = MicroBuildRules.PersonSpacing;
+        var all = new List<Vector3>();
+        for (int r = 1; r <= 4; r++)
+            foreach (Vector2 o in new[] { new Vector2(r, 0f), new Vector2(-r, 0f), new Vector2(0f, r), new Vector2(r, r), new Vector2(-r, r), new Vector2(r, -r), new Vector2(-r, -r) })
+                all.Add(c + (right * o.x + outw * o.y) * d);
+        Transform piece = st.GetComponentInParent<MicroPiece>() != null ? st.GetComponentInParent<MicroPiece>().transform : st.transform;
+        var free = all.FindAll(p => Free(p, piece));
+        return free.Count > 0 ? free : all;
+    }
+
+    /// <summary>¿Cabe un cuerpo de pie en <paramref name="p"/>? Sin colisor sólido (salvo los de <paramref name="ignore"/> y los de los seres vivos).</summary>
+    public static bool Free(Vector3 p, Transform ignore)
+    {
+        float k = MicroBuildRules.FolkScale;
+        foreach (Collider c in Physics.OverlapBox(p + Vector3.up * 1.4f * k, new Vector3(0.7f, 0.7f, 0.7f) * k))
+            if (!c.isTrigger && (ignore == null || !c.transform.IsChildOf(ignore)) && c.GetComponentInParent<Anima>() == null && c.GetComponentInParent<MicroJornada>() == null) return false;
+        return true;
+    }
+
+    /// <summary>Su sitio en el mueble <paramref name="st"/> (reservándolo).</summary>
+    Vector3 MySpot(AreaFunctionStation st) { int slot = Claim(st); return slot == 0 ? WorkSpotOf(st, transform.position) : SpotOf(st, slot, transform.position); }
+    /// <summary>Su sitio ahora (pruebas): en su mueble, con su número.</summary>
+    public Vector3 Spot => _st != null ? MySpot(_st) : transform.position;
+    /// <summary>Su número en el mueble que usa ahora (0 = delante).</summary>
+    public int Slot => SlotIn(_st);
+
     void Update()
     {
         if (hold) return;
@@ -109,9 +181,10 @@ public class MicroJornada : MonoBehaviour
         if (_st == null) return;
         // (2026-11-04) A LA HORA DE COMER, primero al MOSTRADOR por la bandeja y, al acabar, de vuelta a él a devolverla (MealRitual).
         AreaFunctionStation target = _block == "comida" && _counter != null && (_mealStage == 1 || _mealStage == 4) ? _counter : _st;
-        Vector3 to = _walk.Target(WorkSpotOf(target, transform.position));
+        Vector3 spot = MySpot(target), to = _walk.Target(spot);
         bool there = MicroMove.Step(transform, to, speed, Mathf.Max(0.5f, 1.6f * k));
-        if (!there && WalkWatch.AtPiece(transform, target.transform, 0.8f + 1.8f * k)) there = true;   // ya junto al mueble (×2): lo usa
+        // ya junto al mueble (×2): lo usa. (2026-12-07) Si comparte mueble, además cerca de SU sitio: si no, se paraba en el del otro.
+        if (!there && WalkWatch.AtPiece(transform, target.transform, 0.8f + 1.8f * k) && (SlotIn(target) == 0 || Flat(transform.position - spot) <= 0.5f * MicroBuildRules.PersonSpacing)) there = true;
         // Sin quedarse dando vueltas para siempre, pero a la medida del camino (WalkWatch): mientras se acerca, sigue; si se rinde, dice por qué.
         if (!there && _walk.GiveUp(transform, to, speed, 60f / Mathf.Clamp(k, 0.2f, 1f), out string why))
         {
@@ -134,9 +207,13 @@ public class MicroJornada : MonoBehaviour
         }
     }
 
+    int SlotIn(AreaFunctionStation st) => st != null && _slots.TryGetValue(st, out int s) ? s : 0;
+    static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
     void Choose(string block)
     {
         if (_st != null && _st.occupant == this) _st.occupant = null;
+        ReleaseAll();
         _block = block; _since = Time.time; _fn = null; _st = null; _arrivedAt = -1f; _walk.Reset();
         _site = block == "trabajo" ? work : block == "comida" ? (dine ?? work) : block == "practica" ? (practice ?? work) : (home ?? work);
         if (_site == null) return;
@@ -221,7 +298,7 @@ public class MicroJornada : MonoBehaviour
 
     void Say(string what) { if (_label != null) _label.text = $"{_name} · {what}"; }
 
-    void OnDisable() { if (_st != null && _st.occupant == this) _st.occupant = null; }
+    void OnDisable() { if (_st != null && _st.occupant == this) _st.occupant = null; ReleaseAll(); }
 
     /// <summary>Para las pruebas: elige ya lo del bloque <paramref name="block"/>.</summary>
     public void ChooseNow(string block) { if (_label == null) Start(); Choose(block); }

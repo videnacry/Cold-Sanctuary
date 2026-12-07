@@ -86,11 +86,11 @@ public class MuskNeedsTest : MonoBehaviour, ITestUnit
         while (worker == null && Time.realtimeSinceStartup < stop)
         {
             foreach (MicroJornada j in crew)
-                if (j.Station != null && Flat(j.transform.position - MicroJornada.WorkSpotOf(j.Station, j.transform.position)) < 1.0f) { worker = j; break; }
+                if (j.Station != null && Flat(j.transform.position - j.Spot) < 1.0f) { worker = j; break; }
             yield return null;
         }
         TestProbe.Check("[MIC-89] trabajan: a la hora de su turno llegan andando a su puesto de la nave (el de su oficio)", worker != null && (string.IsNullOrEmpty(worker.post) || worker.Station.name == worker.post),
-            worker != null ? $"«{worker.name}» en «{worker.Station.station}» ({worker.Doing})" : string.Join("; ", crew.Select(j => $"{j.name}: {(j.Station != null ? j.Station.station : "sin puesto")} a {(j.Station != null ? Flat(j.transform.position - MicroJornada.WorkSpotOf(j.Station, j.transform.position)) : -1f):0.0} m")));
+            worker != null ? $"«{worker.name}» en «{worker.Station.station}» ({worker.Doing})" : string.Join("; ", crew.Select(j => $"{j.name}: {(j.Station != null ? j.Station.station : "sin puesto")} a {(j.Station != null ? Flat(j.transform.position - j.Spot) : -1f):0.0} m")));
 
         // 2 · Comen, en la mesa alta con apoyos de abdomen.
         tc.SetHour(H(WorkRoster.FirstBlock + 0.05f));

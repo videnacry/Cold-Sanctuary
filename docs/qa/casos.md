@@ -329,6 +329,7 @@ En la prueba, el ID va al principio del texto del `TestProbe.Check`: `"[CV-03] �
 | MIC-97 | MIC | Omelek: los sitios con su nombre fijo (para los retos de CodeShip) y la historia de 8 pasos con objetivo | OmelekTest | 126 | M9 | — | docs/microcosmos/microcosmos-musk-historia.md; añadido el 2026-11-18 |
 | MIC-98 | MIC | Omelek: las seis necesidades en los contenedores y 0 faltas de las reglas de edificación | OmelekTest | 126 | M23, M26 | — | docs/microcosmos/microcosmos-musk-historia.md; añadido el 2026-11-18 |
 | MIC-99 | MIC | Musk recrea su historia (Berón 2026-11-18): cada fragmento en su lugar real y fechado, un barrio con todo el detalle (edificios, interiores, muebles, maquinaria, utensilios, calles, vegetación, animales) y la ciudad de fondo | — | — | — | PB-162 | añadido el 2026-11-18 |
+| MIC-100 | MIC | Hawthorne: cada personaje en su sitio: nadie a < 0,35 m de otro al cargar; los oficios de la nave en SU puesto y a ≥ 2 m; en la comida y en casa, los del mismo mueble repartidos (MicroJornada.SpotOf) | MuskPilotTest | 124 | — | PB-171 | prueba en vivo del 2026-12-07 (89 parejas a < 0,35 m en un punto); añadido el 2026-12-07 |
 
 ## HOS · Hospital
 

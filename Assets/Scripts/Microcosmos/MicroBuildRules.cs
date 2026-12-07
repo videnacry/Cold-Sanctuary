@@ -53,6 +53,11 @@ public static class MicroBuildRules
     public const float Street = 4f;
     /// <summary>Delante de cada puesto de trabajo, el sitio donde se pone el trabajador (fondo libre; 0,9 m → 0,6 m con s = 0,5).</summary>
     public const float WorkSpot = 1.2f * FolkScale;
+    /// <summary>(2026-12-07, prueba en vivo de Hawthorne: 89 parejas apiladas en un punto) SEPARACIÓN ENTRE PERSONAJES en su sitio: cada
+    /// uno con su sitio, a ≥ 2 m de cualquier otro (los que comparten mueble se reparten a su alrededor: <c>MicroJornada.SpotOf</c>).</summary>
+    public const float PersonSpacing = 2f;
+    /// <summary>Por debajo de esto, dos personajes se están atravesando (la prueba falla): el radio de la cápsula a escala humana.</summary>
+    public const float TooClose = 0.35f;
     /// <summary>P4 · ANCHO MÍNIMO DE PUERTA: el cuerpo recogido andando + 0,2 m (1,2 m con s = 0,5). Las reales más estrechas se ensanchan.</summary>
     public const float DoorWidth = TuckedWalkWidth + 0.2f;
     /// <summary>P4 · ALTO MÍNIMO DE PUERTA: el alto con las antenas (~2,1 × s) + 0,2 m (1,25 m con s = 0,5). El real siempre basta.</summary>

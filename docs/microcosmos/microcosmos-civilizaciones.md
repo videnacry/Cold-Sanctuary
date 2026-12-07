@@ -70,6 +70,13 @@ civilizada tiene una jornada por horas del reloj del juego (8–11 trabajo, 11�
 luego casa), con las funciones de **su** edificio (el cocinero en la cocina, el médico en el hospital) y la comida en el
 comedor/restaurante de la era. Va a su puesto, hace el gesto de la función y lo rotula («Soyer · Cocinar»).
 
+**Cada uno en su sitio** (2026-12-07; la prueba en vivo de Hawthorne halló 89 parejas a < 0,35 m: los 12 oficios de la nave
+apilados delante del primer mueble y cada pareja de vecinos una encima de otra). Al montar el pueblo, `CivicBuilder.SpreadFolk`
+pone a cada uno delante de **su** puesto (el de su oficio, `post`; si no tiene, los muebles del edificio por turno) y, si queda a
+menos de `MicroBuildRules.PersonSpacing` (2 m) de otro, en el hueco libre más cercano. En la jornada, quien comparte mueble
+reserva un número (`MicroJornada.Claim`): el 0 se pone delante; los demás, alrededor cada 2 m, solo en huecos sin nada sólido
+(`MicroJornada.SpotOf`). Prueba: MIC-100 en `MuskPilotTest` (falla si dos quedan a < `MicroBuildRules.TooClose`, 0,35 m).
+
 ## 3. El bloqueo de humanos
 
 Regla: **en un microcosmos solo hay cuerpos de insecto**. Un único guardián, `InsectOnly`

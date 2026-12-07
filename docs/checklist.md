@@ -13,6 +13,11 @@ Contexto de fondo: [`AUDIT-2026-07-09.md`](historial/AUDIT-2026-07-09.md), [`gap
 > **HECHO 2026-11-12 (#128, el refugio crece, rama claude/refugio-crece; solo código, sin probar en vivo):** cinco obras en orden (dormitorios, comedor y despensa, agua y aire para 24, invernadero, enfermería y taller) que hace el equipo del Marino con horas libres; cada una sube lo que aguanta el refugio y la autonomía de un mes (#125) se mantiene ([sitio-nuclear.md](areas/sitio-nuclear.md) §26).
 > - [ ] Probar 113 y, en vivo, ver el registro `[Refugio] Obra abierta` y sus turnos en la Línea.
 
+> **2026-12-07 (re-test de Hawthorne, MIC-100; solo código, sin probar en vivo):** 89 parejas de personajes a < 0,35 m (los 12 oficios de
+> la nave en un punto, las parejas de vecinos una encima de otra). Cada uno a su puesto (el de su oficio) y a ≥ 2 m; los que comparten
+> mueble se reparten alrededor (`MicroJornada.SpotOf`, `CivicBuilder.SpreadFolk`).
+> - [ ] Reconstruir Hawthorne y pasar MuskPilotTest (MIC-100) y MuskNeedsTest en vivo.
+
 > **REGLA (2026-11-10): toda petición de Berón se anota aquí el mismo día**, con su fecha y el doc o la regla a la que apunta. **Un
 > punto solo cuenta como hecho cuando se ha verificado en vivo**: programado y compilado es «sin verificar», no «hecho».
 > Auditoría completa: [`auditoria-peticiones.md`](historial/auditoria-peticiones.md).

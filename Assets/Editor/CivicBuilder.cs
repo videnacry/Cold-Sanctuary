@@ -89,6 +89,7 @@ internal static partial class CivicBuilder
         moved += Settle(t);
         foreach (AreaFunctionSite s in t.GetComponentsInChildren<AreaFunctionSite>(true)) { s.bodies = ""; Tag(s); }   // las etiquetas, ya con los muebles rehechos a la medida de cada hogar
         if (moved > 0 || fill > 0 || homes > 0 || civic > 0) Debug.Log($"[Eras] {display}: {moved} edificios corridos a un solar libre (paso de {MicroBuildRules.Street:0} m entre edificios), {civic} edificios del pueblo, {fill} casas de relleno, {homes} casas nuevas para familias; {Count(t)} edificios en total.");
+        SpreadFolk(t);   // (2026-12-07) cada uno en su sitio, a ≥ 2 m de los demás
         MicroBuildRules.Validate(t, $"{display} ({Eras.Format(Year)})");
         return n;
     }
@@ -723,6 +724,56 @@ internal static partial class CivicBuilder
         CubeInsect.WearShirt(g, Color.HSVToRGB(Mathf.Abs(name.GetHashCode() % 100) / 100f, 0.35f, 0.75f));
         var j = g.AddComponent<MicroJornada>(); j.work = work; j.role = role; j.dine = dine; j.practice = practice; j.home = home;
         return 1;
+    }
+
+    /// <summary>(2026-12-07; prueba en vivo de Hawthorne: 89 parejas a menos de 0,35 m, los 12 oficios de la nave en el mismo punto y cada
+    /// pareja de vecinos encima una de otra) CADA UNO EN SU SITIO: Worker los ponía a todos delante del PRIMER mueble de su edificio. Ahora,
+    /// al acabar el pueblo, cada uno va a SU puesto (el de su oficio, <c>MicroJornada.post</c>; si no tiene, los muebles del edificio por
+    /// turno) y, si lo comparte, a su sitio alrededor (<see cref="MicroJornada.SpotOf"/>, cada <see cref="MicroBuildRules.PersonSpacing"/> m);
+    /// si aun así queda a menos de 2 m de otro, al hueco libre más cercano en espiral. Devuelve cuántos tuvieron que buscar hueco.</summary>
+    internal static int SpreadFolk(Transform t)
+    {
+        Physics.SyncTransforms();
+        float gap = MicroBuildRules.PersonSpacing;
+        var placed = new List<Vector3>();
+        var perSite = new Dictionary<AreaFunctionSite, int>();
+        var perStation = new Dictionary<AreaFunctionStation, int>();
+        int searched = 0, total = 0;
+        bool Near(Vector3 p) { foreach (Vector3 q in placed) { Vector3 d = p - q; d.y = 0f; if (d.magnitude < gap - 0.01f) return true; } return false; }
+        foreach (MicroJornada j in t.GetComponentsInChildren<MicroJornada>(true))
+        {
+            if (j.follow != null || j.work == null) continue;
+            AreaFunctionStation st = null;
+            AreaFunctionStation[] sts = j.work.Stations;
+            if (!string.IsNullOrEmpty(j.post)) foreach (AreaFunctionStation s in sts) if (s != null && s.name == j.post) { st = s; break; }
+            if (st == null && sts.Length > 0) { perSite.TryGetValue(j.work, out int c); perSite[j.work] = c + 1; st = sts[c % sts.Length]; }
+            Vector3 pos;
+            if (st != null)
+            {
+                perStation.TryGetValue(st, out int slot); perStation[st] = slot + 1;
+                pos = MicroJornada.SpotOf(st, slot, st.transform.position - st.transform.forward);
+            }
+            else pos = j.work.transform.TransformPoint(new Vector3(0f, 0f, -2f));
+            Vector3 l = t.InverseTransformPoint(pos); l.y = 0f; pos = t.TransformPoint(l);
+            if (Near(pos))
+            {
+                searched++;
+                Vector3 best = pos; bool found = false;
+                for (int r = 1; r <= 10 && !found; r++)
+                    for (int a = 0; a < 6 * r && !found; a++)
+                    {
+                        float ang = a * Mathf.PI * 2f / (6 * r);
+                        Vector3 p = pos + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * gap * r;
+                        if (!Near(p) && MicroJornada.Free(p, null)) { best = p; found = true; }
+                    }
+                if (!found) Debug.LogWarning($"[Pueblos] «{j.name}» sin hueco libre a {gap:0} m de los demás junto a {(st != null ? st.name : j.work.title)}.");
+                pos = best;
+            }
+            j.transform.position = pos; placed.Add(pos); total++;
+        }
+        Physics.SyncTransforms();
+        Debug.Log($"[Pueblos] {total} personajes en su sitio (≥ {gap:0} m entre ellos); {searched} buscaron hueco al lado.");
+        return searched;
     }
 
     // Una PAREJA de especies distintas (con abuelos de otras especies), que tendrá hijos: el árbol que se mezcla.
