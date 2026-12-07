@@ -35,7 +35,7 @@ zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de Adelia y em
 
 Los datos no se escriben a mano: `tools/morfologia/regen.sh <clon de CodeShip>` ejecuta `export.ts` (con `tsx`) sobre la
 librería de CodeShip y `gen.py` escribe los dos `*.Data.cs` (una línea por registro, campos con «|»). Los insecto-humanos
-(plan `insecto-humano`) no se exportan: son del lote M8. Los archivos de `tools/morfologia/` se añaden con `git add -f`
+(plan `insecto-humano`, lote M8) van a `MorphLibrary.Humanoid.Data.cs` y sus tareas a `MorphHumanoid.Data.cs`. Los archivos de `tools/morfologia/` se añaden con `git add -f`
 (la lista blanca del `.gitignore` solo deja `tools/*.py|sh`).
 
 ## Decisiones del port
@@ -44,8 +44,8 @@ librería de CodeShip y `gen.py` escribe los dos `*.Data.cs` (una línea por reg
   componen Rx·Ry·Rz (`MorphLibrary.Rot`). El rumbo de los actores, en orden YXZ.
 - **Todo opaco** (regla del proyecto): las alas membranosas van en un tono aclarado; el agua es un fondo azul con el borde de
   su superficie, no un volumen translúcido. Materiales de `CubeCreature.Mat`.
-- **Convive con `InsectMorphology`** (fichas de los insectos del microcosmos y su galería de insecto-humanos): el lote M8
-  pasará los insecto-humanos a esta librería y entonces se retira lo duplicado.
+- **Convive con `InsectMorphology`** (fichas de los insectos del microcosmos): el lote M8 pone los insecto-humanos de esta
+  librería en lugar del centauro donde la especie lo tiene ([insecto-humanos-erguidos.md](insecto-humanos-erguidos.md)).
 - Los cuerpos blandos (el pulpo) van en esferas, como los elipsoides de CodeShip; lo demás en cubos.
 - Las fuentes de cada medida y conducta se ven en la Ficha con su etiqueta [real]/[supuesto].
 
@@ -60,6 +60,6 @@ librería de CodeShip y `gen.py` escribe los dos `*.Data.cs` (una línea por reg
 ## Pendiente
 
 - Usar la librería en las escenas del santuario (CodeShip T9b: cerca el esqueleto, lejos la figura simple) y en el s3 (M10).
-- Los insecto-humanos sobre esta librería (M8).
+- Los insecto-humanos sobre esta librería: hechos en M8 ([insecto-humanos-erguidos.md](insecto-humanos-erguidos.md)).
 - El pulpo: aquí solo el adulto de la galería (esqueleto de los datos, posturas de `posePulpo` en `MorphGestures.Octopus.cs`) para sus 7 conductas; las proporciones por edad y el cuerpo del miembro vivo son de M2 (`GiantOctopusBody`, PR #342). Si ambos se quedan, unificar las posturas en uno.
 - Fase 2: las mismas especies en Blender con los mismos huesos (los ids sirven de nombres del rig).

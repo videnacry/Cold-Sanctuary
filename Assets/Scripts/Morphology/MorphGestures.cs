@@ -38,9 +38,8 @@ public static partial class MorphGestures
     {
         var p = new MorphPose();
         float tt = t * tempo;
-        // Los insecto-humanos hacen sus tareas (poseTarea de insecto-humano-tareas.ts): lo porta el lote M8. Mientras,
-        // la calma de su rama de insecto (lo que no tenga rango no se mueve).
-        if (m.plan == "insecto-humano") { Insect(m, "calma", tt, p); return p.Clamp(m); }
+        // Los insecto-humanos hacen sus tareas (MorphHumanoid, lote M8): andar erguido, coger, enseñar, Tadasana, volar.
+        if (m.plan == "insecto-humano") return MorphHumanoid.Pose(m, MorphHumanoid.TaskOfGesture(pedido), tt);
         string g = GestureOf(m, pedido);
         // Las ninfas andan, comen y se alertan como su adulto (con sus patas); larvas y pupas, a su manera (Phases).
         if (m.plan == "insecto" || (m.phase != null && m.phase.stage == "ninfa")) Insect(m, g, tt, p);

@@ -9,7 +9,8 @@ using UnityEngine;
 /// «Conductas (n)» la fila de sus conductas, con la escena entera (MorphBehaviourStage) y el rótulo del momento;
 /// «Huesos» marca cada articulación; «Ficha» lista sus medidas con su etiqueta [real]/[supuesto], o, en una conducta, su
 /// descripción, fuente, reparto (papel, qué es, tamaño y fuente) y momentos. La cámara gira alrededor con el botón
-/// izquierdo (o las flechas) y se acerca con la rueda (o +/−). Escena: Tools/Cold Sanctuary/Build Galería de morfología.
+/// izquierdo (o las flechas) y se acerca con la rueda (o +/−). En cada insecto adulto, «Insecto-humano» lo pone erguido
+/// (lote M8, MorphHumanoid) con sus tareas en una fila (las de yoga en azul); «Insecto» lo devuelve. Escena: Tools/Cold Sanctuary/Build Galería de morfología.
 /// Prueba: [TEST] Morfologia en la consola al empezar (cuenta especies, huesos y conductas, y pone cada pose una vez).
 /// </summary>
 public class MorphGallery : MonoBehaviour
@@ -24,7 +25,8 @@ public class MorphGallery : MonoBehaviour
     MorphFigure _fig;
     MorphBehaviourStage _stage;
     string _gesture = "calma", _behaviour;
-    bool _joints, _sheet, _showBehaviours, _showFilters;
+    bool _joints, _sheet, _showBehaviours, _showFilters, _human;
+    string _task = "tadasana";
     List<MorphLibrary.Species> _list = new List<MorphLibrary.Species>();
     Camera _cam;
     float _yaw = 35f, _pitch = 18f, _dist = 6f;
@@ -86,9 +88,12 @@ public class MorphGallery : MonoBehaviour
         var s = MorphLibrary.Get(id) ?? (_list.Count > 0 ? _list[0] : null);
         if (s == null) return;
         speciesId = s.id; _behaviour = null;
-        _fig = MorphFigure.Create(s.id, transform, length);
+        var human = _human ? MorphLibrary.HumanoidOf(s.id) : null;
+        if (human == null) _human = false;
+        _fig = MorphFigure.Create(human ?? s, transform, length);
         _gesture = MorphGestures.GestureOf(s, _gesture);   // el que tiene (o el más cercano): su botón queda marcado
         _fig.gesture = _gesture;
+        if (human != null) { _fig.task = _task; _fig.exactTasks = true; }   // el insecto-humano hace su tarea (yoga, andar, coger…)
         _fig.ShowJoints(_joints);
         Frame(new Vector3(0f, length * 0.4f, 0f), length * 2.6f);
     }
@@ -157,10 +162,14 @@ public class MorphGallery : MonoBehaviour
         _sheet = GUILayout.Toggle(_sheet, "Ficha", "Button", GUILayout.Height(32));
         _showFilters = GUILayout.Toggle(_showFilters, "Filtros", "Button", GUILayout.Height(32));
         GUILayout.EndHorizontal();
+        // El insecto-humano erguido (lote M8): dos piernas y cuatro brazos con mano.
+        if (MorphLibrary.HumanoidOf(s.id) != null && GUILayout.Button(_human ? "Insecto" : "Insecto-humano", GUILayout.Height(32)))
+        { _human = !_human; _showBehaviours = false; Show(s.id); }
 
         if (_showFilters) Filters();
 
-        if (!_showBehaviours)
+        if (!_showBehaviours && _human) Tasks();
+        else if (!_showBehaviours)
         {
             GUILayout.BeginHorizontal();
             int n = 0;
@@ -183,9 +192,33 @@ public class MorphGallery : MonoBehaviour
             if (_stage != null && !string.IsNullOrEmpty(_stage.Moment)) GUILayout.Box(_stage.Moment);
         }
 
-        if (_sheet) GUILayout.Label(_stage != null ? BehaviourSheet(_stage.Behaviour) : SpeciesSheet(s), new GUIStyle(GUI.skin.box) { wordWrap = true, alignment = TextAnchor.UpperLeft, richText = true });
+        if (_sheet) GUILayout.Label(_stage != null ? BehaviourSheet(_stage.Behaviour) : _human && _fig != null ? SpeciesSheet(_fig.Species) + TaskSheet(_task) : SpeciesSheet(s), new GUIStyle(GUI.skin.box) { wordWrap = true, alignment = TextAnchor.UpperLeft, richText = true });
         GUILayout.EndScrollView();
         GUILayout.EndArea();
+    }
+
+    /// <summary>La fila de tareas del insecto-humano: las de yoga en azul.</summary>
+    void Tasks()
+    {
+        GUILayout.BeginHorizontal();
+        int n = 0;
+        Color bg = GUI.backgroundColor;
+        foreach (var t in MorphHumanoid.Tasks)
+        {
+            if (n++ % 4 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
+            GUI.backgroundColor = t.IsYoga ? new Color(0.45f, 0.65f, 1f) : bg;
+            if (GUILayout.Toggle(_task == t.id, t.shortName, "Button", GUILayout.Height(32)) && _task != t.id) { _task = t.id; if (_fig) _fig.task = t.id; }
+        }
+        GUI.backgroundColor = bg;
+        GUILayout.EndHorizontal();
+        var cur = MorphHumanoid.TaskOf(_task);
+        if (cur != null) GUILayout.Box($"{cur.name}: {cur.does}");
+    }
+
+    static string TaskSheet(string id)
+    {
+        var t = MorphHumanoid.TaskOf(id);
+        return t == null ? "" : $"<b>Tarea: {t.name}</b> ({(t.IsYoga ? "yoga" : "tarea")}, apoyo {t.support})\n{t.does}\n{Tag(t.source)} {t.source.text}\n";
     }
 
     void Filters()

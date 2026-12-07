@@ -13,6 +13,8 @@ public class MorphFigure : MonoBehaviour
 {
     public string speciesId;
     public string gesture = "calma";
+    /// <summary>Insecto-humano (lote M8): la tarea que hace (MorphHumanoid.Tasks: yoga, andar-erguido, coger…); vacío = su gesto.</summary>
+    public string task = "";
     public float tempo = 1f;
     public bool animate = true;
     public float timeOffset;
@@ -107,9 +109,16 @@ public class MorphFigure : MonoBehaviour
     /// <summary>Una acción de conducta (dormir, mamar, incubar…) t segundos después de empezarla.</summary>
     public void PlayAction(string action, float t) => Apply(MorphActions.PoseAction(_m, action, t));
 
+    /// <summary>Una tarea del insecto-humano (yoga, andar erguido, coger, señalar, comer, dormir, volar…) en el instante t (s).</summary>
+    public void PlayTask(string id, float t) => Apply(exactTasks ? MorphHumanoid.Pose(_m, id, t * tempo) : MorphHumanoid.CachedPose(_m, id, t * tempo));
+    /// <summary>La galería calcula cada fotograma; en las escenas, la pose en caché (W5).</summary>
+    public bool exactTasks;
+
     void Update()
     {
-        if (animate && _m != null) Play(gesture, Time.time + timeOffset);
+        if (!animate || _m == null) return;
+        if (!string.IsNullOrEmpty(task) && _m.plan == "insecto-humano") PlayTask(task, Time.time + timeOffset);
+        else Play(gesture, Time.time + timeOffset);
     }
 
     /// <summary>Enseña las articulaciones (un punto rojo en cada una), como el botón «Huesos» de la galería.</summary>

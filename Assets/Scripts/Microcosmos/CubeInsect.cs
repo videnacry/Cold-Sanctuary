@@ -12,6 +12,9 @@ using UnityEngine;
 ///   trocánter en la fase de vuelo de cada pata).
 /// La forma es visual: el cuerpo físico (collider, Anima, NavMeshAgent) sigue siendo el del anfitrión.
 /// Los MIRMIDONES (las hormigas humanas del microcosmos, DressMyrmidon) son bípedos y con cara, pero con antena acodada y patas de hormiga.
+/// Lote M8: las especies con insecto-humano en la librería de morfología (hormiga, mantis, langosta, mariquita, pelotero,
+/// abeja) ya no se yerguen como centauro: InsectHumanForm pone la figura erguida (dos piernas, cuatro brazos con mano)
+/// cuando la mente manda; CubeInsect queda como el cuerpo animal a seis patas y para las especies que aún no lo tienen.
 /// </summary>
 public partial class CubeInsect : MonoBehaviour
 {
@@ -23,6 +26,8 @@ public partial class CubeInsect : MonoBehaviour
     /// <summary>0 = tranquilo (erguido, centauro, con brazos) · 1 = el cuerpo manda (a todas las patas). Lo puede fijar la conducta (miedo, hambre…); si no, se deduce de la velocidad.</summary>
     public float agitation = -1f;   // −1 = automático (por la velocidad)
     float _calm = 1f;
+    /// <summary>1 = erguido (la mente manda), 0 = a todas las patas. InsectHumanForm cambia al insecto-humano por encima de 0,5.</summary>
+    public float Calm => _calm;
     Lucidity _lucidity; bool _lucidityChecked;
     readonly List<Leg> _legs = new List<Leg>();
     readonly List<(Transform t, int side, bool arm)> _limbs = new List<(Transform, int, bool)>();
@@ -70,6 +75,9 @@ public partial class CubeInsect : MonoBehaviour
         else if (phase == Metamorphosis.Phase.Nymph) ci = Build(host, InsectMorphology.Wingless(sp), body, length);
         else ci = Build(host, sp, body, length);
         ci.species = species; ci.tint = body; ci.lengthL = adult; ci._shown = phase; ci.female = female;
+        // Lote M8: el adulto con insecto-humano en la librería se yergue sobre dos piernas con cuatro brazos (InsectHumanForm),
+        // no como centauro; se apunta aquí qué es cuerpo, antes de la ropa.
+        InsectHumanForm.Attach(ci, species, phase == Metamorphosis.Phase.Adult && sp.fx == null);
         return ci;
     }
 

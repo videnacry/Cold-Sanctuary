@@ -5,7 +5,7 @@ using UnityEngine;
 /// CINEMÁTICA DIRECTA de la librería de morfología (portada de CodeShip `morfologia/insecto-humano.ts`: `euler`, `marcos`,
 /// `bloquesMundo`, `suelo`): la misma composición que la figura (nodo en `at`, girado en reposo + giro; bloque en
 /// `center`), con Euler XYZ de three.js (R = Rx·Ry·Rz). Matemática pura (sin Transform), para calcular dónde queda el
-/// suelo de una pose (la marmota erguida) y, en el lote M8, el apoyo de los insecto-humanos.
+/// suelo de una pose (la marmota erguida) y el apoyo y el equilibrio de los insecto-humanos (lote M8, MorphHumanoid).
 /// </summary>
 public static class MorphKinematics
 {
@@ -24,6 +24,20 @@ public static class MorphKinematics
             m3 = A.m3 * B.m0 + A.m4 * B.m3 + A.m5 * B.m6, m4 = A.m3 * B.m1 + A.m4 * B.m4 + A.m5 * B.m7, m5 = A.m3 * B.m2 + A.m4 * B.m5 + A.m5 * B.m8,
             m6 = A.m6 * B.m0 + A.m7 * B.m3 + A.m8 * B.m6, m7 = A.m6 * B.m1 + A.m7 * B.m4 + A.m8 * B.m7, m8 = A.m6 * B.m2 + A.m7 * B.m5 + A.m8 * B.m8,
         };
+        /// <summary>Aᵀ·B (`mulT` de insecto-humano-tareas.ts).</summary>
+        public static R3 TMul(R3 A, R3 B) => new R3
+        {
+            m0 = A.m0 * B.m0 + A.m3 * B.m3 + A.m6 * B.m6, m1 = A.m0 * B.m1 + A.m3 * B.m4 + A.m6 * B.m7, m2 = A.m0 * B.m2 + A.m3 * B.m5 + A.m6 * B.m8,
+            m3 = A.m1 * B.m0 + A.m4 * B.m3 + A.m7 * B.m6, m4 = A.m1 * B.m1 + A.m4 * B.m4 + A.m7 * B.m7, m5 = A.m1 * B.m2 + A.m4 * B.m5 + A.m7 * B.m8,
+            m6 = A.m2 * B.m0 + A.m5 * B.m3 + A.m8 * B.m6, m7 = A.m2 * B.m1 + A.m5 * B.m4 + A.m8 * B.m7, m8 = A.m2 * B.m2 + A.m5 * B.m5 + A.m8 * B.m8,
+        };
+        /// <summary>Euler XYZ de la matriz (como `Euler.setFromRotationMatrix` de three.js; `aEuler`).</summary>
+        public Vector3 ToEuler()
+        {
+            float y = Mathf.Asin(Mathf.Clamp(m2, -1f, 1f));
+            if (Mathf.Abs(m2) < 0.9999999f) return new Vector3(Mathf.Atan2(-m5, m8), y, Mathf.Atan2(-m1, m0));
+            return new Vector3(Mathf.Atan2(m7, m4), y, 0f);
+        }
         /// <summary>R·v (`aplica`).</summary>
         public Vector3 Apply(Vector3 v) => new Vector3(m0 * v.x + m1 * v.y + m2 * v.z, m3 * v.x + m4 * v.y + m5 * v.z, m6 * v.x + m7 * v.y + m8 * v.z);
     }
@@ -70,6 +84,22 @@ public static class MorphKinematics
             r.Add(new WorldBlock { id = h.id, center = c, vol = ala ? 0f : t.x * t.y * t.z, corners = corners });
         }
         return r;
+    }
+
+    /// <summary>El centro de masa: todos los bloques con la misma densidad, las alas no pesan (`centroDeMasa`).</summary>
+    public static Vector3 CenterOfMass(List<WorldBlock> bs)
+    {
+        float v = 0f; Vector3 c = Vector3.zero;
+        foreach (var b in bs) { v += b.vol; c += b.vol * b.center; }
+        return v > 0f ? c / v : c;
+    }
+
+    /// <summary>Lo más bajo de los bloques cuyo id cumple <paramref name="match"/> (+∞ si no hay ninguno).</summary>
+    public static float Lowest(List<WorldBlock> bs, System.Func<string, bool> match)
+    {
+        float y = float.PositiveInfinity;
+        foreach (var b in bs) if (match(b.id)) foreach (var e in b.corners) if (e.y < y) y = e.y;
+        return y;
     }
 
     /// <summary>Lo más bajo del cuerpo, y (`suelo`).</summary>

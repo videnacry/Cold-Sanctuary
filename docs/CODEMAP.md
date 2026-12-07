@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1080 tipos._
+_Total: 1085 tipos._
 
 
 ## Animals
@@ -622,6 +622,8 @@ _Total: 1080 tipos._
 - **InsectCast** (class) — `Assets/Scripts/Microcosmos/InsectCast.cs` — EL INSECTO DE CADA PERSONAJE (docs/microcosmos/microcosmos-civilizaciones.md §5).
 - **InsectForm** (class) — `Assets/Scripts/Microcosmos/InsectForm.cs` — Recuerda qué se ocultó del cuerpo humano para devolvérselo (), y (2026-11-18) lo que se encogió al entrar con el cuerpo de insecto a la mitad (:
 - **InsectGenealogy** (class) — `Assets/Scripts/Microcosmos/InsectGenealogy.cs` — REPRODUCCIÓN ENTRE ESPECIES (docs/microcosmos/microcosmos-civilizaciones.md §7; Berón 2026-11-01:
+- **InsectHumanForm** (class) — `Assets/Scripts/Microcosmos/InsectHumanForm.cs` — EL INSECTO-HUMANO ERGUIDO en el microcosmos (lote M8, PB-171; docs/sistemas/insecto-humanos-erguidos.md).
+- **InsectHumanTest** (class) — `Assets/Scripts/Tests/InsectHumanTest.cs` — PRUEBA DE LOS INSECTO-HUMANOS ERGUIDOS (grupo 165; lote M8, docs/sistemas/insecto-humanos-erguidos.md; la de CodeShip, insecto-humano.test.ts).
 - **InsectMorphology** (class) — `Assets/Scripts/Microcosmos/InsectMorphology.Fauna.cs` — FAUNA DE CADA ERA (Berón, 2026-10-24:
 - **InsectMorphology** (class) — `Assets/Scripts/Microcosmos/InsectMorphology.cs` — MORFOLOGÍA de los artrópodos del microcosmos, tal cual docs/sistemas/insect-morphology.md:
 - **InsectOnly** (class) — `Assets/Scripts/Microcosmos/InsectOnly.cs` — EL BLOQUEO DE HUMANOS (docs/microcosmos/microcosmos-civilizaciones.md §3; Berón 2026-11-01:
@@ -770,8 +772,11 @@ _Total: 1080 tipos._
 - **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.More.cs` — LOS GESTOS DE T19b (portado de CodeShip `morfologia/gestos-mas.ts`):
 - **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.Phases.cs` — LOS GESTOS DE LARVAS Y PUPAS (portado de CodeShip `morfologia/insecto-fases.ts`, `gestoFase`).
 - **MorphGestures** (class) — `Assets/Scripts/Morphology/MorphGestures.cs` — LOS GESTOS (lote M7; portado de CodeShip `morfologia/gestos.ts`):
+- **MorphHumanoid** (class) — `Assets/Scripts/Morphology/MorphHumanoid.Data.cs`
+- **MorphHumanoid** (class) — `Assets/Scripts/Morphology/MorphHumanoid.cs` — LAS TAREAS DE LOS INSECTO-HUMANOS (lote M8, PB-171; portado de CodeShip `morfologia/insecto-humano-tareas.ts` @ 85f426f; doc docs/sistemas/insecto-humanos-erguidos.md).
 - **MorphKinematics** (class) — `Assets/Scripts/Morphology/MorphKinematics.cs` — CINEMÁTICA DIRECTA de la librería de morfología (portada de CodeShip `morfologia/insecto-humano.ts`:
 - **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.Data.cs`
+- **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.Humanoid.Data.cs`
 - **MorphLibrary** (class) — `Assets/Scripts/Morphology/MorphLibrary.cs` — LIBRERÍA DE MORFOLOGÍA POR ESPECIE (lote M7, PB-171; portada de CodeShip `fauna/data/morfologia/*`, doc docs/sistemas/morfologia-especies.md).
 - **MorphPose** (class) — `Assets/Scripts/Morphology/MorphPose.cs` — Una POSE de la librería de morfología (lote M7; `Pose` de CodeShip `morfologia/gestos.ts`):
 - **MorphShapes** (class) — `Assets/Scripts/Morphology/MorphShapes.cs` — LAS FORMAS SIMPLES Y EL MEDIO de las conductas (lote M7; `formaMalla` y `medio` de CodeShip `morfologia-escena.ts`), en CUBOS al estilo del juego:
