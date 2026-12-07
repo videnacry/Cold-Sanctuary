@@ -162,6 +162,11 @@ public class VirtualizationMachine : MonoBehaviour, IInteractable
         ("Sala de asambleas", "Simulación: el Congreso de los Diputados: la moción de censura de 2018", "Microcosmos_PedroSanchez"),
         ("Sala de asambleas", "Simulación: Lincoln en Gettysburg (1863)", "Microcosmos_Lincoln"),
         ("Sala de asambleas", "Simulación: la Feria de las Hazañas de presidentes", "Microcosmos_Hazanas"),
+        // LOS MICROCOSMOS GRIEGOS (docs/microcosmos/microcosmos-grecia.md): la Academia abre la República; el Liceo, el último viaje.
+        ("Aula", "Simulación: la Academia de Platón (Atenas, 360 a. C.)", GreekMicrocosmos.Academia),
+        ("Aula", "Simulación: la República de Platón, Calípolis (en su mente)", GreekMicrocosmos.Republica),
+        ("Sala de asambleas", "Simulación: la República de Platón, Calípolis (en su mente)", GreekMicrocosmos.Republica),
+        ("Aula", "Simulación: el Liceo de Aristóteles y la Ética (330 a. C.)", GreekMicrocosmos.Liceo),
         // LOS FAMOSOS (docs/microcosmos/microcosmos-famosos.md): una historia de su vida pública, en su pueblo real.
         ("Sala de Yoga", "Simulación: Sadhguru en Velliangiri: el Dhyanalinga (1999)", "Microcosmos_Sadhguru"),
         (LaunchSite.ControlArea, "Simulación: Elon Musk en Hawthorne: el Falcon 1 llega a órbita (2008)", "Microcosmos_ElonMusk"),

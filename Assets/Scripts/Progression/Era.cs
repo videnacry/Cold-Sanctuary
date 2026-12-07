@@ -96,6 +96,9 @@ public static class Eras
             case "Berna":                 return (1905, "Berna (Albert Einstein, el año milagroso)");
             case "Pasadena":              return (1953, "Pasadena y Argonne (Clair C. Patterson)");
             case "Chernóbil":             return (1986, "Prípiat y la central de Chernóbil (Alekséi Ananenko y su escuadrón)");
+            case "Academia":              return (-360, "La Academia de Atenas (Platón y sus discípulos)");
+            case "Calípolis":             return (-375, "Calípolis, la ciudad de la República (en la mente de Platón; ficción)");
+            case "Liceo":                 return (-330, "El Liceo de Atenas (Aristóteles y la Ética a Nicómaco)");
             case "Palenque":              return (683, "Lakamha' (Palenque), Chiapas: la muerte y el renacer de K'inich Janaab Pakal");
             case "Velliangiri":           return (1999, "Isha Yoga Center, al pie de los montes Velliangiri (Coimbatore): Sadhguru y el Dhyanalinga");
             case "Hawthorne":             return (2008, "La fábrica de SpaceX en Hawthorne, California (Elon Musk y el cuarto Falcon 1)");

@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M5: microcosmos griegos portados de CodeShip (Academia de Platón, la República/Calípolis y el Liceo de Aristóteles): 25 retos de ordenar con fuente, 4 diálogos, catálogo griego y casa de Olinto; escenas por generar en el PC.
 - PB-171 M4: duelo amistoso (de CodeShip): jugar con ballena, orca, morsa y oso polar hasta vincularlas; superarlas abre al jugador el santuario siguiente (prueba 156).
 - PB-171 M1: base común de los animales miembros del santuario (`AnimalMember`, guardado, su día en el reparto), portada de CodeShip.
 - PB-171: plan para migrar la ola de diciembre de CodeShip (pulpo, santuario 3, iniciación por pasos…) en 12 lotes paralelos.

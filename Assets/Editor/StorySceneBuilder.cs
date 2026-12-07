@@ -40,6 +40,11 @@ public static partial class StorySceneBuilder
         // LA HISTORIA MAYA (StorySceneBuilder.Maya.cs, docs/microcosmos/microcosmos-maya-pakal.md): Pakal de Palenque, sobre el Huerto (la milpa) mientras
         // falta su piso representativo (MicroFloors: «Templo de los antepasados»).
         ("Garden_Area", "Palenque", "Microcosmos_Pakal", new Color(0.55f, 0.7f, 0.45f), new System.Func<Transform, int>(Pakal)),
+        // LOS MICROCOSMOS GRIEGOS (StorySceneBuilder.Grecia.cs, docs/microcosmos/microcosmos-grecia.md; CodeShip M5): la Academia y el Liceo en el Aula,
+        // la República (Calípolis) en la Sala de asambleas.
+        ("Classroom_Area", "Academia", GreekMicrocosmos.Academia, new Color(0.86f, 0.8f, 0.66f), new System.Func<Transform, int>(GrAcademia)),
+        ("Assembly_Area", "Calípolis", GreekMicrocosmos.Republica, new Color(0.86f, 0.8f, 0.66f), new System.Func<Transform, int>(GrRepublica)),
+        ("Classroom_Area", "Liceo", GreekMicrocosmos.Liceo, new Color(0.86f, 0.8f, 0.66f), new System.Func<Transform, int>(GrLiceo)),
         // LA TANDA 3 (Assets/Editor/Historias/, docs/microcosmos/microcosmos-historias-3.md): cada historia en su archivo, con su pueblo y su bioma.
         ("VehicleWorkshop_Area", "Chimbacalle", "Microcosmos_EloyAlfaro", new Color(0.6f, 0.55f, 0.5f), new System.Func<Transform, int>(EloyAlfaro)),
         ("Infirmary_Area", "Lagunillas", "Microcosmos_Galvarino", new Color(0.55f, 0.65f, 0.45f), new System.Func<Transform, int>(Galvarino)),
@@ -97,6 +102,9 @@ public static partial class StorySceneBuilder
         ["Pasadena"] = ("1953", 10.0f),   // la mañana en el laboratorio limpio
         ["Chernóbil"] = ("principios de mayo de 1986", 22.0f),   // de noche, en el sótano del bloque 4
         ["Palenque"] = ("28 de agosto de 683 (9.12.11.5.18 en la Cuenta Larga)", 7.0f),   // el amanecer del día en que muere Pakal
+        ["Academia"] = ("verano de ~360 a. C.", 6.0f),   // el alba: el reloj de agua de Platón silba y empieza la lección
+        ["Calípolis"] = ("hacia 375 a. C., en la mente de Platón", 10.0f),   // la ciudad del libro (ficción)
+        ["Liceo"] = ("~330 a. C.", 9.0f),   // la mañana: el paseo por el perípato
         ["Chimbacalle"] = ("25 de junio de 1908", 10.0f),   // la mañana en que llega el tren (hora representativa)
         ["Lagunillas"] = ("noviembre de 1557 (primavera austral)", 9.0f),   // antes de Millarapue; hora representativa
         ["Cajamarca"] = ("15 de noviembre de 1532", 15.0f),   // la tarde en que los enviados llegan a Pultumarca

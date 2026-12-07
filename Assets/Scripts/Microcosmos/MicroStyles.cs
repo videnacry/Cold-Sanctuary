@@ -279,7 +279,7 @@ public static partial class MicroStyles
         {
             case "Mesopotamia": return Region.Mesopotamia;
             case "Kapilavastu": case "Patanjali": return Region.SurAsia;
-            case "Egina": case "Crotona": case "Alejandría": return Region.Egeo;   // Alejandría: la ciudad griega de los Ptolomeos
+            case "Egina": case "Crotona": case "Alejandría": case "Academia": case "Calípolis": case "Liceo": return Region.Egeo;   // Alejandría: la ciudad griega de los Ptolomeos
             case "Menfis": return Region.Egipto;
             case "Bagdad": return Region.Islam;
             case "Escútari": return Region.Otomano;

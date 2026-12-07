@@ -156,6 +156,9 @@ public static class CodeChallenges
                 explain = "El 28 de septiembre de 2008 el cuarto Falcon 1 siguió esta secuencia y puso en órbita su carga de prueba de 165 kg (RatSat): el primer cohete de combustible líquido de financiación privada en llegar a órbita.",
             },
         });
+
+        // ══ LOS MICROCOSMOS GRIEGOS · Academia, República y Liceo (CodeChallenges.Grecia.cs, docs/microcosmos/microcosmos-grecia.md) ═════════
+        GreekMicrocosmos.AddSpecs(Add);
     }
 
     static void Add(Spec s) { _specs.Add(s); _all.Add(s.exercise); }

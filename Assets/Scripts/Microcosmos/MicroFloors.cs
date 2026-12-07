@@ -60,6 +60,10 @@ public static class MicroFloors
         M("Pasadena", "Chemistry_Area", "Patterson y la edad de la Tierra: el laboratorio de química"),
         M("Chernóbil", "NuclearPower_Area", "Ananenko y su escuadrón en el bloque 4: la central nuclear"),
         M("Palenque", "Garden_Area", "Pakal, el rey que renace como el maíz (la milpa)", "Templo de los antepasados (memoria, rito y duelo)"),
+        // Los microcosmos griegos (docs/microcosmos/microcosmos-grecia.md)
+        M("Academia", "Classroom_Area", "la Academia de Platón: la escuela, el Museo y la exedra (el Aula)"),
+        M("Calípolis", "Assembly_Area", "la República de Platón: la ciudad justa, el consejo y la caverna (la Sala de asambleas)"),
+        M("Liceo", "Classroom_Area", "el Liceo de Aristóteles: la biblioteca, el perípato y la Ética (el Aula)"),
         // Las historias de la tanda 3 (docs/microcosmos/microcosmos-historias-3.md)
         M("Chimbacalle", "VehicleWorkshop_Area", "Alfaro y el tren Guayaquil–Quito: locomotoras y mecánica", "Estación de ferrocarril y transporte"),
         M("Lagunillas", "Infirmary_Area", "Galvarino: curarse, volver con los suyos y seguir; la machi y el lawen, el hospital"),

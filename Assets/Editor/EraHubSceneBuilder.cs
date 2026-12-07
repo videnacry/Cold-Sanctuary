@@ -36,6 +36,10 @@ public static class EraHubSceneBuilder
         ("Microcosmos_Tregua1914", "Tregua 1914", "la tregua de Navidad"),
         ("Microcosmos_BruceLee", "Bruce Lee", "Bruce Lee: del Wing Chun al Jeet Kune Do (sé agua)"),
         ("Microcosmos_Pakal", "Palenque", "Pakal de Palenque: el rey que renace como el maíz (683)"),
+        // Los microcosmos griegos (docs/microcosmos/microcosmos-grecia.md)
+        (GreekMicrocosmos.Academia, "Academia", "La Academia de Platón (360 a. C.)"),
+        (GreekMicrocosmos.Republica, "Calípolis", "La República de Platón: Calípolis"),
+        (GreekMicrocosmos.Liceo, "Liceo", "El Liceo de Aristóteles y la Ética (330 a. C.)"),
         // La tanda 3 (docs/microcosmos/microcosmos-historias-3.md)
         ("Microcosmos_EloyAlfaro", "Chimbacalle", "Eloy Alfaro y el tren de Guayaquil a Quito (1908)"),
         ("Microcosmos_Galvarino", "Lagunillas", "Galvarino vuelve con su gente (1557)"),
