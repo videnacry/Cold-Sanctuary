@@ -1,0 +1,10 @@
+using System; using System.Linq; using System.Text; using System.Globalization;
+static class Drive { static void Main(string[] a){ CultureInfo.CurrentCulture=CultureInfo.InvariantCulture; var sb=new StringBuilder("{");
+ bool first=true;
+ foreach(var m in MorphLibrary.Humanoids) foreach(var t in MorphHumanoid.Tasks) foreach(float tt in new[]{0f,1.3f,5f,11.7f}) {
+  var p=MorphHumanoid.Pose(m,t.id,tt); if(!first) sb.Append(","); first=false;
+  sb.Append($"\"{m.id}|{t.id}|{tt}\":{{\"y\":{p.y:R},\"pitch\":{p.pitch:R},\"roll\":{p.roll:R},\"giro\":{{");
+  sb.Append(string.Join(",",p.rot.Select(kv=>$"\"{kv.Key}\":[{kv.Value.x:R},{kv.Value.y:R},{kv.Value.z:R}]"))); sb.Append("}}"); }
+ sb.Append(",\"_speed\":{"+string.Join(",",MorphLibrary.Humanoids.Select(m=>$"\"{m.id}\":{MorphHumanoid.WalkSpeed(m):R}"))+"}");
+ sb.Append(",\"_seat\":{"+string.Join(",",MorphLibrary.Humanoids.Select(m=>$"\"{m.id}\":{MorphHumanoid.Seat(m).x:R}"))+"}");
+ sb.Append("}"); System.IO.File.WriteAllText("cs.json",sb.ToString()); Console.WriteLine(MorphLibrary.Humanoids.Count+" humanoides, "+MorphHumanoid.Tasks.Count+" tareas"); } }

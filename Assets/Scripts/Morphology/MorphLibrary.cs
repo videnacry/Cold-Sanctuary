@@ -17,7 +17,7 @@ using UnityEngine;
 /// Los datos (83 especies: s1 con morsa, lobo, zorro, liebre, reno, buey almizclero y pingüinos; s3: 17 insectos de la
 /// nave, 18 de fuera y 30 fases) están en MorphLibrary.Data.cs, GENERADO por tools/morfologia/gen.py; cada medida lleva su
 /// fuente con etiqueta real/supuesto. Este archivo los lee una vez (perezoso) y los sirve por id.
-/// Convive con InsectMorphology (las fichas de los insectos del microcosmos, que el lote M8 llevará a esta librería).
+/// Los insecto-humanos (lote M8) se leen de MorphLibrary.Humanoid.Data.cs (<see cref="Humanoids"/>); sus tareas, MorphHumanoid.
 /// </summary>
 public static partial class MorphLibrary
 {
@@ -83,12 +83,21 @@ public static partial class MorphLibrary
     }
 
     // ── Acceso ──────────────────────────────────────────────────────────────────────────────────
-    static List<Species> _all;
+    static List<Species> _all, _humanoids;
     static Dictionary<string, Species> _byId;
 
     /// <summary>Todas las especies, en el orden de CodeShip (nave, s1, pulpo, s1 más, fases, mamíferos y aves del s3).</summary>
     public static IReadOnlyList<Species> All { get { Load(); return _all; } }
     public static Species Get(string id) { Load(); return id != null && _byId.TryGetValue(id, out var s) ? s : null; }
+
+    /// <summary>
+    /// Los 17 INSECTO-HUMANOS (lote M8, plan «insecto-humano»): el esqueleto erguido de cada insecto adulto, ya resuelto en
+    /// CodeShip (`insectoHumano`) y generado en MorphLibrary.Humanoid.Data.cs. No están en <see cref="All"/> (no son especies:
+    /// son la forma erguida de una); <see cref="Get"/> los encuentra por «&lt;id&gt;-humano».
+    /// </summary>
+    public static IReadOnlyList<Species> Humanoids { get { Load(); return _humanoids; } }
+    /// <summary>El insecto-humano de un insecto (abeja → abeja-humano), o null si no lo tiene.</summary>
+    public static Species HumanoidOf(string insectId) => Get(insectId + "-humano");
 
     /// <summary>La fase (larva, pupa, ninfa) de un insecto de la nave, si la tiene.</summary>
     public static Species PhaseOf(string adult, string stage)
@@ -113,10 +122,16 @@ public static partial class MorphLibrary
     static void Load()
     {
         if (_all != null) return;
-        _all = new List<Species>(); _byId = new Dictionary<string, Species>();
+        _all = new List<Species>(); _humanoids = new List<Species>(); _byId = new Dictionary<string, Species>();
+        Parse(Data, _all);
+        Parse(HumanoidData, _humanoids);
+    }
+
+    static void Parse(string data, List<Species> into)
+    {
         Species cur = null; var bones = new List<Bone>();
-        void Close() { if (cur == null) return; cur.skeleton = bones.ToArray(); Link(cur); _all.Add(cur); _byId[cur.id] = cur; bones = new List<Bone>(); }
-        foreach (string raw in Data.Split('\n'))
+        void Close() { if (cur == null) return; cur.skeleton = bones.ToArray(); Link(cur); into.Add(cur); _byId[cur.id] = cur; bones = new List<Bone>(); }
+        foreach (string raw in data.Split('\n'))
         {
             string line = raw.TrimEnd('\r');
             if (line.Length < 2) continue;

@@ -1,0 +1,15 @@
+using System;
+namespace UnityEngine {
+public struct Vector3 { public float x,y,z; public Vector3(float a,float b,float c){x=a;y=b;z=c;}
+ public static Vector3 zero=>new Vector3(0,0,0); public static Vector3 one=>new Vector3(1,1,1); public static Vector3 up=>new Vector3(0,1,0);public static Vector3 right=>new Vector3(1,0,0);public static Vector3 forward=>new Vector3(0,0,1);
+ public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z); public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
+ public static Vector3 operator*(Vector3 a,float k)=>new Vector3(a.x*k,a.y*k,a.z*k); public static Vector3 operator*(float k,Vector3 a)=>a*k; public static Vector3 operator/(Vector3 a,float k)=>new Vector3(a.x/k,a.y/k,a.z/k);}
+public struct Vector2 { public float x,y; public Vector2(float a,float b){x=a;y=b;} }
+public struct Color { public float r,g,b,a; public Color(float r,float g,float b,float a=1){this.r=r;this.g=g;this.b=b;this.a=a;} public static Color magenta=>new Color(1,0,1);}
+public struct Quaternion { public static Quaternion AngleAxis(float a, Vector3 v)=>new Quaternion(); public static Quaternion operator*(Quaternion a,Quaternion b)=>a; }
+public static class Mathf { public const float PI=(float)Math.PI; public const float Rad2Deg=57.29578f;
+ public static float Sin(float x)=>(float)Math.Sin(x);public static float Cos(float x)=>(float)Math.Cos(x);public static float Asin(float x)=>(float)Math.Asin(x);public static float Atan2(float y,float x)=>(float)Math.Atan2(y,x);
+ public static float Abs(float x)=>Math.Abs(x);public static float Min(float a,float b)=>Math.Min(a,b);public static float Max(float a,float b)=>Math.Max(a,b);public static int Max(int a,int b)=>Math.Max(a,b);
+ public static float Clamp(float v,float a,float b)=>v<a?a:v>b?b:v; public static float Clamp01(float v)=>Clamp(v,0,1); public static float Pow(float a,float b)=>(float)Math.Pow(a,b); public static int RoundToInt(float f)=>(int)Math.Round(f);}
+public static class Debug { public static void Log(object o)=>Console.WriteLine(o); public static void LogWarning(object o)=>Console.WriteLine(o);} }
+public static partial class MorphGestures { public static float VisibleHz(float hz) => hz > 20f ? 12f : UnityEngine.Mathf.Min(hz, 12f) * 0.6f; }

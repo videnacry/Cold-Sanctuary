@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Genera los datos de la morfología y las conductas (lote M7, PB-171) desde el JSON que exporta export.ts.
 
-Escribe dos .cs GENERADOS (no editar a mano; se regeneran con tools/morfologia/regen.sh):
+Escribe cuatro .cs GENERADOS (no editar a mano; se regeneran con tools/morfologia/regen.sh):
   Assets/Scripts/Morphology/MorphLibrary.Data.cs     las especies: esqueleto, paleta, movimiento, medidas con fuente
   Assets/Scripts/Morphology/MorphBehaviours.Data.cs  las conductas: reparto, pasos, momentos, fuente
+  Assets/Scripts/Morphology/MorphLibrary.Humanoid.Data.cs  los 17 insecto-humanos (lote M8): el esqueleto erguido ya resuelto
+  Assets/Scripts/Morphology/MorphHumanoid.Data.cs    sus tareas (yoga y jornada) con fuente y la Vrksasana resuelta por especie
 
 Formato: una línea por registro, campos separados por «|» (MorphLibrary.Parse y MorphBehaviours.Parse lo leen).
 Vectores «x,y,z»; números con 5 decimales como mucho; campo vacío = sin dato.
@@ -46,11 +48,11 @@ def dato(d):
     return [n(d["valor"]) if not isinstance(d["valor"], str) else t(d["valor"]), e, x]
 
 
-def species(ms):
+def species(ms, humanos=False):
     out = []
     for m in ms:
-        if m["plan"] == "insecto-humano":
-            continue  # lote M8
+        if (m["plan"] == "insecto-humano") != humanos:
+            continue  # los insecto-humanos (lote M8) van en su propio archivo
         out.append("|".join(["S", m["id"], t(m["nombre"]), t(m["latin"]), str(m["santuario"]), t(m["donde"]), m["plan"]] + dato(m["largo"])))
         if m.get("fase"):
             f = m["fase"]
@@ -105,11 +107,27 @@ def write(name, cls, field, lines, extra=""):
     print(f"{name}: {len(lines)} líneas, {len(src_) // 1024} KB")
 
 
+def tasks(ts, vrk):
+    out = []
+    for x in ts:
+        e, f = src(x["fuente"])
+        out.append("|".join(["K", x["id"], t(x["nombre"]), t(x["corto"]), x["categoria"], x["apoyo"], t(x["hace"]), e, f]))
+    for sid, r in vrk.items():
+        er = r["error"]
+        out.append("|".join(["V", sid, n(r["cuerpo"]["pitch"]), n(r["cuerpo"]["roll"]), n(er["planta"]), n(er["pierna"]), n(er["cm"]), n(er["mira"])]))
+        for b, d in r["giro"].items():
+            out.append("|".join(["g", b, v(d)]))
+    return out
+
+
 def main():
     d = json.load(open(sys.argv[1], encoding="utf-8"))
     write("MorphLibrary.Data.cs", "MorphLibrary", "Data", species(d["morfologias"]))
     cats = "\n".join("|".join(["K", c["id"], t(c["nombre"]), t(c["que"])]) for c in d["categorias"])
     acts = "\n".join("|".join(["N", k, t(x)]) for k, x in d["acciones"].items())
+    if "tareas" in d:  # lote M8: los insecto-humanos, sus tareas y la Vrksasana resuelta
+        write("MorphLibrary.Humanoid.Data.cs", "MorphLibrary", "HumanoidData", species(d["morfologias"], True))
+        write("MorphHumanoid.Data.cs", "MorphHumanoid", "Data", tasks(d["tareas"], d["vrksasana"]))
     write("MorphBehaviours.Data.cs", "MorphBehaviours", "Data", cats.split("\n") + acts.split("\n") + behaviours(d["conductas"]))
 
 
