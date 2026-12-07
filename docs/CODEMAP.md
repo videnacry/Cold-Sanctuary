@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1053 tipos._
+_Total: 1058 tipos._
 
 
 ## Animals
@@ -996,8 +996,13 @@ _Total: 1053 tipos._
 - **Toolbox** (class) — `Assets/Scripts/Virtualization/Toolbox.cs` — Las HERRAMIENTAS del jugador para reparar (docs/areas/forge-simulation.md §5).
 - **TouchControls** (class) — `Assets/Scripts/Control/TouchControls.cs` — CONTROLES TÁCTILES:
 - **TourStation** (class) — `Assets/Scripts/Kitchen/TourStation.cs` — Una parada del paseo guiado (docs/areas/kitchen-simulation.md §1):
+- **TraceChallengeSheet** (class) — `Assets/Scripts/CodeShip/TraceChallengeSheet.cs` — LA HOJA DEL RETO DE TRAZOS (IMGUI; CodeShip `ui/trace-view.ts`, retos-trazos.md §Qué es).
+- **TraceChallengeTest** (class) — `Assets/Scripts/Tests/TraceChallengeTest.cs` — PRUEBA DE LOS RETOS DE TRAZOS (PB-171 lote M11; CodeShip trazos/*.test.ts).
 - **TraceChannel** (enum) — `Assets/Scripts/World/TraceField.cs` — Canales de rastro/subproducto (docs/sistemas/environmental-navigation.md §4.2).
 - **TraceFieldTest** (class) — `Assets/Scripts/TraceFieldTest.cs` — Sandbox AUTOEJECUTABLE de la rejilla de feromonas (`TraceField`), reportando por `TestProbe` (PASS/FAIL en `Editor.log`, grep `[TEST]`).
+- **TraceGlyph** (class) — `Assets/Scripts/CodeShip/TraceChallengeGlyphs.cs` — Un glifo que dibujar:
+- **TraceParticle** (enum) — `Assets/Scripts/CodeShip/TraceChallengeCompounds.cs` — LOS COMPUESTOS QUE SE DIBUJAN (CodeShip `trazos/data/compounds.ts`, retos-trazos.md §Aspecto):
+- **TraceShape** (class) — `Assets/Scripts/CodeShip/TraceChallenge.cs` — RETOS DE TRAZOS:
 - **TrackerBehavior** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/TrackerBehavior.cs`
 - **TrainingCentres** (class) — `Assets/Scripts/World/TrainingCentres.cs` — CUÁNTOS PISOS NECESITA CADA CENTRO DE ENTRENAMIENTO (regla J16 / S13; docs/areas/centros-para-todos.md y docs/areas/rediseno-pisos-arboles.md).
 - **TrainingGoal** (enum) — `Assets/Scripts/Progression/GymProgramming.cs` — Objetivo del plan (docs/areas/gimnasio-maquinas.md §15):

@@ -932,6 +932,7 @@ Código y compilación hechos; falta la prueba en vivo.
   - [x] M6 grimorio-talla en código (conmutador del Grimorio, talla, marchas L/R, «Acelerar»): [`grimorio-y-marchas.md`](sistemas/grimorio-y-marchas.md). Falta: probar en vivo (probador) y quién enseña la talla (M9/M10).
   - [x] M1 miembro-animal (2026-12-07): `AnimalMember`, `AnimalMemberStore`, `WorkRoster.AnimalDay`, prueba g151 ([miembro-animal.md](fauna/miembro-animal.md)). Falta compilar en el PC de Berón.
   - [ ] M1 miembro-animal · M3 iniciación por pasos · M4 duelo amistoso · M5 microcosmos griegos · M6 grimorio y talla · M7 morfología · M11 retos de trazos (ola 1, en paralelo).
+  - [x] M11 retos de trazos: módulo, 21 compuestos, hoja y pruebas TR-01…27 ([retos-trazos.md](sistemas/retos-trazos.md)); falta que M9/M10 lo abran en sus tareas del s3 y probarlo en vivo.
   - [ ] M2 pulpo gigante (tras M1) · M8 insecto-humanos erguidos (tras M7) (ola 2).
   - [ ] M12 globo (F5) · M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
   - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
