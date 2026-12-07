@@ -70,13 +70,24 @@ public class AnimalMemberTest : MonoBehaviour, ITestUnit
         AnimalMember back = AnimalMember.Parse(m.Serialize());
         TestProbe.Check("se guarda y se lee en una línea", back != null && back.species == m.species && back.n == 2 && Mathf.Abs(back.born - 5.25f) < 1e-5f && back.lessons.SequenceEqual(m.lessons), m.Serialize());
         TestProbe.Check("una línea rota no da miembro", AnimalMember.Parse("x|y") == null && AnimalMember.Parse("") == null);
-        AnimalMemberStore.Register(S);
+        TestProbe.Check("la especie de prueba se registra; una con «|» en un id, no", AnimalMemberStore.Register(S)
+            && !AnimalMemberStore.Register(new AnimalMember.Species { id = "mal|id", stages = S.stages, babyDay = S.babyDay, workday = S.workday, lifeDays = 1, lessons = new string[0] }));
         var r = new WorkRoster(); r.areas.Add("Cocina"); r.Add("Amykhuz");
-        r.animalMembers.Add(m); r.animalMembers.Add(baby); r.animalMembers.Add(new AnimalMember(S.id, 1, -60f));   // el n.º 1 ya no vive
+        r.animalSource = new List<AnimalMember> { m, baby, new AnimalMember(S.id, 1, -60f) };   // el n.º 1 ya no vive
         WorkRoster.DayPlan p = r.Plan(6, new List<WorkRoster.Mission> { new WorkRoster.Mission("Cocina", "test_m1_coc", "Cocinar", 1f) });
         TestProbe.Check("el plan del día lleva a los vivos: el que sabe todo con su jornada, la cría con su día de cría",
             p.animals.Count == 2 && p.animals.Any(a => a.member == m && a.day == S.workday) && p.animals.Any(a => a.member == baby && a.day == S.babyDay), $"{p.animals.Count} animales");
         TestProbe.Check("los animales no quitan trabajo a las personas", p.work.Any(a => a.worker.name == "Amykhuz"));
+        // Sin fuente propia, el reparto lee el almacén; en pruebas es una lista aparte que no toca la partida guardada.
+        AnimalMemberStore.Reset();
+        AnimalMember born = AnimalMemberStore.Born(S.id, 6f);
+        bool learnt = AnimalMemberStore.Learn(born, "a") && AnimalMemberStore.Learn(born, "b");
+        var r2 = new WorkRoster(); r2.areas.Add("Cocina"); r2.Add("Amykhuz");
+        WorkRoster.DayPlan p2 = r2.Plan(7, new List<WorkRoster.Mission> { new WorkRoster.Mission("Cocina", "test_m1_coc", "Cocinar", 1f) });
+        TestProbe.Check("sin fuente propia, el reparto lee el almacén (n.º 1 nacido y enseñado, con su jornada)",
+            born.n == 1 && learnt && p2.animals.Count == 1 && p2.animals[0].member == born && p2.animals[0].day == S.workday, $"{p2.animals.Count} animales");
+        AnimalMemberStore.Reset();
+        AnimalMemberStore.Unregister(S.id);
         TestProbe.End();
         yield return null;
     }

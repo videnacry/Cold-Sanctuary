@@ -179,15 +179,15 @@ public class WorkRoster
     /// reparten a nadie, ni personas ni clones; salen del día antes de repartir (<see cref="DayPlan.guardsOff"/>), sus horas quedan para lo
     /// demás y no pasan a mañana. Encendido: como antes. El alimentador (da de comer a seres vivos) no es una guardia y sigue.</summary>
     public bool guardShifts;
-    /// <summary>(PB-171 M1) Los ANIMALES MIEMBROS del santuario (el pulpo, la abeja…; <see cref="AnimalMember"/>): no ocupan horas de las personas;
-    /// cada día el plan lleva su día (<see cref="DayPlan.animals"/>). Los pone el director del juego (<see cref="AnimalMemberStore"/>) o las pruebas.</summary>
-    public readonly List<AnimalMember> animalMembers = new List<AnimalMember>();
-    /// <summary>El día de cada animal miembro vivo al empezar el día <paramref name="day"/>: su jornada si sabe todas sus lecciones, su día de cría si no. Sin especie registrada, no sale.</summary>
+    /// <summary>(PB-171 M1) De dónde salen los ANIMALES MIEMBROS del santuario (el pulpo, la abeja…; <see cref="AnimalMember"/>): por defecto,
+    /// null = <see cref="AnimalMemberStore.All"/>, la única lista guardada; las pruebas pueden darle otra. No ocupan horas de las personas:
+    /// cada día el plan lleva su día (<see cref="DayPlan.animals"/>).</summary>
+    public IEnumerable<AnimalMember> animalSource;
     public List<(AnimalMember member, AnimalMember.Segment[] day)> AnimalDay(int day)
     {
         var l = new List<(AnimalMember, AnimalMember.Segment[])>();
         float now = AnimalMember.Now(day, StartHour);
-        foreach (AnimalMember m in animalMembers)
+        foreach (AnimalMember m in animalSource ?? AnimalMemberStore.All)
         {
             AnimalMember.Species s = AnimalMemberStore.SpeciesOf(m);
             if (s != null && m.AliveAt(s, now)) l.Add((m, m.KnowsAll(s) ? s.workday : s.babyDay));

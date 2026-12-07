@@ -7,38 +7,47 @@ using UnityEngine;
 /// registra una vez (<see cref="Register"/>: el pulpo en M2, la abeja en M10); cada nacimiento (<see cref="Born"/>) le da el
 /// número siguiente de su especie; cada lección aprendida (<see cref="Learn"/>) se guarda. Se guarda entre partidas en
 /// PlayerPrefs, una línea por miembro (<see cref="AnimalMember.Serialize"/>), como <see cref="Progress"/>. Mientras corren
-/// las pruebas no se lee ni se escribe nada (las pruebas trabajan en memoria). La jornada de los que saben todo la reparte
-/// <see cref="WorkRoster.AnimalDay"/>.
+/// las pruebas se usa OTRA lista en memoria: ni se lee ni se escribe la partida, ni se mezclan (revisión de #337). Es la
+/// única lista de miembros: <see cref="WorkRoster.AnimalDay"/> la lee para poner su día en el reparto.
 /// </summary>
 public static class AnimalMemberStore
 {
     const string Key = "cs_miembros_animales";
     static readonly Dictionary<string, AnimalMember.Species> _species = new Dictionary<string, AnimalMember.Species>();
-    static readonly List<AnimalMember> _members = new List<AnimalMember>();
+    static readonly List<AnimalMember> _members = new List<AnimalMember>(), _testMembers = new List<AnimalMember>();
     static bool _loaded;
     static bool Off => ColdSanctuary.TestRunner.Running;
 
-    public static void Register(AnimalMember.Species s) { if (s != null && !string.IsNullOrEmpty(s.id)) _species[s.id] = s; }
+    /// <summary>Registra una especie. Sus ids no pueden llevar «|», «,» ni saltos de línea (romperían el guardado) y necesita etapas, días y vida.</summary>
+    public static bool Register(AnimalMember.Species s)
+    {
+        bool ok = s != null && Safe(s.id) && (s.lessons ?? new string[0]).All(Safe) && s.stages != null && s.stages.Length > 0
+            && s.babyDay != null && s.babyDay.Length > 0 && s.workday != null && s.workday.Length > 0 && s.lifeDays > 0f;
+        if (ok) _species[s.id] = s; else Debug.LogWarning($"[Miembro] Especie no válida: {s?.id}");
+        return ok;
+    }
+    public static void Unregister(string id) { if (id != null) _species.Remove(id); }
+    static bool Safe(string id) => !string.IsNullOrEmpty(id) && id.IndexOfAny(new[] { '|', ',', '\n', '\r' }) < 0;
     public static AnimalMember.Species SpeciesOf(string id) => id != null && _species.TryGetValue(id, out var s) ? s : null;
     public static AnimalMember.Species SpeciesOf(AnimalMember m) => SpeciesOf(m?.species);
 
     /// <summary>Todos los miembros (vivos o no), en orden de nacimiento.</summary>
-    public static IReadOnlyList<AnimalMember> All { get { Load(); return _members; } }
+    public static IReadOnlyList<AnimalMember> All => Members;
+    static List<AnimalMember> Members { get { if (Off) return _testMembers; Load(); return _members; } }
     /// <summary>Los de una especie que siguen vivos en <paramref name="now"/> (día + hora / 24).</summary>
     public static IEnumerable<AnimalMember> Alive(string species, float now)
     {
-        Load();
         var s = SpeciesOf(species);
-        return _members.Where(m => m.species == species && (s == null || m.AliveAt(s, now)));
+        return Members.Where(m => m.species == species && (s == null || m.AliveAt(s, now)));
     }
 
     /// <summary>Nace uno de <paramref name="species"/> en <paramref name="now"/>: el número siguiente de su especie.</summary>
     public static AnimalMember Born(string species, float now)
     {
-        Load();
-        int n = _members.Where(m => m.species == species).Select(m => m.n).DefaultIfEmpty(0).Max() + 1;
+        List<AnimalMember> list = Members;
+        int n = list.Where(m => m.species == species).Select(m => m.n).DefaultIfEmpty(0).Max() + 1;
         var a = new AnimalMember(species, n, now);
-        _members.Add(a);
+        list.Add(a);
         Save();
         Debug.Log($"[Miembro] Ha nacido {a} (día {now:0.##}).");
         return a;
@@ -54,14 +63,13 @@ public static class AnimalMemberStore
         return true;
     }
 
-    /// <summary>Lo borra todo (para empezar de cero o en las pruebas).</summary>
-    public static void Reset() { _loaded = true; _members.Clear(); Save(); }
+    /// <summary>Lo borra todo (para empezar de cero); en las pruebas, solo la lista de las pruebas.</summary>
+    public static void Reset() { Members.Clear(); Save(); }
 
     static void Load()
     {
-        if (_loaded) return;
+        if (_loaded || Off) return;   // en pruebas no se marca como cargado: al jugar después se lee la partida
         _loaded = true;
-        if (Off) return;
         foreach (string line in PlayerPrefs.GetString(Key, "").Split('\n'))
         {
             var m = AnimalMember.Parse(line);

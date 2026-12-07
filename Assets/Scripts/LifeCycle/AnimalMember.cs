@@ -59,7 +59,7 @@ public class AnimalMember
     public float Age(float now) => System.Math.Max(0f, now - born);
     public Stage StageAt(Species s, float now) => LastFrom(s.stages, x => x.from, Age(now));
     /// <summary>Su tamaño como parte de su tamaño al nacer: crece <c>grows</c> hasta <c>adultDays</c> y luego se queda.</summary>
-    public float SizeAt(Species s, float now) => 1f + System.Math.Min(1f, Age(now) / s.adultDays) * s.grows;
+    public float SizeAt(Species s, float now) => 1f + (s.adultDays > 0f ? System.Math.Min(1f, Age(now) / s.adultDays) : 1f) * s.grows;
     public bool AliveAt(Species s, float now) => Age(now) < s.lifeDays;
 
     /// <summary>La siguiente lección que enseñarle, en orden (null: las sabe todas).</summary>
@@ -86,9 +86,10 @@ public class AnimalMember
         return System.Math.Max(0, System.Math.Min(n - 1, k));
     }
 
-    /// <summary>El último elemento cuyo <c>from</c> es ≤ x (el primero, si ninguno).</summary>
+    /// <summary>El último elemento cuyo <c>from</c> es ≤ x (el primero, si ninguno; el vacío, si no hay).</summary>
     static T LastFrom<T>(T[] xs, System.Func<T, float> from, float x)
     {
+        if (xs == null || xs.Length == 0) return default;
         T e = xs[0];
         foreach (T q in xs) if (from(q) <= x) e = q;
         return e;
