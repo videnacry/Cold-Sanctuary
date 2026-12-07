@@ -537,10 +537,7 @@ internal static partial class CivicBuilder
         foreach (Vector3 p in tries)
         {
             Vector3 at = new Vector3(p.x, piece.position.y, p.z);
-            bool blocked = false;
-            foreach (Collider c in Physics.OverlapBox(at + Vector3.up * 0.8f, new Vector3(0.4f, 0.6f, 0.4f)))
-                if (!c.isTrigger && !c.transform.IsChildOf(piece)) { blocked = true; break; }
-            if (!blocked) return at;
+            if (MicroJornada.Free(at, piece)) return at;   // (2026-12-07) la misma comprobación que el sitio de cada personaje
         }
         return new Vector3(tries[0].x, piece.position.y, tries[0].z);
     }

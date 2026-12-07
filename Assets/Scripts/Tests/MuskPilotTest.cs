@@ -70,6 +70,10 @@ public class MuskPilotTest : MonoBehaviour, ITestUnit
         TestProbe.End();
     }
 
+    /// <summary>El destino de verdad: el sitio pegado al NavMesh como lo pega la jornada (WalkWatch.Target): dos sitios fuera de la malla
+    /// pueden acabar en el mismo punto del borde.</summary>
+    static Vector3 OnMesh(Vector3 spot) => new WalkWatch().Target(spot);
+
     /// <summary>Cuántas parejas están a menos de <paramref name="min"/> m en planta; <paramref name="what"/>, las primeras.</summary>
     static int Overlaps(List<(string name, Vector3 at)> l, float min, out string what)
     {
@@ -136,13 +140,14 @@ public class MuskPilotTest : MonoBehaviour, ITestUnit
             var shift = crew.Where(j => j.work == fab && !string.IsNullOrEmpty(j.post)).ToList();
             foreach (MicroJornada j in shift) j.ChooseNow("trabajo");
             var wrong = shift.Where(j => j.Station == null || j.Station.name != j.post).Select(j => $"{j.name} sin «{j.post}»").ToList();
-            int close = Overlaps(shift.Select(j => (j.name, j.Spot)).ToList(), MicroBuildRules.PersonSpacing - 0.05f, out string near1);
+            int close = Overlaps(shift.Select(j => (j.name, j.Spot)).ToList(), MicroBuildRules.PersonSpacing - 0.05f, out string near1)
+                      + Overlaps(shift.Select(j => (j.name, OnMesh(j.Spot))).ToList(), MicroBuildRules.TooClose, out string near1m);   // (y, pegados a la malla, nadie encima)
             TestProbe.Check("[MIC-100] los oficios de la nave, cada uno en SU puesto (el de su oficio) y a ≥ 2 m de los demás (los que comparten mueble, alrededor)",
-                shift.Count >= 10 && wrong.Count == 0 && close == 0, shift.Count < 10 ? $"solo {shift.Count} oficios con puesto" : string.Join("; ", wrong) + " · " + near1);
+                shift.Count >= 10 && wrong.Count == 0 && close == 0, shift.Count < 10 ? $"solo {shift.Count} oficios con puesto" : string.Join("; ", wrong) + " · " + near1 + " · en la malla: " + near1m);
             foreach (string b in new[] { "comida", "casa" })
             {
                 foreach (MicroJornada j in crew) j.ChooseNow(b);
-                int nb = Overlaps(crew.Where(j => j.Station != null).Select(j => (j.name, j.Spot)).ToList(), MicroBuildRules.TooClose, out string whatB);
+                int nb = Overlaps(crew.Where(j => j.Station != null).Select(j => (j.name, OnMesh(j.Spot))).ToList(), MicroBuildRules.TooClose, out string whatB);
                 TestProbe.Check($"[MIC-100] en el bloque «{b}», los sitios de todos a ≥ 0,35 m (los del mismo mueble se reparten)", nb == 0, whatB);
             }
 

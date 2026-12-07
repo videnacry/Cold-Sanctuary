@@ -734,12 +734,13 @@ internal static partial class CivicBuilder
     internal static int SpreadFolk(Transform t)
     {
         Physics.SyncTransforms();
+        MicroJornada.ForgetRings();
         float gap = MicroBuildRules.PersonSpacing;
         var placed = new List<Vector3>();
         var perSite = new Dictionary<AreaFunctionSite, int>();
         var perStation = new Dictionary<AreaFunctionStation, int>();
         int searched = 0, total = 0;
-        bool Near(Vector3 p) { foreach (Vector3 q in placed) { Vector3 d = p - q; d.y = 0f; if (d.magnitude < gap - 0.01f) return true; } return false; }
+        bool Near(Vector3 p) { foreach (Vector3 q in placed) { Vector3 d = p - q; d.y = 0f; if (d.magnitude < gap - 0.01f && Mathf.Abs(p.y - q.y) < 1.5f) return true; } return false; }
         foreach (MicroJornada j in t.GetComponentsInChildren<MicroJornada>(true))
         {
             if (j.follow != null || j.work == null) continue;
@@ -747,24 +748,28 @@ internal static partial class CivicBuilder
             AreaFunctionStation[] sts = j.work.Stations;
             if (!string.IsNullOrEmpty(j.post)) foreach (AreaFunctionStation s in sts) if (s != null && s.name == j.post) { st = s; break; }
             if (st == null && sts.Length > 0) { perSite.TryGetValue(j.work, out int c); perSite[j.work] = c + 1; st = sts[c % sts.Length]; }
-            Vector3 pos;
+            Vector3 pos, anchor;
             if (st != null)
             {
                 perStation.TryGetValue(st, out int slot); perStation[st] = slot + 1;
-                pos = MicroJornada.SpotOf(st, slot, st.transform.position - st.transform.forward);
+                Vector3 from = st.transform.position - st.transform.forward;
+                anchor = MicroJornada.WorkSpotOf(st, from);
+                pos = MicroJornada.SpotOf(st, slot, from);
             }
-            else pos = j.work.transform.TransformPoint(new Vector3(0f, 0f, -2f));
-            Vector3 l = t.InverseTransformPoint(pos); l.y = 0f; pos = t.TransformPoint(l);
-            if (Near(pos))
+            else anchor = pos = j.work.transform.TransformPoint(new Vector3(0f, 0f, -2f));
+            if (MicroJornada.Grounded(pos, out float gy)) pos.y = gy;
+            // Si cae encima de otro, dentro de algo o sin suelo: el hueco bueno más cercano, a la vista de su puesto (sin cruzar paredes,
+            // dentro del piso), en espiral hasta 3 vueltas (6 m).
+            if (Near(pos) || !MicroJornada.Usable(anchor, ref pos))
             {
                 searched++;
                 Vector3 best = pos; bool found = false;
-                for (int r = 1; r <= 10 && !found; r++)
+                for (int r = 1; r <= 3 && !found; r++)
                     for (int a = 0; a < 6 * r && !found; a++)
                     {
                         float ang = a * Mathf.PI * 2f / (6 * r);
-                        Vector3 p = pos + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * gap * r;
-                        if (!Near(p) && MicroJornada.Free(p, null)) { best = p; found = true; }
+                        Vector3 cand = anchor + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * gap * r;
+                        if (MicroJornada.Usable(anchor, ref cand) && !Near(cand)) { best = cand; found = true; }
                     }
                 if (!found) Debug.LogWarning($"[Pueblos] «{j.name}» sin hueco libre a {gap:0} m de los demás junto a {(st != null ? st.name : j.work.title)}.");
                 pos = best;

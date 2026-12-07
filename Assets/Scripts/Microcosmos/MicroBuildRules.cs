@@ -232,6 +232,22 @@ public static class MicroBuildRules
         foreach (MicroPiece p in scope.GetComponentsInChildren<MicroPiece>(true)) if (!string.IsNullOrEmpty(p.need)) have.Add(p.need);
         if (needs) foreach (string n in Needs) if (!have.Contains(n)) bad.Add($"falta la necesidad básica «{n}»");
 
+        // 5 · (2026-12-07; Hawthorne en vivo: 89 parejas a < 0,35 m) NADIE ENCIMA DE NADIE: dos personajes con jornada a menos de TooClose
+        //     en planta (y en la misma planta) se están atravesando. CivicBuilder.SpreadFolk los pone a ≥ PersonSpacing.
+        var folk = new List<MicroJornada>();
+        foreach (MicroJornada j in scope.GetComponentsInChildren<MicroJornada>(true)) if (j.follow == null) folk.Add(j);
+        int stacked = 0;
+        for (int i = 0; i < folk.Count; i++)
+            for (int k = i + 1; k < folk.Count; k++)
+            {
+                Vector3 d = folk[i].transform.position - folk[k].transform.position;
+                if (Mathf.Abs(d.y) > 1.5f) continue;
+                d.y = 0f;
+                if (d.magnitude >= TooClose) continue;
+                if (++stacked <= 6) bad.Add($"«{folk[i].name}» y «{folk[k].name}» a {d.magnitude:0.00} m (uno encima del otro; mínimo {TooClose:0.00} m)");
+            }
+        if (stacked > 6) bad.Add($"y {stacked - 6} parejas más de personajes a < {TooClose:0.00} m");
+
         // P5, P6, C4 · Consejos (aún no son faltas).
         List<string> tips = Advise(scope);
         if (advice != null) advice.AddRange(tips);
