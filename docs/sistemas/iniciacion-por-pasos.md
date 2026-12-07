@@ -70,7 +70,7 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
   `ag.Warp` y el `NavMeshAgent` la dejaba en el suelo: ahora se le apaga mientras está sentada o tumbada (`HoldDown`).
 - **Re-test (378f348):** nadie mueve al jugador (0 avisos con `LogTeleports`), pero queda a 1,46 m sobre el pivote y a
   ~0,35 m de él en planta: la altura de sentado, en el mismo borde. `Center()` mide todo el mueble y el taburete (x +0,7) y
-  el rótulo lo desplazaban ~0,2 m hacia un costado. Ahora el sitio sale del centro del **acolchado**. `KeepSeated` se
+  el rótulo lo desplazaban ~0,2 m hacia un costado. Ahora `Center()` de un mueble sin asiento con acolchado es el centro del **acolchado** (vale para sentarse, tumbarse, acercarse, el sitio del médico y levantarse). `KeepSeated` se
   quitó (no hacía falta). Un segundo después de sentarlo, el registro dice cómo quedó: «cómo quedó en «Camilla»: cadera a …,
   rodilla … por debajo de la cadera (sentado ≈ 0, de pie ≈ 0,45)…». Si sigue de pie, esa línea dice si es la postura.
 
