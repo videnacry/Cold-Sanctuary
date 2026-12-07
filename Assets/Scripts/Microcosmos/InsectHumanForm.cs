@@ -39,8 +39,12 @@ public class InsectHumanForm : MonoBehaviour
     Vector3 _last;
     struct Moved { public Transform t, parent; public Vector3 pos, scale; public Quaternion rot; }
     readonly List<Moved> _moved = new List<Moved>();
+    readonly List<Renderer> _extraHidden = new List<Renderer>();   // lo que quedó en el centauro sin ser cuerpo (útiles en la mano, manguitos, muñones)
 
     public bool Shown => _shown;
+
+    /// <summary>La mano de la figura erguida (brazos de arriba; derecha o izquierda) para lo que se coge con la mano (ActivityKit.Hand), o null.</summary>
+    public Transform Hand(bool right) => _shown && _fig != null ? _fig.Node(MorphHumanoid.Hand(0, right ? 1 : -1)) : null;
     public MorphFigure Figure => _fig;
 
     /// <summary>La especie de la librería con insecto-humano para una de CubeInsect (null si no la hay).</summary>
@@ -131,6 +135,12 @@ public class InsectHumanForm : MonoBehaviour
         _fig.transform.localPosition = new Vector3(0f, low, 0f);
         _fig.transform.localRotation = Quaternion.identity;
         _fig.transform.localScale = Vector3.one * ((high - low) / MorphHumanoid.Stature(m));
+        // Las alas membranosas: las de debajo de los élitros (mariquita, pelotero) van escondidas, como en el insecto; y el
+        // vecino vestido (era civilizada) las lleva bajo la ropa. Opacas (regla del proyecto), sueltas parecían placas.
+        bool elytra = m.WithRole("elitro").GetEnumerator().MoveNext();
+        foreach (var h in m.skeleton)
+            if ((h.role == "ala-anterior" || h.role == "ala-posterior" || h.role == "halterio" || (h.parent != null && h.parent.StartsWith("halterio"))) && (_ci.folk || (elytra && h.role == "ala-posterior")))
+                _fig.SetBlockVisible(h.id, false);
         _fig.gameObject.SetActive(false);
         return true;
     }
@@ -146,7 +156,11 @@ public class InsectHumanForm : MonoBehaviour
     /// <summary>Erguido (la figura, con la ropa) o animal (el cuerpo de CubeInsect, con la ropa de vuelta).</summary>
     void Show(bool upright)
     {
+        // Lo que tiene cogido pasa de la mano de un cuerpo a la del otro (antes de esconder lo que quede en el centauro).
+        Transform beforeR = ActivityKit.Hand(gameObject, true), beforeL = ActivityKit.Hand(gameObject, false);
         _shown = upright;
+        ActivityKit.MoveProps(gameObject, beforeR, ActivityKit.Hand(gameObject, true));
+        ActivityKit.MoveProps(gameObject, beforeL, ActivityKit.Hand(gameObject, false));
         if (_fig != null) _fig.gameObject.SetActive(upright);
         foreach (var r in _bodyRenderers) if (r != null) r.enabled = !upright;
         if (upright && _fig != null) DressAll();
@@ -160,11 +174,20 @@ public class InsectHumanForm : MonoBehaviour
         if (_torso != null) Dress(_torso, _fig.Node("mesotorax"), TorsoBox(_torso), ChestBox(_fig.Species));
         if (_neck != null) Dress(_neck, _fig.Node("cabeza"), HeadBox(_neck), BoneBox(_fig.Species.Bone("cabeza")));
         _anchorBody = (_torso != null ? _torso.childCount : 0) + (_neck != null ? _neck.childCount : 0);
+        // Lo demás que cuelga del centauro y no es cuerpo (un útil que tenía en la mano, manguitos, el muñón de una herida) no
+        // se puede quedar flotando donde estaba el cuerpo oculto: se esconde mientras se ve la figura.
+        Transform root = null;
+        foreach (var t in _bodyParts) if (t != null && t.name == "Insecto") { root = t; break; }
+        if (root != null)
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
+                if (r.enabled && !_bodyRenderers.Contains(r)) { r.enabled = false; _extraHidden.Add(r); }
     }
 
     /// <summary>Devuelve la ropa al torso y al cuello del centauro, donde la buscan las funciones de vestir.</summary>
     void PutBack()
     {
+        foreach (var r in _extraHidden) if (r != null) r.enabled = true;
+        _extraHidden.Clear();
         foreach (var mv in _moved)
         {
             if (mv.t == null || mv.parent == null) continue;

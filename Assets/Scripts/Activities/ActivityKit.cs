@@ -32,6 +32,8 @@ public static class ActivityKit
         }
         if (IsInsect(g))
         {
+            // Lote M8: erguido como insecto-humano, lo coge la mano de la figura (la del centauro está oculta).
+            if (g.TryGetComponent(out InsectHumanForm hf) && hf.Hand(right) is Transform up) return up;
             Transform root = g.transform.Find("Insecto"); if (root == null) return null;
             string leg = right ? "Pata_0_D" : "Pata_0_I", arm = right ? "Brazo_D" : "Brazo_I";
             Transform best = null;
@@ -96,6 +98,26 @@ public static class ActivityKit
         }
         Build(root, p);
         return root;
+    }
+
+    /// <summary>
+    /// Pasa los utensilios de una mano a otra (lote M8: el insecto-humano que se yergue o baja a seis patas cambia de cuerpo y
+    /// lo que tenía cogido pasa a la mano del otro), a la escala de esa mano como en <see cref="Hold"/>.
+    /// </summary>
+    public static void MoveProps(GameObject g, Transform from, Transform to)
+    {
+        if (from == null || to == null || from == to) return;
+        var props = new List<Transform>();
+        foreach (Transform c in from) if (c.name.StartsWith(PropPrefix)) props.Add(c);
+        if (props.Count == 0) return;
+        foreach (Transform c in to) if (c.name.StartsWith(PropPrefix)) { c.name = "Retirado"; c.gameObject.SetActive(false); Object.Destroy(c.gameObject); }
+        Vector3 ls = to.lossyScale;
+        float k = Scale(g) / Mathf.Max(1e-4f, (Mathf.Abs(ls.x) + Mathf.Abs(ls.y) + Mathf.Abs(ls.z)) / 3f);
+        foreach (Transform c in props)
+        {
+            c.SetParent(to, false);
+            c.localPosition = Vector3.zero; c.localRotation = Quaternion.identity; c.localScale = Vector3.one * k;
+        }
     }
 
     /// <summary>¿Qué tiene en la mano? (None si nada)</summary>
