@@ -12,6 +12,11 @@ using UnityEngine;
 ///    el lavabotas, el lavamanos, la camilla, la mesa), se sienta, se queda de pie o se tumba y da la señal «en su sitio»;
 ///    el trabajador, ya en el suyo, la espera, hace su gesto con la herramienta en la mano (dos posturas alternas, A/B) y al
 ///    acabar da «hecho»: entonces los dos pasan al paso siguiente. Sentado, el jugador pasa a la cámara en 1.ª persona.
+///    (2026-12-07, PB-171 M3, portado de CodeShip) Cada paso es un RETO DE EQUIPO (<see cref="InitiationSteps"/>): si el recién
+///    llegado es el jugador, se abre la hoja de retos (<see cref="CodeChallengeSheet"/>) con un reto por paso del procedimiento
+///    real, y cada acierto se ve con SU animación (<see cref="ArrivalExam.Beat.subs"/>: el que examina y el examinado, cada uno con
+///    su herramienta). Con la IA (o en las pruebas), los pasos se animan solos, uno tras otro. Nunca se atasca: si la hoja se
+///    cierra a medias, se vuelve a abrir; tras <see cref="MaxBeatSeconds"/> el médico termina el paso con él.
 /// 3. Al TANQUE: los dos andan hasta él; cuando el recién llegado está delante, el trabajador lo mete dentro y lo envía a su
 ///    primer microcosmos: Ambrosio (<see cref="FirstMicrocosmos"/>). Mientras no vuelva de él, lo acompaña y se lo recuerda.
 /// </summary>
@@ -22,6 +27,10 @@ public class NewcomerInitiator : MonoBehaviour
     public float walkSpeed = 1.8f;
     /// <summary>A qué distancia (como mucho 2 m) tiene que llegar el trabajador para empezar la orquesta.</summary>
     public const float StartDistance = 1.6f;
+    /// <summary>Tope de un paso del examen con retos (s): pasado, el médico lo termina con él (no se atasca nunca).</summary>
+    public const float MaxBeatSeconds = 240f;
+    /// <summary>Lo que se ve cada animación de un paso al acertar su reto (s).</summary>
+    public const float SubSeconds = 2.5f;
     /// <summary>Escena del primer microcosmos del recién llegado (la historia de Ambrosio).</summary>
     public const string FirstMicrocosmos = "Microcosmos_Scene1_Ambrosio";
 
@@ -66,6 +75,12 @@ public class NewcomerInitiator : MonoBehaviour
     CameraMode _camBefore;
     Orchestra _orch;
     Orchestra.Role _rWorker, _rNew;
+    // El paso en curso como reto: qué animación se ve (−1: aún ninguna), si va solo (IA o pruebas) y el recorrido de la hoja.
+    int _sub = -1; float _subAt, _beatAt, _nextFrame, _doneAt = -1f, _reopenAt; bool _frameB, _beatDone, _auto;
+    ChoreRun _run;
+    /// <summary>Para las pruebas: la animación del paso que se ve ahora (−1: ninguna) y el reto en curso.</summary>
+    public int CurrentSub => _sub;
+    public ChoreRun CurrentRun => _run;
 
     public string Who
     {
@@ -114,6 +129,7 @@ public class NewcomerInitiator : MonoBehaviour
     public void ResetState()
     {
         _orch?.Stop(); _orch = null;
+        CloseRun();
         if (_subject != null) { EyesAtHead(_subject.GetComponent<PlayerController>(), false); ArrivalExam.Hold(_subject.gameObject, null, BodyPart.HandRight, "Herramienta_paciente"); }
         if (_camForced && CameraManager.Instance != null) CameraManager.Instance.SwitchTo(_camBefore, forced: true);
         _camForced = false;
@@ -176,6 +192,7 @@ public class NewcomerInitiator : MonoBehaviour
             PlayerController pc = p.GetComponent<PlayerController>();
             EyesAtHead(pc, PatientDown);
             if (b != null && pc != null && Time.time < _aimUntil) { HeadAt(transform, out Vector3 face); pc.LookAtPoint(face - Vector3.up * 0.3f); }
+            if (b != null) Drive(b);
         }
         if (!_orch.Done) return;
         Debug.Log($"[Iniciación] {Who}: la orquesta de «{_subject.name}» termina ({BeatsDone} pasos del examen).");
@@ -203,12 +220,12 @@ public class NewcomerInitiator : MonoBehaviour
                 if (b.patient != ArrivalExam.Spot.Stand) o.Do(nw, () => Settle(b), b.patient == ArrivalExam.Spot.Sit ? "se sienta" : "se tumba");
             }
             o.Emit(nw, "en_su_sitio").WaitFor(nw, "empieza");
-            o.Pose(nw, b.ptA, b.ptB, b.period, -1f, "hecho", label: $"postura del paso «{b.id}»");
+            o.WaitFor(nw, "hecho");   // sus posturas, una por paso del reto, las pone Drive()
             // EL TRABAJADOR: a su sitio, espera al recién llegado, hace el gesto (sus fotogramas) y da «hecho».
             o.GoTo(wk, () => WorkerSpot(b, p), () => p.position, $"va a su sitio en «{b.place}»");
             o.WaitFor(wk, "en_su_sitio");
             o.Do(wk, () => BeginBeat(idx), $"empieza «{b.title}»").Emit(wk, "empieza");
-            o.Pose(wk, b.exA, b.exB, b.period, b.seconds, face: () => p.position, label: $"gesto «{b.id}» ({b.seconds:0} s)");
+            o.Until(wk, () => _beatDone, () => p.position, $"reto «{b.id}»: un gesto por paso acertado");
             o.Do(wk, () => EndBeat(idx), "termina el paso").Emit(wk, "hecho");
             prev = b;
         }
@@ -251,6 +268,7 @@ public class NewcomerInitiator : MonoBehaviour
         Transform p = _subject.transform;
         _orch.Release(_rNew);
         _subject.initiated = true;
+        InitiationSteps.Mark(_subject, "ini-virtualizacion");   // (la primera virtualización: el tanque al microcosmos)
         if (vm == null || p.GetComponent<PlayerController>() == null || MobWorldLoader.Instance == null) return;   // (Instance lo crea si aún no existe)
         Say(o: null, $"Ponte la máscara y entra al agua: te espera Ambrosio, en el microcosmos.", 4f);
         LessonPrompt.Show($"{Who}: ponte la máscara y entra al agua: te espera Ambrosio, en el microcosmos.", null, 6f);
@@ -269,7 +287,8 @@ public class NewcomerInitiator : MonoBehaviour
         Transform place = Place(b.place);
         if (place == null) return p.position;
         Vector3 c = ArrivalExam.Center(place);
-        if (b.patient == ArrivalExam.Spot.Sit) return c + Flat(place.forward).normalized * 0.65f;
+        if (b.patient == ArrivalExam.Spot.Sit && b.place == "Silla_examen") return c + Flat(place.forward).normalized * 0.65f;
+        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) return c + ArrivalExam.SideFront(place) * 0.8f;   // la camilla, de través
         return c + ArrivalExam.Front(place) * (b.patient == ArrivalExam.Spot.Stand ? 0.7f : 0.75f);
     }
 
@@ -282,6 +301,8 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return p.position + p.forward * 1.0f;
         Vector3 fr = ArrivalExam.Front(place), side = Vector3.Cross(Vector3.up, fr);
         Vector3 c = ArrivalExam.Center(place);
+        // Sentado de través en la camilla: delante y a un lado de sus rodillas (CodeShip {x:−0,3, z:0,9}), no pegado a ellas.
+        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) { Vector3 sf = ArrivalExam.SideFront(place); return c + sf * 1.15f + Vector3.Cross(Vector3.up, sf) * 0.45f; }
         return b.patient == ArrivalExam.Spot.Stand ? c + fr * 0.7f + side * 0.9f : c + fr * 1.0f + side * 0.8f;
     }
 
@@ -315,7 +336,8 @@ public class NewcomerInitiator : MonoBehaviour
         if (place != null)
         {
             bool chair = placeName == "Silla_examen";
-            Vector3 front = ArrivalExam.Center(place) + (chair ? Flat(place.forward).normalized * 0.65f : ArrivalExam.Front(place) * 0.75f);
+            Vector3 front = ArrivalExam.Center(place) + (chair ? Flat(place.forward).normalized * 0.65f
+                : ArrivalExam.SitsAcross(place) ? ArrivalExam.SideFront(place) * 0.8f : ArrivalExam.Front(place) * 0.75f);   // (la camilla: a su costado)
             if (UnityEngine.AI.NavMesh.SamplePosition(front, out UnityEngine.AI.NavMeshHit h, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) front = h.position;
             WorkdayDirector.Teleport(p, PathMover.Of(p).OnGround(front));
         }
@@ -332,14 +354,99 @@ public class NewcomerInitiator : MonoBehaviour
         Say(_subject, b.line, b.seconds);
         Debug.Log($"[Iniciación] {Who} · {b.title} ({b.seconds:0} s, en «{b.place}»; protege a: {b.protects}).");
         Now = Phase.Perform; _aimUntil = Time.time + 0.6f;
+        // EL RETO DE EQUIPO: el jugador lo resuelve en la hoja; la IA (o las pruebas) lo hace solo, una animación tras otra.
+        _sub = -1; _beatDone = false; _doneAt = -1f; _beatAt = _subAt = Time.time; _nextFrame = 0f; _reopenAt = 0f;
+        InitiationSteps.Step step = InitiationSteps.OfBeat(b.id);
+        bool player = p.GetComponent<PlayerController>() != null;
+        _auto = !player || step == null || step.reto == null || ColdSanctuary.TestRunner.Running;
+        if (player) HudNotices.Push($"{step?.icon} {InitiationSteps.Line(_subject)} · {b.title}", HudNotices.Kind.Goal);
+        if (!_auto) { _run = new ChoreRun(step.reto); OpenRun(step.reto); }
     }
+
+    void OpenRun(ChoreTemplate t)
+    {
+        CodeChallengeSheet.OpenRun(_run, $"{t.title} · con {Who}", t.scenario, OnRunEnd, () => _run = new ChoreRun(t),
+            (r, i, text) => ShowSub(i));
+    }
+
+    // Un paso acertado: se ve su animación (la del médico y la del recién llegado).
+    void ShowSub(int i) { _sub = i; _subAt = Time.time; _nextFrame = 0f; _frameB = false; }
+
+    void OnRunEnd(ChoreRun r)
+    {
+        if (r != _run) return;
+        if (r.Status == ChoreRun.State.Done) HudNotices.Push("✓ " + r.template.title, HudNotices.Kind.Good);
+        else if (r.Status == ChoreRun.State.Failed) HudNotices.Push($"✗ «{r.template.title}»: {Who} te lo vuelve a explicar. Reintenta.", HudNotices.Kind.Bad);
+    }
+
+    void CloseRun()
+    {
+        if (_run != null && CodeChallengeSheet.Run == _run) CodeChallengeSheet.Close();
+        _run = null; _sub = -1;
+    }
+
+    // Cada fotograma del paso: qué animación toca y, si cambia, las herramientas; los dos cuerpos con sus fotogramas A/B.
+    void Drive(ArrivalExam.Beat b)
+    {
+        int n = b.subs != null ? b.subs.Length : 0;
+        if (_beatDone) return;
+        if (_auto)
+        {
+            // Solo: cada paso del reto dura b.seconds / n (como poco SubSeconds); al acabar el último, hecho.
+            float per = n > 0 ? Mathf.Max(SubSeconds, b.seconds / n) : b.seconds;
+            int k = n > 0 ? Mathf.FloorToInt((Time.time - _beatAt) / per) : 0;
+            if (k >= Mathf.Max(1, n)) { _beatDone = true; return; }
+            if (k != _sub) ShowSub(k);
+        }
+        else
+        {
+            // Hecho el último reto: se ve su animación SubSeconds y la hoja se cierra sola (su aviso sale al cerrarla).
+            if (_run != null && _run.Status == ChoreRun.State.Done && _doneAt < 0f) _doneAt = Time.time + SubSeconds;
+            if (_doneAt >= 0f && Time.time >= _doneAt) { CloseRun(); _beatDone = true; return; }
+            if (Time.time - _beatAt > MaxBeatSeconds)   // tope: el médico lo termina con él desde el paso en que iba
+            {
+                Debug.Log($"[Iniciación] {Who}: «{b.title}» llega al tope ({MaxBeatSeconds:0} s): lo termina con él.");
+                LessonPrompt.Show($"{Who}: tranquilo, lo hacemos juntos.", null, 4f);
+                int from = Mathf.Max(0, _sub + 1);
+                CloseRun(); _auto = true; _beatAt = Time.time - from * Mathf.Max(SubSeconds, b.seconds / Mathf.Max(1, n));
+                return;
+            }
+            // La hoja cerrada a medias (o tras fallar sin reintentar): se vuelve a abrir al poco.
+            if (_run != null && _doneAt < 0f && !CodeChallengeSheet.IsOpen)
+            {
+                if (_reopenAt <= 0f) _reopenAt = Time.time + 3f;
+                else if (Time.time >= _reopenAt)
+                {
+                    _reopenAt = 0f;
+                    if (_run.Status != ChoreRun.State.Doing) _run = new ChoreRun(_run.template);
+                    OpenRun(_run.template);
+                }
+            }
+        }
+        if (_sub < 0 || n == 0) return;   // aún ningún paso acertado: cada uno quieto en su sitio
+        ArrivalExam.Sub s = b.subs[Mathf.Min(_sub, n - 1)];
+        if (_subAt >= 0f)   // la animación acaba de cambiar: las herramientas
+        {
+            _subAt = -1f;
+            ArrivalExam.Hold(gameObject, s.tool, BodyPart.HandRight, "Herramienta");
+            ArrivalExam.Hold(_subject.gameObject, s.patientTool, s.patientBone, "Herramienta_paciente");
+        }
+        if (Time.time < _nextFrame) return;
+        _nextFrame = Time.time + Mathf.Max(0.5f, b.period * 0.5f);
+        Anima me = GetComponent<Anima>(), pa = _subject.GetComponentInParent<Anima>();
+        System.Func<AsanaPoseSpell> ex = _frameB && s.exB != null ? s.exB : s.exA, pt = _frameB && s.ptB != null ? s.ptB : s.ptA;
+        if (me != null) ex?.Invoke()?.ApplyFinal(me);
+        if (pa != null) pt?.Invoke()?.ApplyFinal(pa);
+        _frameB = !_frameB;
+    }
+
 
     void EndBeat(int i)
     {
         ArrivalExam.Beat b = ArrivalExam.Beats[i];
         Anima me = GetComponent<Anima>();
         HealthRecord hr = _subject.GetComponent<HealthRecord>();
-        if (b.id == "hisopo")   // la muestra del frotis: el ANÁLISIS CLÍNICO (el mismo hechizo que usan Linduarda y el analizador)
+        if (b.id == "frotis")   // la muestra del frotis: el ANÁLISIS CLÍNICO (el mismo hechizo que usan Linduarda y el analizador)
         {
             ITarget it = _subject.GetComponentInParent<ITarget>();
             if (me != null && it != null) this.GetOrAdd<ClinicalAnalysisSpell>().Cast(me, it);
@@ -348,6 +455,8 @@ public class NewcomerInitiator : MonoBehaviour
         if (b.id == "vacuna" && hr != null) { hr.vaccinated = true; ITarget it = _subject.GetComponentInParent<ITarget>(); if (me != null && it != null) this.GetOrAdd<VaccinateSpell>().Cast(me, it); }
         ArrivalExam.Hold(gameObject, null, BodyPart.HandRight, "Herramienta");
         ArrivalExam.Hold(_subject.gameObject, null, b.patientBone, "Herramienta_paciente");
+        CloseRun();
+        InitiationSteps.Mark(_subject, "ini-" + b.id);
         Stand(me);
         BeatsDone++; _beat = i + 1; Now = Phase.Escort;
     }

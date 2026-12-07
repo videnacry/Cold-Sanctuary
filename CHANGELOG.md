@@ -6,6 +6,11 @@ Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
 - PB-171 M7: librería de morfología por especie de CodeShip (83 especies del s1 y s3 con fases, 10 gestos), 276 conductas con reparto y la galería `Galeria_Morfologia` con filtros y ficha.
+- PB-171 M3: la iniciación por pasos de CodeShip: el examen de llegada son 8 retos de equipo con el médico de turno y una animación por paso; 15 pasos con su progreso (`InitiationSteps`).
+- PB-171 M11: retos de trazos de CodeShip: dibujar con el dedo un compuesto químico real, glifo a glifo, con su molécula 2D al final (hoja nueva, 21 compuestos, tabla de retos del s3, pruebas TR-01…27).
+- PB-171 M6: Grimorio como botón central que pone el mando en modo hechizos, hechizo de talla (`talla()`, `TallaBody`), marchas x1–x9 en L/R y B «Acelerar» nadando (×2,2, real).
+- PB-171 M4: duelo amistoso (de CodeShip): jugar con ballena, orca, morsa y oso polar hasta vincularlas; superarlas abre al jugador el santuario siguiente (prueba 156).
+- PB-171 M1: base común de los animales miembros del santuario (`AnimalMember`, guardado, su día en el reparto), portada de CodeShip.
 - PB-171: plan para migrar la ola de diciembre de CodeShip (pulpo, santuario 3, iniciación por pasos…) en 12 lotes paralelos.
 - PB-170 F1b: salas de yoga de 20 m (2 pisos, 8 esterillas) y conciertos en el círculo de la asamblea (D4); el piso de conciertos, sin butacas, con 2 salas de ensayo y el almacén de instrumentos.
 - Revisión de #334: fuera el código muerto de las butacas de Música (`SeatRow`, `SeatRed`, `MusicRows`, `MusicRowSeats`), el «concierto» del horario libre ya no pasa por Música y piso-musica.md con las plazas nuevas.

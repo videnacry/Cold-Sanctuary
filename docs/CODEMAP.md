@@ -2,7 +2,7 @@
 
 > Regenerar con `python3 tools/gen_codemap.py`. Un CI (`.github/workflows/codemap.yml`) lo verifica en cada PR.
 > Es el índice a nivel de CLASE (complementa la tabla de sistemas de `CLAUDE.md` y el índice de `docs/`).
-_Total: 1059 tipos._
+_Total: 1075 tipos._
 
 
 ## Animals
@@ -252,6 +252,9 @@ _Total: 1059 tipos._
 - **AmbrosioStory** (class) — `Assets/Scripts/Microcosmos/AmbrosioStory.cs` — LA HISTORIA DE AMBROSIO (primer microcosmos del recién llegado; Berón 2026-10-26).
 - **Anima** (class) — `Assets/Scripts/Anima.cs`
 - **AnimaController** (class) — `Assets/Scripts/Control/AnimaController.cs` — Capa de CONTROL intercambiable de un `Anima` (docs/sistemas/anima-architecture.md §11.5):
+- **AnimalMember** (class) — `Assets/Scripts/LifeCycle/AnimalMember.cs` — UN ANIMAL GIGANTE COMO MIEMBRO DEL SANTUARIO (PB-171 lote M1, docs/fauna/miembro-animal.md; portado de CodeShip fauna/domain/miembro-animal.ts, commit 85f426f).
+- **AnimalMemberStore** (class) — `Assets/Scripts/LifeCycle/AnimalMemberStore.cs` — LOS ANIMALES MIEMBROS DEL SANTUARIO Y SU GUARDADO (PB-171 lote M1, docs/fauna/miembro-animal.md).
+- **AnimalMemberTest** (class) — `Assets/Scripts/Tests/AnimalMemberTest.cs` — PRUEBA DEL ANIMAL MIEMBRO DEL SANTUARIO (grupo 151; PB-171 lote M1, docs/fauna/miembro-animal.md).
 - **AnimalRadar** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/AnimalRadar.cs`
 - **AnimalVitals** (class) — `Assets/Scripts/World/AnimalVitals.cs` — REGISTRO VITAL de un animal para el CENSO (`censo` en el lanzador, y `[ECO]` en el log):
 - **AnimaNameplate** (class) — `Assets/Scripts/UI/AnimaNameplate.cs` — ETIQUETAS DE NOMBRE sobre las animas (docs/sistemas/typed-spells-and-queues.md):
@@ -496,6 +499,10 @@ _Total: 1059 tipos._
 - **FormicAcidSpray** (class) — `Assets/Scripts/Transformation/FormicAcidSpray.cs` — Hechizo de ÁCIDO FÓRMICO — defensa AoE de Kushal hormiga (Nivel 1, Microcosmos).
 - **FotobioFacadeTest** (class) — `Assets/Scripts/Tests/FotobioFacadeTest.cs` — PRUEBA DE LAS FACHADAS DE FOTOBIORREACTORES (Berón 2026-10-31 y 2026-11-08; docs/areas/fotobiorreactores.md):
 - **FotobioSpec** (class) — `Assets/Scripts/World/FotobioFacade.cs` — MEDIDAS Y NÚMEROS DE LA FACHADA DE FOTOBIORREACTORES del Árbol de los Campos (Berón 2026-10-31; docs/areas/fotobiorreactores.md).
+- **FriendlyDuel** (class) — `Assets/Scripts/Combat/FriendlyDuel.cs` — EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07 16:30; portado de CodeShip src/modules/duelo-amistoso/domain/duelo.ts, 85f426f).
+- **FriendlyDuelCreatures** (class) — `Assets/Scripts/Combat/FriendlyDuelCreatures.cs` — LAS CRIATURAS PODEROSAS DE CADA SANTUARIO PARA EL DUELO AMISTOSO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; CodeShip T22).
+- **FriendlyDuelSession** (class) — `Assets/Scripts/Combat/FriendlyDuelSession.cs` — EL DUELO AMISTOSO EN EL JUEGO (docs/sistemas/duelo-amistoso.md; Berón 2026-12-07).
+- **FriendlyDuelTest** (class) — `Assets/Scripts/Tests/FriendlyDuelTest.cs` — PRUEBA DEL DUELO AMISTOSO (grupo 156; docs/sistemas/duelo-amistoso.md; Berón 2026-12-07; la de CodeShip, duelo.test.ts).
 - **FruitCare** (class) — `Assets/Scripts/Farming/FruitCare.cs` — FICHAS DE CUIDADO DE LOS FRUTALES (docs/areas/jardines-frutales.md, Berón 2026-10-30):
 - **FruitCareStation** (class) — `Assets/Scripts/Farming/FruitCareStation.cs` — Punto de cuidados de un techo de frutales:
 - **FruitGardener** (class) — `Assets/Scripts/Farming/FruitGardener.cs` — EL JARDINERO DE LOS FRUTALES (Berón 2026-10-30, docs/areas/jardines-frutales.md):
@@ -516,6 +523,7 @@ _Total: 1059 tipos._
 - **GardenVisitorTest** (class) — `Assets/Scripts/Tests/GardenVisitorTest.cs` — VISITANTES DEL HUERTO = ANIMAS REALES:
 - **GardenWeed** (class) — `Assets/Scripts/Farming/GardenWeed.cs` — Una mala hierba de un bancal:
 - **Gastronomy** (class) — `Assets/Scripts/Kitchen/Gastronomy.cs` — RECETARIO DEL RESTAURANTE (docs/areas/cocina-profesional.md):
+- **Gears** (class) — `Assets/Scripts/Control/Gears.cs` — LAS MARCHAS Y «ACELERAR» (PB-171 lote M6, portado de CodeShip aerial-sanctuary/domain/gears.ts, ui/gear-pad.ts y sanctuary-one/domain/effort.ts, commit 85f426f).
 - **Generator** (class) — `Assets/Scripts/Generator.cs`
 - **GlassWall** (class) — `Assets/Scripts/World/GlassWall.cs` — PARED DE CRISTAL (Berón 2026-11-03:
 - **GlassWallTest** (class) — `Assets/Scripts/Tests/GlassWallTest.cs` — PRUEBA DE LAS PAREDES DE CRISTAL (Berón 2026-11-03; docs/areas/hospital.md §Paredes de cristal):
@@ -605,6 +613,7 @@ _Total: 1059 tipos._
 - **InfirmaryProps** (class) — `Assets/Scripts/World/InfirmaryProps.cs` — MOBILIARIO Y MAQUINARIA DE LA ENFERMERÍA (docs/sanctuary1-level-and-live-tests §4:
 - **InformaticaAulaTest** (class) — `Assets/Scripts/Tests/InformaticaAulaTest.cs` — TEST DE LOS PISOS NUEVOS (grupo 74; docs/areas/piso-informatica.md, docs/areas/piso-aula.md).
 - **IngredientMob** (class) — `Assets/Scripts/Combat/IngredientMob.cs` — An ingredient that becomes a mob when the player enters the kitchen at miniaturized scale.
+- **InitiationSteps** (class) — `Assets/Scripts/World/InitiationSteps.cs` — LA INICIACIÓN POR PASOS (portada de CodeShip 85f426f:
 - **InsectCast** (class) — `Assets/Scripts/Microcosmos/InsectCast.cs` — EL INSECTO DE CADA PERSONAJE (docs/microcosmos/microcosmos-civilizaciones.md §5).
 - **InsectForm** (class) — `Assets/Scripts/Microcosmos/InsectForm.cs` — Recuerda qué se ocultó del cuerpo humano para devolvérselo (), y (2026-11-18) lo que se encogió al entrar con el cuerpo de insecto a la mitad (:
 - **InsectGenealogy** (class) — `Assets/Scripts/Microcosmos/InsectGenealogy.cs` — REPRODUCCIÓN ENTRE ESPECIES (docs/microcosmos/microcosmos-civilizaciones.md §7; Berón 2026-11-01:
@@ -977,6 +986,8 @@ _Total: 1059 tipos._
 - **SwarmModels** (class) — `Assets/Scripts/World/SwarmModels.cs` — LOS INDIVIDUOS DE LOS GRUPOS (Berón 2026-11-03:
 - **SwimStyle** (enum) — `Assets/Scripts/Player/SwimBody.cs` — Cómo nada el cuerpo ahora mismo.
 - **SwimTest** (class) — `Assets/Scripts/Tests/SwimTest.cs` — TEST DEL NADO (, Berón 2026-10-29:
+- **Talla** (class) — `Assets/Scripts/Transformation/Talla.cs` — EL HECHIZO DE TALLA, LA REGLA (PB-171 lote M6, portado de CodeShip magia/domain/talla.ts, commit 85f426f; Berón 2026-12-07 17:53:
+- **TallaBody** (class) — `Assets/Scripts/Transformation/TallaBody.cs` — EL CUERPO QUE CAMBIA DE TALLA (PB-171 lote M6; la regla en ).
 - **TaskEntry** (class) — `Assets/Scripts/CodeShip/TaskBoard.cs` — UNA TAREA DE LA LISTA «TAREAS» (portado de CodeShip, src/modules/tasks/application/task-list.ts; docs/microcosmos/plan-microcosmos-realismo.md §4.1):
 - **TeacherNPC** (class) — `Assets/Scripts/Companion/TeacherNPC.cs` — Base for any NPC that can evaluate the player's asana attempts and give feedback.
 - **TeachingSession** (class) — `Assets/Scripts/Companion/TeachingSession.cs` — ENSEÑANZA INTERACTIVA (call-and-response).
@@ -1002,8 +1013,13 @@ _Total: 1059 tipos._
 - **Toolbox** (class) — `Assets/Scripts/Virtualization/Toolbox.cs` — Las HERRAMIENTAS del jugador para reparar (docs/areas/forge-simulation.md §5).
 - **TouchControls** (class) — `Assets/Scripts/Control/TouchControls.cs` — CONTROLES TÁCTILES:
 - **TourStation** (class) — `Assets/Scripts/Kitchen/TourStation.cs` — Una parada del paseo guiado (docs/areas/kitchen-simulation.md §1):
+- **TraceChallengeSheet** (class) — `Assets/Scripts/CodeShip/TraceChallengeSheet.cs` — LA HOJA DEL RETO DE TRAZOS (IMGUI; CodeShip `ui/trace-view.ts`, retos-trazos.md §Qué es).
+- **TraceChallengeTest** (class) — `Assets/Scripts/Tests/TraceChallengeTest.cs` — PRUEBA DE LOS RETOS DE TRAZOS (PB-171 lote M11; CodeShip trazos/*.test.ts).
 - **TraceChannel** (enum) — `Assets/Scripts/World/TraceField.cs` — Canales de rastro/subproducto (docs/sistemas/environmental-navigation.md §4.2).
 - **TraceFieldTest** (class) — `Assets/Scripts/TraceFieldTest.cs` — Sandbox AUTOEJECUTABLE de la rejilla de feromonas (`TraceField`), reportando por `TestProbe` (PASS/FAIL en `Editor.log`, grep `[TEST]`).
+- **TraceGlyph** (class) — `Assets/Scripts/CodeShip/TraceChallengeGlyphs.cs` — Un glifo que dibujar:
+- **TraceParticle** (enum) — `Assets/Scripts/CodeShip/TraceChallengeCompounds.cs` — LOS COMPUESTOS QUE SE DIBUJAN (CodeShip `trazos/data/compounds.ts`, retos-trazos.md §Aspecto):
+- **TraceShape** (class) — `Assets/Scripts/CodeShip/TraceChallenge.cs` — RETOS DE TRAZOS:
 - **TrackerBehavior** (class) — `Assets/Scripts/UI/FollowingArrays/FollowingElementBehavior/TrackerBehavior.cs`
 - **TrainingCentres** (class) — `Assets/Scripts/World/TrainingCentres.cs` — CUÁNTOS PISOS NECESITA CADA CENTRO DE ENTRENAMIENTO (regla J16 / S13; docs/areas/centros-para-todos.md y docs/areas/rediseno-pisos-arboles.md).
 - **TrainingGoal** (enum) — `Assets/Scripts/Progression/GymProgramming.cs` — Objetivo del plan (docs/areas/gimnasio-maquinas.md §15):

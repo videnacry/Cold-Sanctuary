@@ -96,6 +96,8 @@ Fecha: 2026-10-26.
 
 ## Propuesta para el juego
 
+> **2026-12-07 (PB-171 M3):** el examen son ahora 8 retos de equipo, uno por paso con su animación, dentro de una iniciación de 15 pasos: ver [iniciacion-por-pasos.md](../sistemas/iniciacion-por-pasos.md).
+
 Un solo trabajador médico guía al recién llegado. La analítica, el IGRA, la radiografía y la revisión dental se dan por hechas antes del viaje: el jugador ve un «expediente PQ» que el médico revisa en una tablet en el paso 1.
 
 | # | Paso | Sala | Paciente | Trabajador | Herramientas | Duración en juego | Protege a |

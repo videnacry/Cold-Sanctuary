@@ -146,6 +146,7 @@ public class AreaInitiator : MonoBehaviour
         _endAt = Time.time + maxSeconds;
         _r = new Report { kind = kind, worker = Who, student = student != null ? student.name : "?" };
         MagnateWarden.Lock(this, true);   // mientras lo inicia, la Magnate no lo devuelve a «su puesto»
+        InitiationSteps.MarkArea(kind, student, false);   // (PB-171 M3) la Magnate lo trajo: su paso de la iniciación por pasos
         _ownCook = GetComponent<KitchenCook>();
         if (_ownCook != null) { _ownCookWasOn = _ownCook.enabled; _ownCook.enabled = false; }   // deja su puesto un rato: cocina con el nuevo
         // Si estaban en la clase de yoga en grupo (YogaClass), la dejan: la clase movía y ponía en postura a los mismos cuerpos
@@ -603,6 +604,7 @@ public class AreaInitiator : MonoBehaviour
         if (why != null) Debug.Log($"[Iniciación {Label}] termina: {why}.");
         if (why != null && kind == Kind.Kitchen && student != null) student.kitchenTrained = true;   // por tope: no se repite
         if (why != null && kind == Kind.Garden && student != null) student.gardenTrained = true;
+        InitiationSteps.MarkArea(kind, student, true);   // (PB-171 M3) el paso del área (el huerto no es de la iniciación por pasos)
         if (_plotTool) ArrivalExam.Hold(gameObject, null, BodyPart.HandRight, "Herramienta");
         _orch?.Stop();   // suelta al alumno (la orquesta le sujetaba el cuerpo)
         if (_keySwapped && _cs != null) { _cs.stepKey = _oldStepKey; _keySwapped = false; }
