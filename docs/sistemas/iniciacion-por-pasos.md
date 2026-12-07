@@ -66,10 +66,12 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
 ## Prueba en vivo (2026-12-07, master 6fe95eb)
 
 - La cadena pasa y la hoja de retos no tapa la animación.
-- **Fallaba la auscultación:** «se sienta» y aparecía de pie al otro lado de la camilla, a 1,5 m. La camilla tiene un
-  `BoxCollider` sólido (`KitchenProps.Fit`; la silla no): el siguiente `_cc.Move` del jugador (la gravedad) lo sacaba de la
-  caja. Arreglo: sentado o tumbado, el cuerpo queda sujeto (`NewcomerInitiator.HoldDown`: `PlayerController.HoldBody` al
-  jugador, el `NavMeshAgent` apagado a la IA) hasta levantarse. Falta el re-test.
+- **Fallaba la auscultación:** «se sienta» y aparecía de pie al otro lado de la camilla, a 1,5 m (H17). A la IA,
+  `Teleport` le hacía `ag.Warp` y el `NavMeshAgent` la dejaba en el suelo junto a la camilla: ahora se le apaga mientras está
+  sentada o tumbada (`NewcomerInitiator.HoldDown`). Al jugador no le cae la gravedad (la orquesta ya le sujeta el cuerpo),
+  así que su causa sigue abierta: `KeepSeated` lo devuelve a su sitio en el mueble y avisa en el registro
+  («lo sacaron … de su sitio», con `Orchestra.Movers`). Para el re-test: `WorkdayDirector.LogTeleports` activado y buscar
+  ese aviso y «lo movió otra cosa». El punto al que anda antes de subirse queda a 1,05 m, fuera de la caja de la camilla.
 
 ## Diferencias con CodeShip
 
