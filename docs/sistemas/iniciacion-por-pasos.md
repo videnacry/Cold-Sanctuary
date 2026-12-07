@@ -63,6 +63,16 @@ Un paso de virtualización sin escena (`scene` vacío) se salta (`InitiationStep
 - Que la hoja de retos no tape del todo la animación (en el examen no se recoge como en `StepAnimator`).
 - Las 8 pruebas en cadena (`ExperienciaJugadorTest`) y `[CS-99]` en `ChoreLibraryTest`.
 
+## Prueba en vivo (2026-12-07, master 6fe95eb)
+
+- La cadena pasa y la hoja de retos no tapa la animación.
+- **Fallaba la auscultación:** «se sienta» y aparecía de pie al otro lado de la camilla, a 1,5 m (H17). A la IA,
+  `Teleport` le hacía `ag.Warp` y el `NavMeshAgent` la dejaba en el suelo junto a la camilla: ahora se le apaga mientras está
+  sentada o tumbada (`NewcomerInitiator.HoldDown`). Al jugador no le cae la gravedad (la orquesta ya le sujeta el cuerpo),
+  así que su causa sigue abierta: `KeepSeated` lo devuelve a su sitio en el mueble y avisa en el registro
+  («lo sacaron … de su sitio», con `Orchestra.Movers`). Para el re-test: `WorkdayDirector.LogTeleports` activado y buscar
+  ese aviso y «lo movió otra cosa». El punto al que anda antes de subirse queda a 1,05 m, fuera de la caja de la camilla.
+
 ## Diferencias con CodeShip
 
 - En CodeShip la paciente es Doménica; aquí, el recién llegado (Kushal) o cualquiera sin certificar.

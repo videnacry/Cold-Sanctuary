@@ -5,6 +5,7 @@ el PR, en `git log` y en [`docs/checklist.md`](docs/checklist.md) (Historial).
 Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
+- PB-171 M3, re-test (H17): sentado o tumbado en el examen, la IA sin NavMeshAgent y el jugador devuelto a su sitio si algo lo saca (con aviso de quién).
 - PB-171 M8: insecto-humanos erguidos de CodeShip (dos piernas y cuatro brazos con mano, 16 tareas de yoga y jornada) en la galería de morfología y en el microcosmos, en lugar de los centauros.
 - PB-171 M2: el pulpo gigante del s1 (huevo con los estadios de Naef, miembro con 12 lecciones y su jornada; cuerpo y posturas de la librería de morfología de M7, con las proporciones de su edad), portado de CodeShip.
 - PB-171 M7: librería de morfología por especie de CodeShip (83 especies del s1 y s3 con fases, 10 gestos), 276 conductas con reparto y la galería `Galeria_Morfologia` con filtros y ficha.
