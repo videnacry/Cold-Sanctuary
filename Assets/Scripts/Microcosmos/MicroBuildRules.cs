@@ -53,6 +53,11 @@ public static class MicroBuildRules
     public const float Street = 4f;
     /// <summary>Delante de cada puesto de trabajo, el sitio donde se pone el trabajador (fondo libre; 0,9 m → 0,6 m con s = 0,5).</summary>
     public const float WorkSpot = 1.2f * FolkScale;
+    /// <summary>(2026-12-07, prueba en vivo de Hawthorne: 89 parejas apiladas en un punto) SEPARACIÓN ENTRE PERSONAJES en su sitio: cada
+    /// uno con su sitio, a ≥ 2 m de cualquier otro (los que comparten mueble se reparten a su alrededor: <c>MicroJornada.SpotOf</c>).</summary>
+    public const float PersonSpacing = 2f;
+    /// <summary>Por debajo de esto, dos personajes se están atravesando (la prueba falla): el radio de la cápsula a escala humana.</summary>
+    public const float TooClose = 0.35f;
     /// <summary>P4 · ANCHO MÍNIMO DE PUERTA: el cuerpo recogido andando + 0,2 m (1,2 m con s = 0,5). Las reales más estrechas se ensanchan.</summary>
     public const float DoorWidth = TuckedWalkWidth + 0.2f;
     /// <summary>P4 · ALTO MÍNIMO DE PUERTA: el alto con las antenas (~2,1 × s) + 0,2 m (1,25 m con s = 0,5). El real siempre basta.</summary>
@@ -226,6 +231,23 @@ public static class MicroBuildRules
         var have = new HashSet<string>();
         foreach (MicroPiece p in scope.GetComponentsInChildren<MicroPiece>(true)) if (!string.IsNullOrEmpty(p.need)) have.Add(p.need);
         if (needs) foreach (string n in Needs) if (!have.Contains(n)) bad.Add($"falta la necesidad básica «{n}»");
+
+        // 5 · (2026-12-07; Hawthorne en vivo: 89 parejas a < 0,35 m) NADIE ENCIMA DE NADIE: dos personajes con jornada a menos de TooClose
+        //     en planta (y en la misma planta) se están atravesando. CivicBuilder.SpreadFolk los pone a ≥ PersonSpacing. Solo al CONSTRUIR
+        //     (fuera de Play): en juego la gente se cruza andando y las pruebas en vivo llaman a Validate (MIC-100 lo mira al cargar).
+        var folk = new List<MicroJornada>();
+        if (!Application.isPlaying) foreach (MicroJornada j in scope.GetComponentsInChildren<MicroJornada>(true)) if (j.follow == null) folk.Add(j);
+        int stacked = 0;
+        for (int i = 0; i < folk.Count; i++)
+            for (int k = i + 1; k < folk.Count; k++)
+            {
+                Vector3 d = folk[i].transform.position - folk[k].transform.position;
+                if (Mathf.Abs(d.y) > 1.5f) continue;
+                d.y = 0f;
+                if (d.magnitude >= TooClose) continue;
+                if (++stacked <= 6) bad.Add($"«{folk[i].name}» y «{folk[k].name}» a {d.magnitude:0.00} m (uno encima del otro; mínimo {TooClose:0.00} m)");
+            }
+        if (stacked > 6) bad.Add($"y {stacked - 6} parejas más de personajes a < {TooClose:0.00} m");
 
         // P5, P6, C4 · Consejos (aún no son faltas).
         List<string> tips = Advise(scope);

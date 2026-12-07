@@ -6,6 +6,12 @@ Al fusionar un PR, añade su línea en «Sin publicar» o en el mes en curso.
 
 ## Sin publicar
 - PB-171 M12: el globo de agua del s1 (F5): capas de agua de CodeShip sobre una boquilla al mar, luz por profundidad, fauna somera y el pulpo gigante cableado; menú propio sin rehacer el Blockout, prueba g166.
+- Re-test del duelo: al salir del microcosmos, Kushal ya no se queda con su insecto-humano erguido (pequeño y vestido como él) dentro del cuerpo.
+- Hawthorne (re-test 12-07): cada personaje en su sitio: los 12 oficios de la nave en su puesto y los vecinos en su casa, a ≥ 2 m (los que comparten mueble se reparten alrededor, `MicroJornada.SpotOf`; `CivicBuilder.SpreadFolk` en todos los pueblos); prueba MIC-100.
+- M4 re-test: en el duelo amistoso el jugador y la criatura quedan sujetos (nada los mueve) y se ven la embestida, la esquiva y el retroceso.
+- H17, re-test: en la camilla, el sitio sale del centro del acolchado (el taburete lo desplazaba); fuera `KeepSeated`.
+- PB-171 M8 (re-test): el insecto-humano erguido ya no deja útiles ni manguitos flotando donde estaba el centauro, coge con su propia mano y esconde las alas bajo la ropa o los élitros.
+- PB-171 M3, re-test (H17): sentado o tumbado en el examen, la IA sin NavMeshAgent y el jugador devuelto a su sitio si algo lo saca (con aviso de quién).
 - PB-171 M8: insecto-humanos erguidos de CodeShip (dos piernas y cuatro brazos con mano, 16 tareas de yoga y jornada) en la galería de morfología y en el microcosmos, en lugar de los centauros.
 - PB-171 M2: el pulpo gigante del s1 (huevo con los estadios de Naef, miembro con 12 lecciones y su jornada; cuerpo y posturas de la librería de morfología de M7, con las proporciones de su edad), portado de CodeShip.
 - PB-171 M7: librería de morfología por especie de CodeShip (83 especies del s1 y s3 con fases, 10 gestos), 276 conductas con reparto y la galería `Galeria_Morfologia` con filtros y ficha.

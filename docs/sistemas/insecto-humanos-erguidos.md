@@ -58,11 +58,18 @@ poses, más la velocidad y el asiento, con una diferencia máxima de 0,00003 rad
   engancha al adulto y apunta qué es cuerpo; cuando la mente manda (`Lucidity`, o el vecino de era, siempre erguido) se ve la
   figura erguida a la estatura del centauro erguido (la que fija `FitHeight`), andando al moverse y en Tadasana parado (o la
   tarea de `task`); cuando el cuerpo manda, el animal a seis patas. La ropa, la cara humana y el pelo pasan al pecho y a la
-  cabeza de la figura (de caja a caja) y vuelven al bajar. `InsectHumanForm.UprightHumanoids = false` devuelve los centauros.
+  cabeza de la figura (de caja a caja) y vuelven al bajar. `InsectHumanForm.UprightHumanoids = false` devuelve los centauros. Al salir del microcosmos, `InsectForm.Restore` quita la figura y el componente (`InsectHumanForm.Remove`): la figura cuelga del ser, no del «Insecto» (re-test 2026-12-07: se quedaba dentro de Kushal).
   La ropa puesta estando erguido (uniforme de jornada, sombrero, `Humanize`) también: `CubeInsect.Anchors` devuelve antes la
   ropa al centauro (así `Humanize` quita la cara vieja) y la figura la recoge en su Update. Mientras se ve la figura, el cuerpo
   de cubos no se anima (W5). `CubeInsect.Footprint` mide la figura (de pie y barriendo una zancada). Las formas marciales de la
   mantis (`CubeInsect.Martial`: Bruce Lee, `MantisFist`) se hacen con el cuerpo de CubeInsect mientras duran.
+  Re-test del 2026-12-07 (Hawthorne): lo que quedaba colgando del centauro sin ser cuerpo (un útil en la mano, los manguitos
+  del uniforme, el muñón de una herida) flotaba donde estaba el cuerpo oculto: ahora se esconde mientras se ve la figura, y
+  lo que se coge después va a la mano de la figura (`ActivityKit.Hand` → `InsectHumanForm.Hand`). Las alas membranosas, que
+  aquí son opacas, se veían como placas sueltas: se esconden las de debajo de los élitros (mariquita, pelotero) y, en el vecino
+  vestido de era civilizada, todas (van bajo la ropa). Lo que tiene cogido (`Utensilio_*`) pasa de la mano de un cuerpo a la
+  del otro al erguirse o bajar (`ActivityKit.MoveProps`; prueba g165, paso 7). Lo que se cuelgue del centauro oculto (no del
+  torso ni del cuello) estando ya erguido no se esconde hasta el siguiente cambio: pendiente si aparece.
 - Prueba: `InsectHumanTest` (**grupo 165**), la de CodeShip `insecto-humano.test.ts`: árbol, dos pies y cuatro manos, de pie
   solo los pies y el centro de masa encima, rangos y suelo en cada tarea, equilibrio, las tres asanas, andar y asiento.
 

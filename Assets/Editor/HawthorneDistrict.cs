@@ -97,6 +97,7 @@ public static partial class StorySceneBuilder
         foreach (AreaFunctionSite x in sites.Values) { Physics.SyncTransforms(); cleared += ClearDoors(x.transform); spread += Declutter(x.transform); }
         MoveEntry(t);
         int n = CivicBuilder.HawthornePeople(t, fac.GetComponent<AreaFunctionSite>(), sites);
+        CivicBuilder.SpreadFolk(t);   // (2026-12-07) cada oficio en su puesto y cada vecino en su casa, a ≥ 2 m de los demás
         MicroBuildRules.Validate(t, "Hawthorne (2008)");
         Debug.Log($"[Hawthorne] distrito: {sites.Count} edificios con interior, {lowered} superficies de uso bajadas al pecho ({ChestHeight:0.00} m), {cleared} piezas apartadas de las puertas, {spread} corridas para dejar el paso, {n} vecinos y trabajadores del barrio.");
         return n;

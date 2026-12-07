@@ -12,6 +12,7 @@ using UnityEngine;
 ///  4. De pie (Tadasana, Virabhadrasana, coger, señalar…) el centro de masa cae sobre lo que apoya.
 ///  5. Vrksasana sobre el pie izquierdo con el derecho en alto; Virabhadrasana con los dos pies pisando; Balasana con rodillas y manos en el suelo y la cabeza baja.
 ///  6. Andar avanza sin resbalar a 0,4–1,2 estaturas por segundo; el asiento queda por debajo de la cadera.
+///  7. En escena: lo que coge erguido pasa de una mano a otra al bajar a seis patas y al volver a erguirse (uno solo).
 /// </summary>
 public class InsectHumanTest : MonoBehaviour, ITestUnit
 {
@@ -30,6 +31,23 @@ public class InsectHumanTest : MonoBehaviour, ITestUnit
         TestProbe.Begin("Insecto-humanos erguidos: dos piernas, cuatro brazos con mano y sus tareas de yoga y jornada");
         Checks((name, ok) => TestProbe.Check(name, ok));
         yield return null;
+
+        // 7. En escena: un vecino hormiga erguido coge una cuchara; baja a seis patas y vuelve a erguirse sin perderla ni duplicarla.
+        var host = new GameObject("PruebaInsectoHumano");
+        host.transform.position = new Vector3(0f, -500f, 0f);
+        CubeInsect ci = CubeInsect.DressFolk(host, "Ant", 1.7f, "Prueba");
+        for (int i = 0; i < 4; i++) yield return null;
+        var form = host.GetComponent<InsectHumanForm>();
+        TestProbe.Check("el vecino hormiga se ve erguido como insecto-humano", form != null && form.Shown && form.Figure != null);
+        ActivityKit.Hold(host, true, ActivityKit.Prop.Spoon);
+        TestProbe.Check("erguido, la cuchara va a la mano de la figura", ActivityKit.Held(host, true) == ActivityKit.Prop.Spoon && form != null && form.Figure != null && ActivityKit.Hand(host, true).IsChildOf(form.Figure.transform));
+        ci.PoseNow(false);
+        for (int i = 0; i < 3; i++) yield return null;
+        TestProbe.Check("a seis patas, la cuchara pasa a la mano del cuerpo de cubos", form != null && !form.Shown && ActivityKit.Held(host, true) == ActivityKit.Prop.Spoon && Count(host) == 1);
+        ci.PoseNow(true);
+        for (int i = 0; i < 3; i++) yield return null;
+        TestProbe.Check("erguido otra vez, sigue en la mano de la figura y una sola", form != null && form.Shown && ActivityKit.Held(host, true) == ActivityKit.Prop.Spoon && Count(host) == 1);
+        Destroy(host);
         TestProbe.End();
     }
 
@@ -134,6 +152,8 @@ public class InsectHumanTest : MonoBehaviour, ITestUnit
         check("la asana se toma en 3 s, se sostiene 16 y se deshace", MorphHumanoid.InAsana(0f) == 0f && MorphHumanoid.InAsana(8f) == 1f && MorphHumanoid.InAsana(18f) == 1f && MorphHumanoid.InAsana(22f) < 1e-4f);
         foreach (string w in why) Debug.LogWarning("[TEST] InsectoHumano: " + w);
     }
+
+    static int Count(GameObject g) { int n = 0; foreach (Transform t in g.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Utensilio_")) n++; return n; }
 
     static bool Over(Vector3 cm, (HashSet<string> ids, Vector2 x, Vector2 z) p, float tol)
         => cm.x >= p.x.x - tol && cm.x <= p.x.y + tol && cm.z >= p.z.x - tol && cm.z <= p.z.y + tol;

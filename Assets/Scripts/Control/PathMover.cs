@@ -30,7 +30,7 @@ public class PathMover : MonoBehaviour
     /// <summary>(2026-11-11) ¿El último camino calculado no llega (parcial o inválido)?</summary>
     public bool NoRoute => _path != null && _path.status != NavMeshPathStatus.PathComplete;
     public string Trace => _path == null ? "sin camino" : $"camino {_path.status}, esquina {_corner}/{_path.corners.Length}{(_path.corners.Length > 0 ? $" ({_path.corners[Mathf.Min(_corner, _path.corners.Length - 1)].x:0.0},{_path.corners[Mathf.Min(_corner, _path.corners.Length - 1)].z:0.0})" : "")}, paso: {(_why < Whys.Length ? Whys[_why] : "?")} {_whyStep:0.00} m en ({_whyAt.x:0.0},{_whyAt.z:0.0}) hace {Time.frameCount - _whyFrame} fotogramas";
-    static readonly string[] Whys = { "—", "ruta de alfombras o árbol", "sin camino y saldría del NavMesh", "nadando", "al borde", "anda" };
+    static readonly string[] Whys = { "—", "ruta de alfombras o árbol", "sin camino y saldría del NavMesh", "nadando", "al borde", "anda", "sujeto en un duelo" };
     byte _why; float _whyStep; Vector3 _whyAt; int _whyFrame;
     void Why(byte w, float step) { _why = w; _whyStep = step; _whyAt = transform.position; _whyFrame = Time.frameCount; }
 
@@ -46,6 +46,7 @@ public class PathMover : MonoBehaviour
     public float StepToward(Vector3 target, float speed)
     {
         LastStep = Time.time; Steps++;
+        if (FriendlyDuelSession.Holds(gameObject)) { Why(6, 0f); return Flat(target - transform.position); }   // sujeto en un duelo amistoso: nadie lo mueve
         // Otro piso u otro edificio (ya no hay escaleras ni puentes): por la cadena de alfombras voladoras. Así lo hace
         // cualquiera que ande con PathMover (la jornada, Linduarda, la que inicia, los guardias…).
         Vector3 final = target;

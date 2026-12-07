@@ -13,6 +13,12 @@ Contexto de fondo: [`AUDIT-2026-07-09.md`](historial/AUDIT-2026-07-09.md), [`gap
 > **HECHO 2026-11-12 (#128, el refugio crece, rama claude/refugio-crece; solo código, sin probar en vivo):** cinco obras en orden (dormitorios, comedor y despensa, agua y aire para 24, invernadero, enfermería y taller) que hace el equipo del Marino con horas libres; cada una sube lo que aguanta el refugio y la autonomía de un mes (#125) se mantiene ([sitio-nuclear.md](areas/sitio-nuclear.md) §26).
 > - [ ] Probar 113 y, en vivo, ver el registro `[Refugio] Obra abierta` y sus turnos en la Línea.
 
+> **2026-12-07 (re-test de Hawthorne, MIC-100; solo código, sin probar en vivo):** 89 parejas de personajes a < 0,35 m (los 12 oficios de
+> la nave en un punto, las parejas de vecinos una encima de otra). Cada uno a su puesto (el de su oficio) y a ≥ 2 m; los que comparten
+> mueble se reparten alrededor (`MicroJornada.SpotOf`, `CivicBuilder.SpreadFolk`).
+> - [ ] Reconstruir Hawthorne y pasar MuskPilotTest (MIC-100) y MuskNeedsTest en vivo.
+> - [ ] Reconstruir los demás microcosmos (los montados antes del cambio tienen la gente apilada; `MicroBuildRules.Validate` lo avisa al construir).
+
 > **REGLA (2026-11-10): toda petición de Berón se anota aquí el mismo día**, con su fecha y el doc o la regla a la que apunta. **Un
 > punto solo cuenta como hecho cuando se ha verificado en vivo**: programado y compilado es «sin verificar», no «hecho».
 > Auditoría completa: [`auditoria-peticiones.md`](historial/auditoria-peticiones.md).
@@ -941,6 +947,8 @@ Código y compilación hechos; falta la prueba en vivo.
   - [~] M12 globo (F5) (2026-12-07): código hecho en `claude/m12-globo` (`WaterGlobe`, `SampleSceneBuilder.Globo.cs`, prueba g166); falta el probador: construir con su menú, grupo 166, rendimiento.
   - [ ] M9 montaña hueca del s3 · M10 vida del s3 y santuario 4 (ola 3, en el PC de Berón).
   - [x] M4 duelo amistoso (2026-12-07): reglas de CodeShip, ballena/orca/morsa/oso polar del s1, tecla T, llave del santuario siguiente ([duelo-amistoso.md](sistemas/duelo-amistoso.md)).
+    - [x] Re-test 2026-12-07: el jugador se alejaba solo durante el duelo (lo llevaba la misión/jornada) y no se veían golpes → sujetos en su ancla y coreografía de embestida, esquiva y retroceso.
+    - [x] Re-test 2026-12-07 (captura 1207-duelo-3): una figura pequeña dentro de Kushal era su «Insecto_humano» (M8), que InsectForm.Restore no quitaba al salir del microcosmos → InsectHumanForm.Remove.
     - [ ] Probador: animaciones del duelo y probar «T» junto a una orca o un oso en SampleScene (ballena y orca: ¿desde el borde del hielo o nadando?).
 - [ ] **Alma compartida (resto)**: `HelpRequest` ya hace "ir juntos" (MVP); falta **compartir pensamientos**
       (misma frase → instancia de mente/madre compartida) y que el sí/no lea bond/humores/inclinaciones.
