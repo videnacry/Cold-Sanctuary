@@ -32,6 +32,8 @@ public static class ActivityKit
         }
         if (IsInsect(g))
         {
+            // Lote M8: erguido como insecto-humano, lo coge la mano de la figura (la del centauro está oculta).
+            if (g.TryGetComponent(out InsectHumanForm hf) && hf.Hand(right) is Transform up) return up;
             Transform root = g.transform.Find("Insecto"); if (root == null) return null;
             string leg = right ? "Pata_0_D" : "Pata_0_I", arm = right ? "Brazo_D" : "Brazo_I";
             Transform best = null;

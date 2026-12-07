@@ -121,6 +121,12 @@ public class MorphFigure : MonoBehaviour
         else Play(gesture, Time.time + timeOffset);
     }
 
+    /// <summary>Enseña o esconde el bloque de un hueso (el insecto-humano vestido esconde las alas bajo la ropa).</summary>
+    public void SetBlockVisible(string boneId, bool on)
+    {
+        if (_blocks.TryGetValue(boneId, out var b) && b != null && b.TryGetComponent(out Renderer r)) r.enabled = on;
+    }
+
     /// <summary>Enseña las articulaciones (un punto rojo en cada una), como el botón «Huesos» de la galería.</summary>
     public void ShowJoints(bool on)
     {
