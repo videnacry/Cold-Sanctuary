@@ -44,12 +44,12 @@ ritmo y paciencia son licencia, calibrados con la prueba: jugando bien, 33–53 
 
 ## En el juego (`FriendlyDuelSession`)
 
-Cerca (≤ 6 m) de una de ellas, **T** la reta. Espacio bloquear · ← / → esquivar · ↓ recibir · 1 caricia · 2 jugar · 3 broma ·
+Cerca (≤ 6 m) de una de ellas, **T** la reta (sin diálogo abierto). Mientras dura, el teclado del juego está mudo (`GameKeys.MenuOpen`, como el Grimorio) y las teclas del duelo se leen con `GameKeys.UiKeyDown`. Espacio bloquear · ← / → esquivar · ↓ recibir · 1 caricia · 2 jugar · 3 broma ·
 4 alabar · 5 premio · Esc salir. Arriba, las barras (tu energía, su tensión, frustración, vínculo con el umbral) y en rojo el
 aviso del ataque (gesto, lado, qué vale, tiempo). Vinculada, se guarda con `Progress` (misión `duelo:s1:<especie>`) y cuenta
 «Poderosas superadas n/4».
 
-**La llave:** `SanctuaryPlacement.PositionOf` deja subir al **jugador** (Kushal) de su santuario solo si, además de superar en
+**La llave:** `SanctuaryPlacement.PositionOf` deja subir al **jugador** («Player» en la plantilla de la jornada, Kushal en los diálogos: `FriendlyDuelCreatures.IsPlayer`) de su santuario solo si, además de superar en
 poder al jefe, venció en duelo a **todas** las poderosas de ese santuario (`FriendlyDuelCreatures.Cleared`). Los demás humanos
 siguen subiendo solo por poder (sus duelos no se simulan). Un santuario sin poderosas definidas no cierra el paso.
 

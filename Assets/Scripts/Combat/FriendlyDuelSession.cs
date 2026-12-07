@@ -8,7 +8,8 @@ using UnityEngine;
 ///   entre ataques: 1 caricia · 2 jugar (moverle la mano) · 3 broma · 4 alabar · 5 premio comestible; ESC deja el duelo.
 /// Arriba, cuatro barras: tu energía, su tensión, su frustración y el vínculo (con el umbral). Vinculada, se apunta (Progress) y cuenta para abrir
 /// el santuario siguiente. La lógica es <see cref="FriendlyDuel"/>; esto solo la lleva con el reloj y el teclado (ningún Find por frame:
-/// la fauna se recorre solo al pulsar «T»). Se instala sola en cada partida (un objeto que no se destruye).
+/// la fauna se recorre solo al pulsar «T»). Durante el duelo el teclado del juego está mudo (<see cref="GameKeys.MenuOpen"/>) y sus teclas se leen con
+/// <see cref="GameKeys.UiKeyDown"/> (también los botones virtuales del móvil). Se instala sola en cada partida (un objeto que no se destruye).
 /// PENDIENTE para el probador: las animaciones (la criatura carga su gesto y se lanza; el jugador se aparta, se protege o abre los brazos).
 /// </summary>
 public class FriendlyDuelSession : MonoBehaviour
@@ -34,6 +35,7 @@ public class FriendlyDuelSession : MonoBehaviour
     }
 
     void Awake() { Instance = this; }
+    void OnDestroy() { if (duel != null) GameKeys.MenuOpen = false; }
 
     /// <summary>Empieza un duelo con esa criatura (la usan «T» y las pruebas). false si no es poderosa en ningún santuario o ya hay uno.</summary>
     public bool Begin(Anima creature)
@@ -42,6 +44,7 @@ public class FriendlyDuelSession : MonoBehaviour
         if (!FriendlyDuelCreatures.TryGet(creature.SpeciesName, out FriendlyDuel.Creature c, out _sanctuary)) return false;
         duel = new FriendlyDuel(c, seed: 1 + Mathf.Abs(creature.name.GetHashCode()) % c.attacks.Length);
         target = creature.transform;
+        GameKeys.MenuOpen = true;   // el teclado del juego, mudo mientras (Espacio, flechas y 1–5 son del duelo; como el Grimorio)
         Say($"Retas a {c.name} a jugar. Bloquea, esquiva, déjate atinar y respóndele con cariño.");
         Debug.Log($"[Duelo] Empieza con {c.name} (tensión {c.tension:0.00}).");
         return true;
@@ -52,6 +55,7 @@ public class FriendlyDuelSession : MonoBehaviour
         if (duel == null) return;
         Debug.Log($"[Duelo] {duel.creature.name}: {duel.outcome}.");
         duel = null; target = null;
+        GameKeys.MenuOpen = false;
     }
 
     void Say(string s) { _line = s; _lineUntil = Time.unscaledTime + 4f; }
@@ -60,10 +64,10 @@ public class FriendlyDuelSession : MonoBehaviour
     {
         if (duel == null)
         {
-            if (Input.GetKeyDown(StartKey)) TryStartNearby();
+            if (GameKeys.GetKeyDown(StartKey) && !GameKeys.DialogOpen) TryStartNearby();
             return;
         }
-        if (target == null || Input.GetKeyDown(KeyCode.Escape)) { Say("Dejas el duelo."); End(); return; }
+        if (target == null || GameKeys.UiKeyDown(KeyCode.Escape)) { Say("Dejas el duelo."); End(); return; }
         if (target != null && _player != null)
         {
             Vector3 d = _player.position - target.position; d.y = 0f;
@@ -96,15 +100,15 @@ public class FriendlyDuelSession : MonoBehaviour
 
     static FriendlyDuel.Action? ReadAction()
     {
-        if (Input.GetKeyDown(KeyCode.Space)) return FriendlyDuel.Action.Block;
-        if (Input.GetKeyDown(KeyCode.LeftArrow)) return FriendlyDuel.Action.DodgeLeft;
-        if (Input.GetKeyDown(KeyCode.RightArrow)) return FriendlyDuel.Action.DodgeRight;
-        if (Input.GetKeyDown(KeyCode.DownArrow)) return FriendlyDuel.Action.Take;
-        if (Input.GetKeyDown(KeyCode.Alpha1)) return FriendlyDuel.Action.Pet;
-        if (Input.GetKeyDown(KeyCode.Alpha2)) return FriendlyDuel.Action.Play;
-        if (Input.GetKeyDown(KeyCode.Alpha3)) return FriendlyDuel.Action.Joke;
-        if (Input.GetKeyDown(KeyCode.Alpha4)) return FriendlyDuel.Action.Praise;
-        if (Input.GetKeyDown(KeyCode.Alpha5)) return FriendlyDuel.Action.Treat;
+        if (GameKeys.UiKeyDown(KeyCode.Space)) return FriendlyDuel.Action.Block;
+        if (GameKeys.UiKeyDown(KeyCode.LeftArrow)) return FriendlyDuel.Action.DodgeLeft;
+        if (GameKeys.UiKeyDown(KeyCode.RightArrow)) return FriendlyDuel.Action.DodgeRight;
+        if (GameKeys.UiKeyDown(KeyCode.DownArrow)) return FriendlyDuel.Action.Take;
+        if (GameKeys.UiKeyDown(KeyCode.Alpha1)) return FriendlyDuel.Action.Pet;
+        if (GameKeys.UiKeyDown(KeyCode.Alpha2)) return FriendlyDuel.Action.Play;
+        if (GameKeys.UiKeyDown(KeyCode.Alpha3)) return FriendlyDuel.Action.Joke;
+        if (GameKeys.UiKeyDown(KeyCode.Alpha4)) return FriendlyDuel.Action.Praise;
+        if (GameKeys.UiKeyDown(KeyCode.Alpha5)) return FriendlyDuel.Action.Treat;
         return null;
     }
 

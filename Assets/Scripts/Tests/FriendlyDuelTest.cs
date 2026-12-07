@@ -146,6 +146,8 @@ public class FriendlyDuelTest : MonoBehaviour, ITestUnit
         // ── 5. La llave del santuario siguiente ──
         var bosses = new List<(string who, float power)> { ("Whale", 2.37f), ("x", 9f) };
         TestProbe.Check("sin superar las poderosas no sube aunque tenga el poder", SanctuaryPlacement.Next(true, 0, false, 0, 3f, bosses, duelsCleared: false) == 0);
+        TestProbe.Check("la llave es del jugador («Player» en la plantilla de la jornada, Kushal en los diálogos), no de los demás",
+            FriendlyDuelCreatures.IsPlayer(WorkdayDirector.Staff[0]) && FriendlyDuelCreatures.IsPlayer("Kushal") && !FriendlyDuelCreatures.IsPlayer("Andrea"));
         TestProbe.Check("superadas, sube", SanctuaryPlacement.Next(true, 0, false, 0, 3f, bosses, duelsCleared: true) == 1);
         TestProbe.Check("cuenta las superadas: 3 de 4 no abre, 4 de 4 sí",
             !FriendlyDuelCreatures.Cleared(SanctuaryPlacement.Land, (s, sp) => sp != "Bear") && FriendlyDuelCreatures.Cleared(SanctuaryPlacement.Land, (s, sp) => true)

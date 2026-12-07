@@ -63,6 +63,10 @@ public static class FriendlyDuelCreatures
         c = null; sanctuary = 0; return false;
     }
 
+    /// <summary>¿Es el jugador? En la plantilla de la jornada se llama «Player» (<see cref="WorkdayDirector.Staff"/>); en los diálogos, Kushal.</summary>
+    public static bool IsPlayer(string worker) => worker == PlayerWorker || worker == KushalVoice.Name;
+    public const string PlayerWorker = "Player";
+
     public static string MissionId(int sanctuary, string species) => $"duelo:s{sanctuary}:{species}";
 
     /// <summary>¿Ya está vinculada (superada) esa criatura?</summary>

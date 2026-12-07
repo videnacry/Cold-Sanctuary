@@ -94,7 +94,7 @@ public static class SanctuaryPlacement
         int saved = known ? _saved[name] : 0;
         bool counted = known && _saved.TryGetValue(name + "@", out int last) && last >= day;
         // (Berón 2026-12-07, M4) El JUGADOR además tiene que superar en DUELO AMISTOSO a las poderosas de su santuario (FriendlyDuelCreatures).
-        bool duels = name != KushalVoice.Name || FriendlyDuelCreatures.Cleared(Home.At(saved).sanctuary);
+        bool duels = !FriendlyDuelCreatures.IsPlayer(name) || FriendlyDuelCreatures.Cleared(Home.At(saved).sanctuary);
         int p = Next(known, saved, counted, StartingHome.TryGetValue(name, out int s) ? s : 0, power, bosses, duels);
         if (!Off) { _saved[name] = p; _saved[name + "@"] = day; Save(); }
         return p;
