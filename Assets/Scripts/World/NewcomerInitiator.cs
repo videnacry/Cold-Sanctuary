@@ -154,7 +154,7 @@ public class NewcomerInitiator : MonoBehaviour
     }
 
     // Quien está quieto en su sitio no se mueve (su jornada o su navegación lo paseaban a mitad del gesto).
-    void LateUpdate() { if (_orch != null) _orch.LateTick(); KeepSeated(); }
+    void LateUpdate() { if (_orch != null) _orch.LateTick(); }
 
     // ── 1. IR HACIA ÉL (hasta 2 m): ahí empieza la orquesta ──────────────────────────────────────────────────────
     void Launch(SanctuaryOnboarding o, bool exam)
@@ -318,10 +318,10 @@ public class NewcomerInitiator : MonoBehaviour
         HoldDown(true);   // antes de colocarlo: que nada lo saque del mueble
         WorkdayDirector.Teleport(p, at);
         p.rotation = rot;
-        _seatAt = at; _seatRot = rot;
         Debug.Log($"[Iniciación] «{p.name}» {(b.patient == ArrivalExam.Spot.Sit ? "sentado" : "tumbado")} en «{b.place}» en ({at.x:0.00},{at.y:0.00},{at.z:0.00}), queda a {Vector3.Distance(p.position, at):0.00} m.");
         if (pa != null) (b.patient == ArrivalExam.Spot.Sit ? DailyPoses.Sit() : DailyPoses.Lie()).ApplyFinal(pa);
         PatientDown = true;
+        StartCoroutine(ReportSeat(p, place, b.place));
         // Sentado o tumbado, el jugador lo vive en 1.ª persona (Berón 2026-10-26).
         if (!_camForced && p.GetComponent<PlayerController>() != null && CameraManager.Instance != null)
         {
@@ -350,32 +350,26 @@ public class NewcomerInitiator : MonoBehaviour
         PatientDown = false;
     }
 
-    // SENTADO O TUMBADO, EN SU SITIO (prueba en vivo 2026-12-07, H17: en la auscultación «se sienta» y aparecía de pie al otro
-    // lado de la camilla, a 1,5 m). A la IA, Teleport le hacía ag.Warp: el NavMeshAgent la dejaba en el suelo navegable junto a
-    // la camilla; se le apaga mientras está sentada o tumbada. El jugador ya tiene el cuerpo sujeto toda la orquesta
-    // (Orchestra.Join → HoldBody) y no le cae la gravedad: lo que lo saque del mueble aún no se sabe, así que KeepSeated lo
-    // devuelve a su sitio y deja en el registro quién lo movió (Orchestra.Movers) para cerrarlo.
+    // SENTADO O TUMBADO (H17, 2026-12-07): a la IA, Teleport le hacía ag.Warp y el NavMeshAgent la dejaba en el suelo junto a
+    // la camilla; se le apaga mientras está sentada o tumbada. (Al jugador la orquesta ya le sujeta el cuerpo: HoldBody.)
     UnityEngine.AI.NavMeshAgent _agentOff;
-    Vector3 _seatAt; Quaternion _seatRot; float _seatWarnAt;
     void HoldDown(bool on)
     {
         if (!on) { if (_agentOff != null) _agentOff.enabled = true; _agentOff = null; return; }   // (sin depender de _subject)
         if (_subject != null && _agentOff == null && _subject.TryGetComponent(out UnityEngine.AI.NavMeshAgent ag) && ag.enabled) { ag.enabled = false; _agentOff = ag; }
     }
 
-    void KeepSeated()
+    // Un segundo después de sentarlo o tumbarlo, el registro dice cómo quedó de verdad: la cadera sobre el mueble, el muslo y
+    // los pies (re-test de H17: «sigue de pie»; así se ve si es la colocación o la postura).
+    System.Collections.IEnumerator ReportSeat(Transform p, Transform place, string where)
     {
-        if (!PatientDown || _subject == null) return;
-        Transform p = _subject.transform;
-        Vector3 d = _seatAt - p.position; d.y = 0f;
-        if (d.sqrMagnitude <= 0.09f) return;
-        if (Time.time >= _seatWarnAt)
-        {
-            _seatWarnAt = Time.time + 2f;
-            Debug.LogWarning($"[Iniciación] a «{p.name}» lo sacaron {d.magnitude:0.00} m de su sitio en el mueble ({CurrentBeat?.place}): vuelve. {Orchestra.Movers(p)}; arrastre de PathMover reciente: {PathMover.DrivenRecently(p.gameObject, 0.25f)}.");
-        }
-        WorkdayDirector.Teleport(p, _seatAt);
-        p.rotation = _seatRot;
+        yield return new WaitForSeconds(1f);
+        if (p == null || !PatientDown) yield break;
+        Transform hip = ArrivalExam.Bone(p, BodyPart.Hips), knee = ArrivalExam.Bone(p, BodyPart.ShinLeft);   // la articulación de la espinilla = la rodilla
+        float lowest = float.MaxValue;
+        foreach (Renderer r in p.GetComponentsInChildren<Renderer>()) if (r.enabled) lowest = Mathf.Min(lowest, r.bounds.min.y);
+        float floor = place != null ? place.position.y : 0f;
+        Debug.Log($"[Iniciación] cómo quedó en «{where}»: cadera a {(hip != null ? hip.position.y - floor : -1f):0.00} m del suelo, rodilla {(hip != null && knee != null ? hip.position.y - knee.position.y : -1f):0.00} m por debajo de la cadera (sentado ≈ 0, de pie ≈ 0,45), lo más bajo del cuerpo a {lowest - floor:0.00} m; raíz a {p.position.y - floor:0.00} m, a {(place != null ? new Vector2(p.position.x - place.position.x, p.position.z - place.position.z).magnitude : 0f):0.00} m del pivote en planta.");
     }
 
     void BeginBeat(int i)
