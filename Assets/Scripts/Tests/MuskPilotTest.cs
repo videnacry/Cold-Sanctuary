@@ -70,6 +70,25 @@ public class MuskPilotTest : MonoBehaviour, ITestUnit
         TestProbe.End();
     }
 
+    /// <summary>El destino de verdad: el sitio pegado al NavMesh como lo pega la jornada (WalkWatch.Target): dos sitios fuera de la malla
+    /// pueden acabar en el mismo punto del borde.</summary>
+    static Vector3 OnMesh(Vector3 spot) => new WalkWatch().Target(spot);
+
+    /// <summary>Cuántas parejas están a menos de <paramref name="min"/> m en planta; <paramref name="what"/>, las primeras.</summary>
+    static int Overlaps(List<(string name, Vector3 at)> l, float min, out string what)
+    {
+        int n = 0; var sb = new List<string>();
+        for (int i = 0; i < l.Count; i++)
+            for (int k = i + 1; k < l.Count; k++)
+            {
+                Vector3 d = l[i].at - l[k].at; d.y = 0f;
+                if (d.magnitude >= min || Mathf.Abs(l[i].at.y - l[k].at.y) > 1.5f) continue;
+                n++; if (sb.Count < 6) sb.Add($"{l[i].name} y {l[k].name} a {d.magnitude:0.00} m en ({l[i].at.x:0},{l[i].at.z:0})");
+            }
+        what = n == 0 ? "ninguna" : $"{n} parejas: " + string.Join("; ", sb);
+        return n;
+    }
+
     static void Checks(Scene s, MicroFloor floor, StoryMission story, AreaFunctionSite fab, List<CubeInsect> folk)
     {
         {
@@ -113,6 +132,24 @@ public class MuskPilotTest : MonoBehaviour, ITestUnit
             // 5 · El reto de CodeShip.
             Transform console = story != null ? story.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "Consola de datos del vuelo 3") : null;
             TestProbe.Check("[MIC-87] «Consola de datos del vuelo 3» está bajo la historia (el reto de código la busca por su nombre)", console != null);
+
+            // 5b · (2026-12-07; prueba en vivo: 89 parejas a < 0,35 m, los 12 oficios de la nave en un mismo punto) CADA UNO EN SU SITIO.
+            var crew = new List<MicroJornada>(); foreach (GameObject g in s.GetRootGameObjects()) crew.AddRange(g.GetComponentsInChildren<MicroJornada>(true).Where(j => j.follow == null));
+            int stacked = Overlaps(crew.Select(j => (j.name, j.transform.position)).ToList(), MicroBuildRules.TooClose, out string near0);
+            TestProbe.Check("[MIC-100] nadie encima de nadie al cargar (ninguna pareja a < 0,35 m)", crew.Count > 1 && stacked == 0, crew.Count <= 1 ? "sin vecinos" : near0);
+            var shift = crew.Where(j => j.work == fab && !string.IsNullOrEmpty(j.post)).ToList();
+            foreach (MicroJornada j in shift) j.ChooseNow("trabajo");
+            var wrong = shift.Where(j => j.Station == null || j.Station.name != j.post).Select(j => $"{j.name} sin «{j.post}»").ToList();
+            int close = Overlaps(shift.Select(j => (j.name, j.Spot)).ToList(), MicroBuildRules.PersonSpacing - 0.05f, out string near1)
+                      + Overlaps(shift.Select(j => (j.name, OnMesh(j.Spot))).ToList(), MicroBuildRules.TooClose, out string near1m);   // (y, pegados a la malla, nadie encima)
+            TestProbe.Check("[MIC-100] los oficios de la nave, cada uno en SU puesto (el de su oficio) y a ≥ 2 m de los demás (los que comparten mueble, alrededor)",
+                shift.Count >= 10 && wrong.Count == 0 && close == 0, shift.Count < 10 ? $"solo {shift.Count} oficios con puesto" : string.Join("; ", wrong) + " · " + near1 + " · en la malla: " + near1m);
+            foreach (string b in new[] { "comida", "casa" })
+            {
+                foreach (MicroJornada j in crew) j.ChooseNow(b);
+                int nb = Overlaps(crew.Where(j => j.Station != null).Select(j => (j.name, OnMesh(j.Spot))).ToList(), MicroBuildRules.TooClose, out string whatB);
+                TestProbe.Check($"[MIC-100] en el bloque «{b}», los sitios de todos a ≥ 0,35 m (los del mismo mueble se reparten)", nb == 0, whatB);
+            }
 
             // 6 · Las reglas.
             if (floor != null)

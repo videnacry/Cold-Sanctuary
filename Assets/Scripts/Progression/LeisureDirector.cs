@@ -540,6 +540,9 @@ public class LeisureDirector : MonoBehaviour
         {
             if (r.st != null && r.st.occupant == (Object)g) r.st.occupant = null;
             r.st = st; if (st.occupant == null) st.occupant = g;
+            MicroJornada.Release(g, st);
+            int slot = MicroJornada.Claim(g, st);
+            if (slot > 0) p = MicroJornada.SpotOf(st, slot, g.transform.position);   // (2026-12-07) el sitio 0 es de otro: su hueco alrededor
         }
         r.to = p;
     }
@@ -562,7 +565,7 @@ public class LeisureDirector : MonoBehaviour
             if (r.st == null) { AreaFunctionStation[] all = site.Stations; if (all.Length > 0) r.st = all[Mathf.Abs(g.name.GetHashCode()) % all.Length]; }
             if (r.st == null) return site.transform.position;
             if (r.st.occupant == null) r.st.occupant = g;
-            return MicroJornada.WorkSpotOf(r.st, g.transform.position);
+            return MicroJornada.SpotFor(g, r.st);   // (2026-12-07) su sitio en el mueble: si lo comparte, alrededor (no encima de otro)
         }
         if (v.home)
         {
@@ -782,6 +785,7 @@ public class LeisureDirector : MonoBehaviour
         if (r.touchedIdle && g.TryGetComponent(out IdleBehavior idle)) idle.enabled = r.idleWas;
         if (r.touchedLin && g.TryGetComponent(out Linduarda lin)) lin.enabled = r.linWas;
         if (r.st != null && r.st.occupant == (Object)g) r.st.occupant = null;
+        MicroJornada.Release(g);
         SetStatus(g, r, null);
         Records.Add(ToRecord(g, r));
         if (Records.Count > 4000) Records.RemoveRange(0, 1000);
