@@ -60,4 +60,5 @@ librería de CodeShip y `gen.py` escribe los dos `*.Data.cs` (una línea por reg
 
 - Usar la librería en las escenas del santuario (CodeShip T9b: cerca el esqueleto, lejos la figura simple) y en el s3 (M10).
 - Los insecto-humanos sobre esta librería (M8).
+- El pulpo: aquí solo el adulto de la galería (esqueleto de los datos, posturas de `posePulpo` en `MorphGestures.Octopus.cs`) para sus 7 conductas; las proporciones por edad y el cuerpo del miembro vivo son de M2 (`GiantOctopusBody`, PR #342). Si ambos se quedan, unificar las posturas en uno.
 - Fase 2: las mismas especies en Blender con los mismos huesos (los ids sirven de nombres del rig).
