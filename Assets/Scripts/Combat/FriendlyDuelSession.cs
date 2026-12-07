@@ -24,6 +24,17 @@ public class FriendlyDuelSession : MonoBehaviour
     string _line = "";
     float _lineUntil;
     Transform _player;
+    // (Re-test 2026-12-07) SUJETOS durante el duelo: el jugador y la criatura quedan en su sitio (anclas) y nada los mueve (ni la jornada,
+    // ni el horario libre, ni una misión: PathMover.StepToward no da pasos a quien <see cref="Holds"/>, y LateUpdate los devuelve a su ancla).
+    // Sobre el ancla, la COREOGRAFÍA de cubos: ella se echa atrás al cargar y se lanza al golpear; él se aparta al esquivar y retrocede si le alcanza.
+    Vector3 _pAnchor, _cAnchor;
+    float _since = 99f, _dodgeSide, _knock;
+    FriendlyDuel.Action? _lastAct;
+    public const float LungeTime = 0.35f, DodgeStep = 0.9f, KnockBack = 0.5f;
+
+    /// <summary>¿Lo tiene sujeto un duelo? (el jugador o la criatura). Lo mira <see cref="PathMover.StepToward"/>: no anda.</summary>
+    public static bool Holds(GameObject g) => g != null && Instance != null && Instance.duel != null
+        && ((Instance._player != null && g.transform == Instance._player) || (Instance.target != null && g.transform == Instance.target));
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -41,19 +52,25 @@ public class FriendlyDuelSession : MonoBehaviour
     public bool Begin(Anima creature)
     {
         if (duel != null || creature == null || creature.death) return false;
+        if (_player == null) { GameObject p = GameObject.FindGameObjectWithTag("Player"); _player = p != null ? p.transform : null; }
+        if (_player == null) return false;
         if (!FriendlyDuelCreatures.TryGet(creature.SpeciesName, out FriendlyDuel.Creature c, out _sanctuary)) return false;
         duel = new FriendlyDuel(c, seed: 1 + Mathf.Abs(creature.name.GetHashCode()) % c.attacks.Length);
         target = creature.transform;
+        _pAnchor = _player.position; _cAnchor = target.position; _since = 99f; _dodgeSide = 0f; _knock = 0f; _lastAct = null;
         GameKeys.MenuOpen = true;   // el teclado del juego, mudo mientras (Espacio, flechas y 1–5 son del duelo; como el Grimorio)
         Say($"Retas a {c.name} a jugar. Bloquea, esquiva, déjate atinar y respóndele con cariño.");
         Debug.Log($"[Duelo] Empieza con {c.name} (tensión {c.tension:0.00}).");
         return true;
     }
 
-    public void End()
+    public void End(string why = null)
     {
         if (duel == null) return;
-        Debug.Log($"[Duelo] {duel.creature.name}: {duel.outcome}.");
+        if (_player != null) _player.position = _pAnchor;
+        if (target != null) target.position = _cAnchor;
+        Physics.SyncTransforms();
+        Debug.Log($"[Duelo] {duel.creature.name}: {duel.outcome}{(why != null ? $" ({why})" : "")}.");
         duel = null; target = null;
         GameKeys.MenuOpen = false;
     }
@@ -67,18 +84,48 @@ public class FriendlyDuelSession : MonoBehaviour
             if (GameKeys.GetKeyDown(StartKey) && !GameKeys.DialogOpen) TryStartNearby();
             return;
         }
-        if (target == null || GameKeys.UiKeyDown(KeyCode.Escape)) { Say("Dejas el duelo."); End(); return; }
-        if (target != null && _player != null)
-        {
-            Vector3 d = _player.position - target.position; d.y = 0f;
-            if (d.sqrMagnitude > 0.01f) target.rotation = Quaternion.Slerp(target.rotation, Quaternion.LookRotation(d), 6f * Time.deltaTime);
-        }
+        if (target == null || _player == null) { Say("El duelo se interrumpe."); End(target == null ? "sin criatura" : "sin jugador"); return; }
+        if (GameKeys.UiKeyDown(KeyCode.Escape)) { Say("Dejas el duelo."); End("Esc"); return; }
         int before = duel.Resolved;
         foreach (FriendlyDuel.Attack a in duel.Tick(Time.deltaTime)) Say($"{Cap(duel.creature.name)} {a.gesture}…");
         if (duel.Resolved != before && duel.last.Value.how == FriendlyDuel.How.Unanswered) Say($"Sin respuesta: {duel.last.Value.attack.name} te alcanza sin control.");
         FriendlyDuel.Action? act = ReadAction();
-        if (act.HasValue) Report(duel.Act(act.Value));
+        if (act.HasValue) { _lastAct = act; Report(duel.Act(act.Value)); }
+        if (duel.Resolved != before) Struck(duel.last.Value);
+        _since += Time.deltaTime;
+        _dodgeSide = Mathf.MoveTowards(_dodgeSide, 0f, Time.deltaTime / 0.45f * DodgeStep);
+        _knock = Mathf.MoveTowards(_knock, 0f, Time.deltaTime / 0.45f * KnockBack);
         if (duel.Over) Finish();
+    }
+
+    /// <summary>Un ataque resuelto: ella se lanza; él se aparta (esquivar), retrocede (le alcanza) o aguanta (bloquear, recibir).</summary>
+    void Struck(FriendlyDuel.Resolution r)
+    {
+        _since = 0f;
+        if (r.how == FriendlyDuel.How.Dodged) _dodgeSide = _lastAct == FriendlyDuel.Action.DodgeLeft ? -DodgeStep : DodgeStep;
+        else if (r.how == FriendlyDuel.How.Hit || r.how == FriendlyDuel.How.Unanswered) _knock = KnockBack;
+        else if (r.how == FriendlyDuel.How.Blocked || r.how == FriendlyDuel.How.Taken) _knock = KnockBack * 0.3f;
+        _lastAct = null;
+    }
+
+    /// <summary>Después de todo lo demás: los dos en su ancla, frente a frente, más la coreografía del momento.</summary>
+    void LateUpdate()
+    {
+        if (duel == null || _player == null || target == null) return;
+        Vector3 toC = _cAnchor - _pAnchor; toC.y = 0f;
+        float dist = toC.magnitude;
+        Vector3 f = dist > 0.01f ? toC / dist : _player.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, f);
+        // Ella: se echa atrás mientras carga (hasta 0,4 m) y se lanza al golpear (hasta quedar a 1,2 m de él), y vuelve.
+        float off = 0f;
+        FriendlyDuel.Attack a = duel.Charging;
+        if (a != null && a.warning > 0f) off = -0.4f * (1f - Mathf.Clamp01(duel.TimeLeft / a.warning));
+        else if (_since < LungeTime) off = Mathf.Max(0f, dist - 1.2f) * 0.7f * Mathf.Sin(Mathf.PI * _since / LungeTime);
+        target.position = _cAnchor - f * off;
+        target.rotation = Quaternion.LookRotation(-f);
+        _player.position = _pAnchor + right * _dodgeSide - f * _knock;
+        _player.rotation = Quaternion.LookRotation(f);
+        Physics.SyncTransforms();   // (con CharacterController o Rigidbody, que no los devuelva a donde estaban)
     }
 
     static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s.Substring(1);
@@ -146,7 +193,7 @@ public class FriendlyDuelSession : MonoBehaviour
             case FriendlyDuel.Outcome.Exhausted: Say("Te quedas sin energía."); break;
             case FriendlyDuel.Outcome.Frustrated: Say($"{who} se frustra y se va: déjate atinar alguna vez."); break;
         }
-        End();
+        End(duel.outcome.ToString());
     }
 
     void OnGUI()

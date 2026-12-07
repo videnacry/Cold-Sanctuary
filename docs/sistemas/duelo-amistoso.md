@@ -49,6 +49,12 @@ Cerca (≤ 6 m) de una de ellas, **T** la reta (sin diálogo abierto). Mientras 
 aviso del ataque (gesto, lado, qué vale, tiempo). Vinculada, se guarda con `Progress` (misión `duelo:s1:<especie>`) y cuenta
 «Poderosas superadas n/4».
 
+**Sujetos (re-test 2026-12-07):** durante el duelo el jugador y la criatura quedan en su sitio: `PathMover.StepToward` no da pasos a
+quien `FriendlyDuelSession.Holds` (ni la jornada, ni el horario libre, ni una misión los llevan), y en `LateUpdate` vuelven a su
+ancla. Encima va la coreografía de cubos: ella se echa atrás hasta 0,4 m mientras carga el ataque y se lanza hasta quedar a 1,2 m
+al golpear (0,35 s); él da un paso de 0,9 m al lado al que esquiva, retrocede 0,5 m si le alcanza y un poco si bloquea o recibe.
+El registro `[Duelo]` dice por qué acabó (resultado, Esc, sin criatura o sin jugador).
+
 **La llave:** `SanctuaryPlacement.PositionOf` deja subir al **jugador** («Player» en la plantilla de la jornada, Kushal en los diálogos: `FriendlyDuelCreatures.IsPlayer`) de su santuario solo si, además de superar en
 poder al jefe, venció en duelo a **todas** las poderosas de ese santuario (`FriendlyDuelCreatures.Cleared`). Los demás humanos
 siguen subiendo solo por poder (sus duelos no se simulan). Un santuario sin poderosas definidas no cierra el paso.
@@ -57,7 +63,7 @@ Prueba: grupo 156 `FriendlyDuelTest` (lógica pura, sin escena; la de CodeShip m
 
 ## Pendiente
 
-- **Probador:** las animaciones de cubos (la criatura carga su gesto y se lanza; el jugador se aparta, se protege, abre los
+- **Probador:** las poses de cubos encima de la coreografía (el gesto propio de cada ataque; el jugador se protege, abre los
   brazos, tiende la mano) y probar «T» junto a una orca o un oso en SampleScene. La ballena y la orca están en el agua: decidir
   si se juega desde el borde del hielo o nadando.
 - Los hechizos aprendidos (grimorio, lote M6) como respuestas; la energía de partida desde las aptitudes del jugador.

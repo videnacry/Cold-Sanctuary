@@ -46,6 +46,7 @@ public class PathMover : MonoBehaviour
     public float StepToward(Vector3 target, float speed)
     {
         LastStep = Time.time; Steps++;
+        if (FriendlyDuelSession.Holds(gameObject)) { Why(0, 0f); return Flat(target - transform.position); }   // sujeto en un duelo amistoso: nadie lo mueve
         // Otro piso u otro edificio (ya no hay escaleras ni puentes): por la cadena de alfombras voladoras. Así lo hace
         // cualquiera que ande con PathMover (la jornada, Linduarda, la que inicia, los guardias…).
         Vector3 final = target;
