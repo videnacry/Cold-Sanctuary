@@ -130,6 +130,7 @@ public class NewcomerInitiator : MonoBehaviour
     {
         _orch?.Stop(); _orch = null;
         CloseRun();
+        HoldDown(false);
         if (_subject != null) { EyesAtHead(_subject.GetComponent<PlayerController>(), false); ArrivalExam.Hold(_subject.gameObject, null, BodyPart.HandRight, "Herramienta_paciente"); }
         if (_camForced && CameraManager.Instance != null) CameraManager.Instance.SwitchTo(_camBefore, forced: true);
         _camForced = false;
@@ -153,11 +154,12 @@ public class NewcomerInitiator : MonoBehaviour
     }
 
     // Quien está quieto en su sitio no se mueve (su jornada o su navegación lo paseaban a mitad del gesto).
-    void LateUpdate() { if (_orch != null) _orch.LateTick(); }
+    void LateUpdate() { if (_orch != null) _orch.LateTick(); KeepSeated(); }
 
     // ── 1. IR HACIA ÉL (hasta 2 m): ahí empieza la orquesta ──────────────────────────────────────────────────────
     void Launch(SanctuaryOnboarding o, bool exam)
     {
+        HoldDown(false);
         _subject = o; _withExam = exam; _beat = 0; BeatsDone = 0; Now = Phase.Approach; GreetedAtDistance = -1f; PatientDown = false;
         if (exam && o.GetComponent<PlayerController>() != null) KushalVoice.ThinkOnce(KushalVoice.Thought.Arrival);   // Kushal, para sí
         Debug.Log($"[Iniciación] {Who} lanza «iniciar» (hechizo compuesto) sobre «{o.name}»: va hacia el recién llegado{(exam ? "" : " (ya examinado: al tanque)")}.");
@@ -288,7 +290,7 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return p.position;
         Vector3 c = ArrivalExam.Center(place);
         if (b.patient == ArrivalExam.Spot.Sit && b.place == "Silla_examen") return c + Flat(place.forward).normalized * 0.65f;
-        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) return c + ArrivalExam.SideFront(place) * 0.8f;   // la camilla, de través
+        if (b.patient == ArrivalExam.Spot.Sit && ArrivalExam.SitsAcross(place)) return c + ArrivalExam.SideFront(place) * 1.05f;   // la camilla, de través (fuera de su caja: el taburete llega a 0,875)
         return c + ArrivalExam.Front(place) * (b.patient == ArrivalExam.Spot.Stand ? 0.7f : 0.75f);
     }
 
@@ -313,8 +315,11 @@ public class NewcomerInitiator : MonoBehaviour
         if (place == null) return;
         Anima pa = _subject.GetComponentInParent<Anima>();
         ArrivalExam.PatientSpot(place, b.patient, out Vector3 at, out Quaternion rot, p);
+        HoldDown(true);   // antes de colocarlo: que nada lo saque del mueble
         WorkdayDirector.Teleport(p, at);
         p.rotation = rot;
+        _seatAt = at; _seatRot = rot;
+        Debug.Log($"[Iniciación] «{p.name}» {(b.patient == ArrivalExam.Spot.Sit ? "sentado" : "tumbado")} en «{b.place}» en ({at.x:0.00},{at.y:0.00},{at.z:0.00}), queda a {Vector3.Distance(p.position, at):0.00} m.");
         if (pa != null) (b.patient == ArrivalExam.Spot.Sit ? DailyPoses.Sit() : DailyPoses.Lie()).ApplyFinal(pa);
         PatientDown = true;
         // Sentado o tumbado, el jugador lo vive en 1.ª persona (Berón 2026-10-26).
@@ -337,11 +342,40 @@ public class NewcomerInitiator : MonoBehaviour
         {
             bool chair = placeName == "Silla_examen";
             Vector3 front = ArrivalExam.Center(place) + (chair ? Flat(place.forward).normalized * 0.65f
-                : ArrivalExam.SitsAcross(place) ? ArrivalExam.SideFront(place) * 0.8f : ArrivalExam.Front(place) * 0.75f);   // (la camilla: a su costado)
+                : ArrivalExam.SitsAcross(place) ? ArrivalExam.SideFront(place) * 1.05f : ArrivalExam.Front(place) * 0.75f);   // (la camilla: a su costado)
             if (UnityEngine.AI.NavMesh.SamplePosition(front, out UnityEngine.AI.NavMeshHit h, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) front = h.position;
             WorkdayDirector.Teleport(p, PathMover.Of(p).OnGround(front));
         }
+        HoldDown(false);
         PatientDown = false;
+    }
+
+    // SENTADO O TUMBADO, EN SU SITIO (prueba en vivo 2026-12-07, H17: en la auscultación «se sienta» y aparecía de pie al otro
+    // lado de la camilla, a 1,5 m). A la IA, Teleport le hacía ag.Warp: el NavMeshAgent la dejaba en el suelo navegable junto a
+    // la camilla; se le apaga mientras está sentada o tumbada. El jugador ya tiene el cuerpo sujeto toda la orquesta
+    // (Orchestra.Join → HoldBody) y no le cae la gravedad: lo que lo saque del mueble aún no se sabe, así que KeepSeated lo
+    // devuelve a su sitio y deja en el registro quién lo movió (Orchestra.Movers) para cerrarlo.
+    UnityEngine.AI.NavMeshAgent _agentOff;
+    Vector3 _seatAt; Quaternion _seatRot; float _seatWarnAt;
+    void HoldDown(bool on)
+    {
+        if (!on) { if (_agentOff != null) _agentOff.enabled = true; _agentOff = null; return; }   // (sin depender de _subject)
+        if (_subject != null && _agentOff == null && _subject.TryGetComponent(out UnityEngine.AI.NavMeshAgent ag) && ag.enabled) { ag.enabled = false; _agentOff = ag; }
+    }
+
+    void KeepSeated()
+    {
+        if (!PatientDown || _subject == null) return;
+        Transform p = _subject.transform;
+        Vector3 d = _seatAt - p.position; d.y = 0f;
+        if (d.sqrMagnitude <= 0.09f) return;
+        if (Time.time >= _seatWarnAt)
+        {
+            _seatWarnAt = Time.time + 2f;
+            Debug.LogWarning($"[Iniciación] a «{p.name}» lo sacaron {d.magnitude:0.00} m de su sitio en el mueble ({CurrentBeat?.place}): vuelve. {Orchestra.Movers(p)}; arrastre de PathMover reciente: {PathMover.DrivenRecently(p.gameObject, 0.25f)}.");
+        }
+        WorkdayDirector.Teleport(p, _seatAt);
+        p.rotation = _seatRot;
     }
 
     void BeginBeat(int i)
@@ -524,5 +558,5 @@ public class NewcomerInitiator : MonoBehaviour
         Debug.Log($"[Iniciación] {Who} recuerda al recién llegado que le falta su primera virtualización (lo acompaña por la enfermería).");
     }
 
-    void OnDestroy() { _orch?.Stop(); if (Current == this) Current = null; if (Fallback == this) Fallback = null; }
+    void OnDestroy() { HoldDown(false); _orch?.Stop(); if (Current == this) Current = null; if (Fallback == this) Fallback = null; }
 }
