@@ -93,17 +93,20 @@ public static class SanctuaryPlacement
         bool known = !Off && _saved.ContainsKey(name);
         int saved = known ? _saved[name] : 0;
         bool counted = known && _saved.TryGetValue(name + "@", out int last) && last >= day;
-        int p = Next(known, saved, counted, StartingHome.TryGetValue(name, out int s) ? s : 0, power, bosses);
+        // (Berón 2026-12-07, M4) El JUGADOR además tiene que superar en DUELO AMISTOSO a las poderosas de su santuario (FriendlyDuelCreatures).
+        bool duels = !FriendlyDuelCreatures.IsPlayer(name) || FriendlyDuelCreatures.Cleared(Home.At(saved).sanctuary);
+        int p = Next(known, saved, counted, StartingHome.TryGetValue(name, out int s) ? s : 0, power, bosses, duels);
         if (!Off) { _saved[name] = p; _saved[name + "@"] = day; Save(); }
         return p;
     }
 
     /// <summary>Lógica pura de la subida. La primera vez (<paramref name="known"/> falso): la mayor entre su casa de inicio y lo que su poder ya supera.
-    /// Después, como mucho UN santuario por día (si ese día no contó ya): si su poder supera al jefe de su casa, pasa al siguiente. Nunca baja.</summary>
-    public static int Next(bool known, int saved, bool countedToday, int start, float power, List<(string who, float power)> bosses)
+    /// Después, como mucho UN santuario por día (si ese día no contó ya): si su poder supera al jefe de su casa, pasa al siguiente. Nunca baja.
+    /// <paramref name="duelsCleared"/>: falso si aún no superó en duelo amistoso a las poderosas de su casa (solo el jugador; docs/sistemas/duelo-amistoso.md).</summary>
+    public static int Next(bool known, int saved, bool countedToday, int start, float power, List<(string who, float power)> bosses, bool duelsCleared = true)
     {
         int p = known ? saved : System.Math.Max(start, SanctuaryPower.PositionFor(power, bosses));
-        if (known && !countedToday && p < bosses.Count && power > bosses[p].power) p++;
+        if (known && !countedToday && duelsCleared && p < bosses.Count && power > bosses[p].power) p++;
         return System.Math.Max(p, start);
     }
 
